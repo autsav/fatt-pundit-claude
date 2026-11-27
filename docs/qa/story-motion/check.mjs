@@ -8,7 +8,7 @@
 // duplicate ids, chapter anchors, the "Read as a comic" switch (and that it is remembered), reduced
 // motion (scenes gone, comic back, scene-only art not fetched). Exit 1 on any problem.
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -16,7 +16,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { chromium } = await import(pathToFileURL(join(REPO, 'node_modules/playwright-core/index.mjs')).href);
 const BASE = process.env.BASE ?? 'http://localhost:4321';
 const OUT = process.env.OUT ?? join(tmpdir(), 'story-motion-shots');
-const EDGE = process.env.CHROME_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = [process.env.CHROME_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
 mkdirSync(OUT, { recursive: true });
 const URL = `${BASE}/our-story/`;
 const browser = await chromium.launch({ executablePath: EDGE });
@@ -95,7 +95,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 
   // "Read as a comic": scenes out, comic in, remembered on reload, and back again.
   await page.goto(URL, { waitUntil: 'networkidle' });
-  const toggle = page.locator('[data-story-toggle]');
+  const toggle = page.locator('[data-story-toggle]').first();
   if (!(await toggle.isVisible())) bad(`${w}: "Read as a comic" switch not shown`);
   else {
     await toggle.click();
@@ -113,7 +113,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const cp = await calm.newPage();
   await cp.goto(URL, { waitUntil: 'networkidle' });
   for (const c of await chapterState(cp)) if (c.scenesShown || !c.comicShown) bad(`${w} calm: ${c.id} wrong mode`);
-  if (await cp.locator('[data-story-toggle]').isVisible()) bad(`${w} calm: switch shown`);
+  if (await cp.locator('[data-story-toggle]').first().isVisible()) bad(`${w} calm: switch shown`);
   await cp.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await cp.waitForTimeout(800);
   // Scene-only: an image the page also shows outside the scenes (the world chart on the map) is fetched anyway.
