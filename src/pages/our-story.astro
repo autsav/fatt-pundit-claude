@@ -10,6 +10,7 @@ import ChapterRail from '../components/site/ChapterRail.astro';
 import StoryComic from '../components/story/StoryComic.astro';
 import StoryOpening from '../components/story/StoryOpening.astro';
 import ChooseTiger from '../components/story/ChooseTiger.astro';
+import TruthNote from '../components/story/TruthNote.astro';
 import TastingStrip from '../components/story/TastingStrip.astro';
 import ChapterCanton from '../components/story/scenes/ChapterCanton.astro';
 import ChapterTangra from '../components/story/scenes/ChapterTangra.astro';
@@ -17,7 +18,7 @@ import ChapterSomethingNew from '../components/story/scenes/ChapterSomethingNew.
 import ChapterLondon from '../components/story/scenes/ChapterLondon.astro';
 import ChapterNextStop from '../components/story/scenes/ChapterNextStop.astro';
 import { getBranches } from '../lib/site-data';
-import { chapters, STORY_TITLE, STORY_LEDE } from '../data/story';
+import { chapters, allSources, STORY_TITLE, STORY_LEDE } from '../data/story';
 import { stampSrc } from '../lib/stamp';
 import stampTiger from '../assets/images/brand/stamp-gold.png';
 
@@ -77,9 +78,16 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
             <div class="wrap">
               <StoryComic mode="full" only={c.id} />
             </div>
+            <TruthNote chapter={c} />
           </div>
         );
       })}
+      <details class="story-sources wrap narrow">
+        <summary>Sources</summary>
+        <ol>
+          {allSources().map((s) => <li><a class="fp-link" href={s.url} rel="noopener">{s.label}</a></li>)}
+        </ol>
+      </details>
     </div>
 
     <section id="end" class="sec gold-bg story-end" aria-labelledby="end-title">
@@ -132,6 +140,10 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
   .story-body { background: var(--color-sand); padding-top: 0; }
   .story-chapter + .story-chapter { margin-top: clamp(56px, 9vw, 120px); }
   .story-transcript { display: none; }
+  .story-sources { margin-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(24px, 4vw, 48px); font-size: 15px; }
+  .story-sources summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-family: var(--font-note); font-style: italic; font-weight: 700; }
+  .story-sources summary:focus-visible { outline: 2px solid var(--fp-ring); outline-offset: 2px; }
+  .story-sources ol { margin: 0; padding-left: 1.4em; }
   .chap-chip { display: none; }
   @media (max-width: 640px) {
     .chap-chip { position: fixed; z-index: 29; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); left: 8px; margin: 0; padding: 2px 10px; border-radius: 999px; pointer-events: none;
@@ -176,6 +188,11 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
   }
 </style>
 
+<script>
+  // The "What really happened" cards rise into place as they come on screen (.fp-reveal); plain visible without JS.
+  import { bindReveals } from '../lib/reveal';
+  bindReveals();
+</script>
 <script>
   // "Read as a comic": only offered where the scenes can play. Swaps them for the comic and remembers it.
   // One toggle under the title, one at the end; both stay in step.
