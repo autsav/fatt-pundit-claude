@@ -166,7 +166,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   .lo-title { --o1: 0; --y1: -8%; --from: 1%; --to: 5%; }
 
   /* Our own move: the engine's fx-move plus scaleX/scaleY, for layers the engine's uniform scale cannot do. Same rules as .fx:
-     linear (the scroll is the clock) unless --e says how it lands; transform and opacity only. */
+     the engine's landing curve unless --e says how it lands; transform and opacity only. */
   @keyframes lo-move {
     from { transform: translate(var(--x0, 0px), var(--y0, 0px)) rotate(var(--r0, 0deg)) scale(var(--sx0, 1), var(--sy0, 1)); opacity: var(--o0, 1); }
     to { transform: translate(var(--x1, 0px), var(--y1, 0px)) rotate(var(--r1, 0deg)) scale(var(--sx1, 1), var(--sy1, 1)); opacity: var(--o1, 1); }
@@ -184,7 +184,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
 
   .lo-cp { display: none; }
   @media (max-width: 599px) { .lo-cp { display: block; } }
-  .lo-m { --e: linear; animation: lo-move var(--e) both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
+  .lo-m { --e: var(--ease-land); animation: lo-move var(--e) both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
   .lo-m.lo-door { animation-name: lo-door; }
   .lo-m.lo-blade { animation-name: lo-blade; animation-timing-function: ease-in-out; }
   .lo-m.lo-flick { animation-name: lo-flick; }

@@ -239,12 +239,15 @@
        clock. What arrives lands softly (ease-out-quart), what pops overshoots and settles like a stamp, and what
        leaves accelerates away (ease-in). With fx-then-out the second curve is the exit's. */
     .story-scene .fx:is(.fx-fade-up, .fx-fade) { animation-timing-function: var(--ease-land); }
-    .story-scene .fx.fx-pop { animation-timing-function: var(--ease-stamp); }
     /* Opt-in for moving layers (camera moves, entrances, exits): Apple-like ease-out landing; plain .fx stays linear for ambient layers. */
     .story-scene .fx.fx-ease { animation-timing-function: var(--ease-land); }
     .story-scene .fx.fx-ease.fx-then-out { animation-timing-function: var(--ease-land), var(--ease-leave); }
     .story-scene .fx.fx-then-out:is(.fx-fade-up, .fx-fade) { animation-timing-function: var(--ease-land), var(--ease-leave); }
-    .story-scene .fx.fx-then-out.fx-pop { animation-timing-function: var(--ease-stamp), var(--ease-leave); }
+    /* Pop: the overshoot lives on transform only (fx-move-t); opacity (fx-move-o) takes the plain landing curve. */
+    .story-scene .fx.fx-pop { animation-name: fx-move-t, fx-move-o; animation-timing-function: var(--ease-stamp), var(--ease-land); animation-fill-mode: both, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%); }
+    .story-scene .fx.fx-pop.fx-then-out { animation-name: fx-move-t, fx-move-o, fx-out; animation-timing-function: var(--ease-stamp), var(--ease-land), var(--ease-leave); animation-fill-mode: both, both, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%); }
     /* Rod puppets: a character cut-out rocks from its feet as the scene plays (--rock-from/--rock-to, % of the track;
        --rock-a scales the swing). `rotate`, so it composes with the engine's transform. */
     .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-rock; animation-timing-function: var(--ease-land), ease-in-out;
@@ -292,6 +295,10 @@
   from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); }
   to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
 }
+@keyframes fx-move-o {
+  from { opacity: var(--o0, 1); }
+  to { opacity: var(--o1, 1); }
+}
 @keyframes fx-out { to { opacity: 0; } }
 @keyframes fx-show { from, to { visibility: visible; } }
 @keyframes fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -300,7 +307,7 @@
    wins. --floor is what the phone dock (site.css .dock, 640px and below) covers at the stage's foot. */
 /* The torn paper edge stages (and the finale map) overlap each other with; see "Between stages" below. */
 :root { --edge-h: clamp(24px, 4vw, 56px); --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L0 34 L18 28 L31 38 L52 22 L70 30 L96 14 L121 27 L140 20 L168 36 L190 25 L214 33 L236 10 L262 24 L281 30 L309 18 L333 35 L360 21 L384 29 L402 8 L431 26 L455 19 L478 34 L506 24 L529 31 L552 12 L580 27 L601 33 L627 17 L652 30 L679 22 L702 37 L726 15 L749 28 L775 20 L798 33 L826 9 L850 25 L873 32 L901 19 L925 30 L951 14 L976 28 L1000 22 L1000 60 Z'/%3E%3C/svg%3E"); }
-:where(.story-scenes) { --ease-land: cubic-bezier(.28, .11, .32, 1); --ease-stamp: linear(0, .62 22%, 1.07 48%, .98 72%, 1); --ease-leave: cubic-bezier(.4, 0, .6, 1);
+:where(.story-scenes) { --ease-land: var(--curve-out); --ease-stamp: var(--curve-spring); --ease-leave: cubic-bezier(.4, 0, .6, 1);
   --gutter: clamp(16px, 4vw, 48px); --top: 96px; --ship-w: min(26vw, 300px); --sea-h: 26%; --floor: 0px;
   /* One beat of story scroll (StoryScene beats={n}: track = 100svh + n beats) and the phone cast's base height (chapters use calc(var(--cast-h) * mult)). */
   --beat: 30svh; --cast-h: clamp(220px, 34svh, 360px);
