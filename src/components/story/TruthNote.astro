@@ -19,6 +19,6 @@ const { chapter: c } = Astro.props;
     padding: clamp(20px, 3vw, 32px); border-radius: 4px; box-shadow: 0 1px 0 var(--fp-rule), 0 8px 24px rgb(26 23 20 / 0.12); }
   .truth-label { margin: 0 0 12px; padding-top: 14px; position: relative; font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 1.3; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fp-label); }
   .truth-label::before { content: ''; position: absolute; top: 0; left: 0; width: 56px; height: 3px; background: var(--color-gold); }
-  .truth-text { margin: 0; font-family: var(--font-note); font-weight: 500; /* brand ships Lora Medium Italic only (global.css:42), no upright */ font-size: clamp(17px, 1.6vw, 19px); line-height: 1.55; }
+  .truth-text { margin: 0; font-family: var(--font-body); font-style: normal; font-weight: 400; /* upright typewriter, unlike the italic comic captions */ font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; }
   .truth-src { margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--fp-fg-muted); }
 </style>
