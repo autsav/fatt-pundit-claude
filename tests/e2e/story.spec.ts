@@ -65,3 +65,25 @@ test('founder line not on the page', async ({ page }) => {
   await page.goto('/our-story/');
   expect(await page.locator('main').textContent()).not.toMatch(/Sajawal/);
 });
+
+// Idle sway: characters rock on their own clock (document timeline), pause with data-motion, and not under reduced motion.
+const swayAnims = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const el = document.querySelector('.tg-pundit .cast-art')!;
+  return el.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'fx-sway')
+    .map((a) => ({ onDoc: a.timeline === document.timeline, state: a.playState }));
+});
+test('idle sway runs on time and pauses', async ({ browser }) => {
+  const ctx = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto('/our-story/');
+  await page.locator('.tg-pundit').scrollIntoViewIfNeeded();
+  expect(await swayAnims(page)).toEqual([{ onDoc: true, state: 'running' }]);
+  await page.evaluate(() => { document.documentElement.dataset.motion = 'paused'; });
+  expect(await swayAnims(page)).toEqual([{ onDoc: true, state: 'paused' }]);
+  await ctx.close();
+  const rctx = await browser.newContext({ baseURL: ORIGIN, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const rpage = await rctx.newPage();
+  await rpage.goto('/our-story/');
+  expect(await swayAnims(rpage)).toEqual([]);
+  await rctx.close();
+});

@@ -256,14 +256,17 @@
        90ms apart, from 200ms); the scroll-linked exit above is kept. */
     .story-scene .op-title .tl.fx { animation-timeline: auto, --scene; animation-duration: 600ms, auto; animation-delay: calc(200ms + var(--i, 0) * 90ms), 0s;
       animation-timing-function: var(--curve-out), var(--ease-leave); animation-range: normal, contain var(--out-from) contain var(--out-to); }
-    /* Rod puppets: a character cut-out rocks from its feet as the scene plays (--rock-from/--rock-to, % of the track;
-       --rock-a scales the swing). `rotate`, so it composes with the engine's transform. */
-    .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-rock; animation-timing-function: var(--ease-land), ease-in-out;
-      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
-    .story-scene .fx.fx-puppet.fx-then-out { animation-name: fx-move, fx-out, fx-rock; animation-timing-function: var(--ease-land), var(--ease-leave), ease-in-out; animation-fill-mode: both, both, both;
-      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%), contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
-    /* Cast: the rock sits on .cast-art, so the group's transform and opacity stay uncluttered (and the bubble does not rock). */
-    .story-scene .cast > .cast-art.fx-rock { transform-origin: 50% 100%; animation: fx-rock ease-in-out both; animation-timeline: --scene; animation-range: contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
+    /* Rod puppets and cast art sway on their own clock (not the scroll): fx-sway, time-based, so characters stay alive while the
+       guest reads. --rock-a scales the swing (capped at 2deg); --sway-i offsets the phase per character. `rotate`, so it composes
+       with the engine's transform. A puppet keeps its scroll-linked move/out and adds the sway as the last animation. */
+    .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-sway; animation-timeline: --scene, auto; animation-range: contain var(--from, 0%) contain var(--to, 100%), normal;
+      animation-timing-function: var(--ease-land), ease-in-out; animation-duration: auto, var(--sway-dur, 6s); animation-iteration-count: 1, infinite; animation-direction: normal, alternate;
+      animation-delay: 0s, calc(var(--sway-i, 0) * -1.7s); }
+    .story-scene .fx.fx-puppet.fx-then-out { animation-name: fx-move, fx-out, fx-sway; animation-timeline: --scene, --scene, auto; animation-timing-function: var(--ease-land), var(--ease-leave), ease-in-out; animation-fill-mode: both, both, none;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%), normal; animation-duration: auto, auto, var(--sway-dur, 6s);
+      animation-iteration-count: 1, 1, infinite; animation-direction: normal, normal, alternate; animation-delay: 0s, 0s, calc(var(--sway-i, 0) * -1.7s); }
+    /* Cast: the sway sits on .cast-art, so the group's transform and opacity stay uncluttered (and the bubble does not sway). */
+    .story-scene .cast > .cast-art.fx-rock { transform-origin: 50% 100%; animation: fx-sway var(--sway-dur, 6s) ease-in-out infinite alternate; animation-delay: calc(var(--sway-i, 0) * -1.7s); }
     /* Captions: a caption enters over its full --from/--to and leaves over its full --out-from/--out-to (same custom
        properties as any .fx). The engine no longer halves the windows, so two captions are kept apart by the chapter's
        ranges: the outgoing caption's --out-from/--out-to must overlap the next caption's --from/--to as a crossfade
@@ -288,12 +291,9 @@
     :root.js:not([data-story='comic']) :is(.story-scene + .story-scene, .story-chapter[data-scenes] + .story-chapter[data-scenes] .story-scene:first-child, .story-body > .story-chapter[data-scenes]:first-child .story-scene:first-child) { margin-top: calc(-1 * var(--edge-h)); }
   }
 }
-@keyframes fx-rock {
-  0% { rotate: calc(var(--rock-a, 0.4) * -3deg); }
-  22% { rotate: calc(var(--rock-a, 0.4) * 4deg); }
-  46% { rotate: calc(var(--rock-a, 0.4) * -2.5deg); }
-  72% { rotate: calc(var(--rock-a, 0.4) * 3deg); }
-  100% { rotate: 0deg; }
+@keyframes fx-sway {
+  from { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * -1deg); }
+  to { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * 1deg); }
 }
 @keyframes fx-move {
   from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
@@ -748,7 +748,9 @@ html:has(.hero) { background: var(--color-ink); }
    Scoped to the registered loops, not `*`: pausing everything would also freeze the booking drawer's entrance
    (off-screen) and the story's scroll scenes. Register each new infinite loop here and in
    docs/qa/phase8-motion/check.mjs KNOWN_LOOPS; tests/e2e/motion.spec.ts fails if one is missed. */
-html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true']) { animation-play-state: paused; }
+html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
+html[data-motion='paused'] .story-scene .fx.fx-puppet { animation-play-state: running, paused; }
+html[data-motion='paused'] .story-scene .fx.fx-puppet.fx-then-out { animation-play-state: running, running, paused; }
 
 /* Stand-in for the typewriter font while it loads: Courier New, resized per weight so lines break in
    the same places and nothing jumps when the brand font arrives. Measured on this site's own text:
