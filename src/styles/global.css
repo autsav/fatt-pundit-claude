@@ -252,6 +252,10 @@
        fade (contain, --out-from/--out-to). `translate` for the rise, `transform` for the lift, so the two compose. */
     .story-scene .tl.fx { animation-name: tl-rise, tl-lift; animation-timing-function: var(--ease-land), var(--ease-leave); animation-fill-mode: both, both;
       animation-range: entry calc(66% + var(--i, 0) * 2%) entry calc(92% + var(--i, 0) * 2%), contain var(--out-from) contain var(--out-to); }
+    /* The opening title sits at scroll 0 (its entry is done at load), so its words rise once on load, by time (600ms,
+       90ms apart, from 200ms); the scroll-linked exit above is kept. */
+    .story-scene .op-title .tl.fx { animation-timeline: auto, --scene; animation-duration: 600ms, auto; animation-delay: calc(200ms + var(--i, 0) * 90ms), 0s;
+      animation-timing-function: var(--curve-out), var(--ease-leave); animation-range: normal, contain var(--out-from) contain var(--out-to); }
     /* Rod puppets: a character cut-out rocks from its feet as the scene plays (--rock-from/--rock-to, % of the track;
        --rock-a scales the swing). `rotate`, so it composes with the engine's transform. */
     .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-rock; animation-timing-function: var(--ease-land), ease-in-out;
