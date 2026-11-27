@@ -1,19 +1,75 @@
 [
   {
-    "page": "/our-story/",
+    "page": "/",
     "view": "390",
     "motion": "no-preference",
     "errors": [],
     "scroll": {
-      "frames": 607,
+      "frames": 665,
+      "long": 3,
+      "worst": 200
+    },
+    "loops": [
+      "hero-breathe",
+      "o-cue-bob"
+    ],
+    "unknownLoops": [],
+    "revealsLeft": 10,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 5,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "room-lightbox",
+        "exit": 4,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      },
+      "turn": {
+        "before": "Soho À la carte menu, page 1 of 10",
+        "after": "Soho À la carte menu, page 1 of 10",
+        "flap": false,
+        "ok": true
+      }
+    },
+    "tearToOpenMs": 46,
+    "focusDuringDrop": "pass-stub"
+  },
+  {
+    "page": "/soho/",
+    "view": "390",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 640,
       "long": 0,
       "worst": 0
     },
-    "loops": [
-      "fx-sway",
-      "lo-sway",
-      "lo-fall"
-    ],
+    "loops": [],
     "unknownLoops": [],
     "revealsLeft": 0,
     "loopsAfterPause": [],
@@ -47,6 +103,137 @@
     }
   },
   {
+    "page": "/covent-garden/",
+    "view": "390",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 633,
+      "long": 0,
+      "worst": 0
+    },
+    "loops": [],
+    "unknownLoops": [],
+    "revealsLeft": 0,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 5,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "room-lightbox",
+        "exit": 4,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      },
+      "plate": {
+        "pressed": "false",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "ok": true
+      }
+    }
+  },
+  {
+    "page": "/our-story/",
+    "view": "390",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 607,
+      "long": 0,
+      "worst": 0
+    },
+    "loops": [
+      "fx-sway",
+      "lo-sway",
+      "lo-fall"
+    ],
+    "unknownLoops": [],
+    "revealsLeft": 0,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 4,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      }
+    }
+  },
+  {
+    "page": "/",
+    "view": "390",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
+  },
+  {
+    "page": "/soho/",
+    "view": "390",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
+  },
+  {
+    "page": "/covent-garden/",
+    "view": "390",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
+  },
+  {
     "page": "/our-story/",
     "view": "390",
     "motion": "reduce",
@@ -55,6 +242,164 @@
     "revealGate": false,
     "arrival": false,
     "hidden": 0
+  },
+  {
+    "page": "/",
+    "view": "1440",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 610,
+      "long": 9,
+      "worst": 83
+    },
+    "loops": [
+      "hero-breathe",
+      "o-cue-bob",
+      "menu-steam"
+    ],
+    "unknownLoops": [],
+    "revealsLeft": 0,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 5,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "room-lightbox",
+        "exit": 4,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      },
+      "turn": {
+        "before": "Soho À la carte menu, page 2–3 of 10",
+        "after": "Soho À la carte menu, page 2–3 of 10",
+        "flap": false,
+        "ok": true
+      }
+    },
+    "tearToOpenMs": 48,
+    "focusDuringDrop": "pass-stub"
+  },
+  {
+    "page": "/soho/",
+    "view": "1440",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 583,
+      "long": 0,
+      "worst": 0
+    },
+    "loops": [],
+    "unknownLoops": [],
+    "revealsLeft": 0,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 5,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      }
+    }
+  },
+  {
+    "page": "/covent-garden/",
+    "view": "1440",
+    "motion": "no-preference",
+    "errors": [],
+    "scroll": {
+      "frames": 587,
+      "long": 0,
+      "worst": 0
+    },
+    "loops": [],
+    "unknownLoops": [],
+    "revealsLeft": 0,
+    "loopsAfterPause": [],
+    "videosPlaying": 0,
+    "dialogs": [
+      {
+        "dialog": "book",
+        "exit": 5,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "index index-menus",
+        "exit": 3,
+        "shown": true,
+        "gone": true
+      },
+      {
+        "dialog": "room-lightbox",
+        "exit": 4,
+        "shown": true,
+        "gone": true
+      }
+    ],
+    "interrupt": {
+      "drawer": {
+        "gone": true,
+        "reopened": true,
+        "ok": true
+      },
+      "plate": {
+        "pressed": "false",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "ok": true
+      }
+    }
   },
   {
     "page": "/our-story/",
@@ -78,7 +423,7 @@
     "dialogs": [
       {
         "dialog": "book",
-        "exit": 5,
+        "exit": 4,
         "shown": true,
         "gone": true
       },
@@ -102,6 +447,36 @@
         "ok": true
       }
     }
+  },
+  {
+    "page": "/",
+    "view": "1440",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
+  },
+  {
+    "page": "/soho/",
+    "view": "1440",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
+  },
+  {
+    "page": "/covent-garden/",
+    "view": "1440",
+    "motion": "reduce",
+    "errors": [],
+    "animating": [],
+    "revealGate": false,
+    "arrival": false,
+    "hidden": 0
   },
   {
     "page": "/our-story/",
