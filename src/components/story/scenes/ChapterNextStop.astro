@@ -16,12 +16,11 @@ import chilliGreen from '../../../assets/images/story/layers/chilli-green.webp';
 const { chapter, index } = chapterOf('next-stop');
 const dubai = panelOf(chapter, 'p12-dubai');
 const table = panelOf(chapter, 'p13-your-table');
-// The title as letters, each with its own deterministic scatter (the h2 keeps one sr-only copy of the text).
 // A chilli garland strung across each top corner (the Tangra market's, come along): chillies hung along the rope's sag.
 const garlands = [{ cls: 'ns-garland-l' }, { cls: 'ns-garland-r' }];
 const hang = [0.1, 0.24, 0.38, 0.52, 0.66, 0.8, 0.92].map((t, i) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, src: (i % 2 ? chilliGreen : chilliRed).src, a: (i % 3) * 8 - 8 }));
-const total = [...chapter.title].filter((c) => c !== ' ').length;
-const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
@@ -29,7 +28,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     <div class="layer fx scene-title ns-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
     <div class="layer fx fx-fade fx-then-out ns-sky" aria-hidden="true"></div>
@@ -71,8 +70,10 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
 
     <p class="scene-sfx fx fx-pop fx-then-out ns-ding" aria-hidden="true">Ding!</p>
     <div class="scene-text">
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out ns-cap1">{dubai.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out ns-cap2">{table.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out ns-cp" aria-hidden="true">
+        <p class="cap-t fx fx-fade-up fx-then-out ns-cap1">{dubai.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out ns-cap2">{table.caption}</p>
+      </div>
     </div>
   </StoryScene>
 </div>
@@ -136,6 +137,8 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   .ns-puff3 { left: calc(50% - var(--tw) * 0.10); --from: 58%; --to: 70%; }
   .ns-puff4 { left: calc(50% - var(--tw) * 0.145); --from: 62%; --to: 74%; }
   .ns-cap2 { --from: 49%; --to: 51%; --out-from: 97%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .ns-cp { --from: 9%; --to: 12%; --out-from: 97%; --out-to: 100%; }
   /* Fatt and Pundit beside the table, waving the reader in; mirrored so Pundit's open paw points to the empty chair. */
   .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-from: 66%; --rock-to: 100%; --rock-a: 0.8; }
   .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83%; }
@@ -149,6 +152,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   @media (max-width: 599px) {
     .story-scenes { --p: calc(100% / 13); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
     .ns-title { --from: 0%; --to: calc(1 * var(--p)); }
+    .ns-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
     .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8.5 * var(--p)); }
     .ns-tag { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(2.5 * var(--p)); --out-to: calc(3 * var(--p)); }
     .ns-skyline, .ns-dunes { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8.5 * var(--p)); }
@@ -160,6 +164,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.5 * var(--p)); }
     .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8 * var(--p)); }
     .ns-cap2 { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .ns-cp { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-table { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-floor { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-garlands { --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }

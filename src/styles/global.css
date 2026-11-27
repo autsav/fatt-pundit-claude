@@ -248,6 +248,10 @@
       animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%); }
     .story-scene .fx.fx-pop.fx-then-out { animation-name: fx-move-t, fx-move-o, fx-out; animation-timing-function: var(--ease-stamp), var(--ease-land), var(--ease-leave); animation-fill-mode: both, both, both;
       animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%); }
+    /* Title words: rise from the mask's foot while the stage slides in (entry), staggered by word; leave as a lift and
+       fade (contain, --out-from/--out-to). `translate` for the rise, `transform` for the lift, so the two compose. */
+    .story-scene .tl.fx { animation-name: tl-rise, tl-lift; animation-timing-function: var(--ease-land), var(--ease-leave); animation-fill-mode: both, both;
+      animation-range: entry calc(66% + var(--i, 0) * 2%) entry calc(92% + var(--i, 0) * 2%), contain var(--out-from) contain var(--out-to); }
     /* Rod puppets: a character cut-out rocks from its feet as the scene plays (--rock-from/--rock-to, % of the track;
        --rock-a scales the swing). `rotate`, so it composes with the engine's transform. */
     .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-rock; animation-timing-function: var(--ease-land), ease-in-out;
@@ -300,6 +304,8 @@
   to { opacity: var(--o1, 1); }
 }
 @keyframes fx-out { to { opacity: 0; } }
+@keyframes tl-rise { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes tl-lift { to { transform: translateY(-0.3em); opacity: 0; } }
 @keyframes fx-show { from, to { visibility: visible; } }
 @keyframes fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
@@ -346,12 +352,12 @@
 /* Narrator captions sit centred at the top of the frame, above the cast (owner's rule: a caption never covers a
    character; film subtitles may sit top or bottom). One at a time: they stack in one grid cell. */
 :where(.story-scenes) .scene-text { position: absolute; top: calc(var(--header-h) + clamp(8px, 1.5svh, 20px)); left: var(--gutter); right: var(--gutter); display: grid; justify-items: center; align-items: start; z-index: var(--z-cap); pointer-events: none; }
-:where(.story-scenes) .scene-text .cap { grid-area: 1 / 1; align-self: start; max-width: min(36ch, 100%); padding: 0.5em 0.9em; text-align: center; font-size: clamp(17px, 0.9vw + 0.9svh, 28px); line-height: 1.35; text-wrap: balance; background: rgb(44 41 37 / 0.9); }
-/* Caption plate (opt-in): one ink plate per scene, its lines (.cap-t, each an .fx) stacked in one cell, so the plate
-   is as tall as the tallest line and never changes size or position mid-swap. */
+/* Caption plate: one ink plate per stage (.cap-plate, an .fx that fades in with the first caption and out with the last).
+   Its lines (.cap-t, each an .fx) are text only, stacked in one grid cell, so the plate is as tall and wide as the
+   longest line and never resizes or moves mid-swap; the words crossfade with a small rise (0.5em). */
 :where(.story-scenes) .scene-text .cap-plate { grid-area: 1 / 1; display: grid; justify-items: center; max-width: min(36ch, 100%); padding: 0.5em 0.9em; background: rgb(44 41 37 / 0.9); color: var(--color-sand); box-shadow: 4px 4px 0 var(--color-gold);
   font-size: clamp(17px, 0.9vw + 0.9svh, 28px); line-height: 1.35; text-align: center; text-wrap: balance; }
-:where(.story-scenes) .scene-text .cap-t { grid-area: 1 / 1; margin: 0; }
+:where(.story-scenes) .scene-text .cap-t { grid-area: 1 / 1; margin: 0; --y0: 0.5em; }
 :where(.story-scenes) .scene-bubble { z-index: 2; transform-origin: 18% 100%; max-width: max(calc(var(--u) * 28), min(60vw, 220px)); }
 /* A place name on a chart or a photo: sand on an ink halo, readable on dark and light. */
 :where(.story-scenes) .scene-place { position: absolute; z-index: 1; margin: 0; display: flex; align-items: center; gap: 8px; translate: -9px -50%;
@@ -372,11 +378,11 @@
 :where(.story-scenes) .scene-title .ch-head { margin: 0; padding: clamp(24px, 4vw, 48px) clamp(28px, 6vw, 80px); justify-self: center; rotate: -1deg; background: url("../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, var(--color-sand); box-shadow: 6px 6px 0 rgb(44 41 37 / 0.3); }
 /* Colour arc: each chapter sets --sky and --ground (the stage's backdrop, top to foot) and --glow (its light:
    sun, fire, neon) on its .story-scenes root; layers read them. Captions and bubbles keep their own colours. */
-/* Kinetic title: the h2 holds a sr-only copy plus aria-hidden letters. Each letter is an .fx that scatters
-   outward and lifts, staggered, from --i/--n (set per letter in the component; inline --x1 etc. still win). Never sideways into neighbours. */
-:where(.story-scenes) .tl-word { display: inline-block; white-space: nowrap; }
-:where(.story-scenes) .tl { display: inline-block; --from: calc(5% + var(--i, 0) * 0.25%); --to: calc(9% + var(--i, 0) * 0.25%); --o1: 0;
-  --x1: calc((var(--i, 0) - var(--n, 0) / 2) * 0.5vw); --y1: calc(-3vh - var(--i, 0) * 0.15vh); --r1: calc((var(--i, 0) - var(--n, 0) / 2) * 1deg); }
+/* Calm title: each word of the h2 sits in a clipped line mask (.tl-word) and its inner span (.tl, an .fx) rises from
+   the mask's foot, word by word, no rotation; it leaves as a lift and fade. --i is the word's index (set per word in
+   the component). The h2 keeps its plain text, so one accessible name. Motion: "Story scenes" above. */
+:where(.story-scenes) .tl-word { display: inline-block; white-space: nowrap; overflow: clip; padding-block: 0.12em; margin-block: -0.12em; }
+:where(.story-scenes) .tl { display: inline-block; --out-from: calc(5% + var(--i, 0) * 0.6%); --out-to: calc(8% + var(--i, 0) * 0.6%); }
 /* Sound word: lettering on the stage, aria-hidden. Tiger with an ink outline; tilt it with `rotate`, pop it with .fx fx-pop. */
 :where(.story-scenes) .scene-sfx { position: absolute; z-index: 2; margin: 0; pointer-events: none; white-space: nowrap; font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: var(--tracking-title); text-transform: uppercase;
   font-size: clamp(40px, 8vw, 110px); color: var(--color-tiger); -webkit-text-stroke: 3px var(--color-ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--color-ink), 0 0 18px rgb(203 160 82 / 0.5); }

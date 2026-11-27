@@ -27,14 +27,13 @@ const dishes = susanDishes([
   { src: momosPlate, name: 'Momos', w: 1.05 }, { src: stickyPan, name: 'Sticky sesame vegetables', w: 0.82 },
   { src: malabarPan, name: 'Malabar curry', w: 1 }, { src: hakkaBowl, name: 'Vegetable Hakka noodles', w: 0.92 },
 ]);
-// The title as letters: --i/--n drive the engine's staggered scatter (the h2 keeps one sr-only copy of the text).
 // Phones (23 beats): dish k drops at 15.1 + k/2 (two a beat); the row slides 17.6-22.6 (three slides of 1.667 beats, the first 0.917 of each moving),
 // each name shows from just before its dish arrives to just before the next slide; the last holds to the end.
 const tagBeats = (i: number) => { const last = i === dishes.length - 1; const f = 16.55 + i * 1.667; return `--pf:${f.toFixed(2)};--po:${last ? 24 : (17.5 + i * 1.667).toFixed(2)}`; };
 // The food photos' paper grain is masked to each dish's own shape (never a square): a small webp of the same cut-out.
 const masks = await Promise.all([...dishes.map((d) => d.src), momosPlate].map((m) => getImage({ src: m, width: 480, format: 'webp' })));
-const total = chapter.title.replace(/ /g, '').length;
-const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 // Paper lanterns hung along the cord's sag (a quadratic, as ChapterTangra's rope: y = 2 + 40t(1-t) of a 20-unit box): [t along, colour].
 const lanterns = ([[0.1, '#c0392b'], [0.26, '#d9a63a'], [0.74, '#c0392b'], [0.9, '#d9a63a']] as const).map(([t, c]) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, c }));
 const fatt = wok.bubbles?.find((b) => b.who === 'Fatt');
@@ -46,7 +45,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     <div class="layer fx fx-ease scene-title sn-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
     <div class="layer fx sn-wok-out">
@@ -98,9 +97,11 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     <style is:inline set:html={susanCss(dishes.length)}></style>
     <div class="scene-text">
       <p class="sr-only">{wok.caption}</p>
-      {cues.map((t, i) => <p class={`cap fx fx-fade-up fx-then-out sn-cap1-${i}`} aria-hidden="true">{t}</p>)}
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out sn-cap2">{momos.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out sn-cap3">{friends.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out sn-cp" aria-hidden="true">
+        {cues.map((t, i) => <p class={`cap-t fx fx-fade-up fx-then-out sn-cap1-${i}`}>{t}</p>)}
+        <p class="cap-t fx fx-fade-up fx-then-out sn-cap2">{momos.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out sn-cap3">{friends.caption}</p>
+      </div>
     </div>
   </StoryScene>
 </div>
@@ -207,6 +208,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     font: 700 clamp(13px, calc(var(--u) * 1.5), 22px) / 1.2 var(--font-display, Georgia, serif); letter-spacing: var(--tracking-title); text-transform: uppercase;
     color: var(--color-paper); background: var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger, #e8811f); }
   .sn-cap3 { --from: 63%; --to: 66%; --out-from: 97%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .sn-cp { --from: 8%; --to: 11%; --out-from: 97%; --out-to: 100%; }
 
   /* PHONES: the score in beats (23; one beat = 30svh of scroll, --b = a beat in % of the track). An entrance takes 1 beat, an exit 0.5, no more
      than 2 movers start in a beat, captions hold ceil(words / 2), a bubble max(2, ceil(words / 2)), a sound word 1, every switch is a crossfade
@@ -219,7 +222,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .story-scenes { --b: calc(100% / 23); --ground-y: 7svh; --pw: 78vw; --py: 60%;
       --lip: clamp(130px, 22svh, 280px); --cw: min(125vw, calc((100svh - var(--floor) - var(--lip) - 220px) / 0.451)); --gap: calc(var(--cw) * 0.4); --dk: calc(var(--cw) * 0.27); --sink: calc(var(--q) * 5.5); }
     .sn-title { --from: calc(0.6 * var(--b)); --to: calc(1.1 * var(--b)); }
-    .sn-title .tl { --from: calc(0.5 * var(--b) + var(--i, 0) * 0.02 * var(--b)); --to: calc(1 * var(--b) + var(--i, 0) * 0.02 * var(--b)); }
+    .sn-title .tl { --out-from: calc(0.5 * var(--b) + var(--i, 0) * 0.1 * var(--b)); --out-to: calc(1 * var(--b) + var(--i, 0) * 0.1 * var(--b)); }
     .sn-wok-out { --from: calc(9.1 * var(--b)); --to: calc(10.1 * var(--b)); }
     /* The painted street, cropped to the empty road between the buildings (its own stove and wok, at 53-66% of the art, are out of frame). */
     .sn-backdrop { object-position: 36% 100%; }
@@ -265,6 +268,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     /* Each name sits just under its dish. */
     .sn-tag { bottom: calc(var(--line) - var(--q) * 1.1 - var(--sink) - var(--q) * 5); font-size: 13px; --from: calc(var(--pf) * var(--b)); --to: calc((var(--pf) + 0.5) * var(--b)); --out-from: calc(var(--po) * var(--b)); --out-to: calc((var(--po) + 0.4) * var(--b)); }
     .sn-cap3 { --from: calc(13.6 * var(--b)); --to: calc(14.1 * var(--b)); --out-from: 101%; --out-to: 102%; }
+    .sn-cp { --from: calc(1.1 * var(--b)); --to: calc(1.6 * var(--b)); --out-from: 101%; --out-to: 102%; }
   }
   /* Portrait tablets: wider than the 16:9 unit, so the tigers fill the width. */
   @media (min-width: 600px) and (max-aspect-ratio: 1 / 1) {

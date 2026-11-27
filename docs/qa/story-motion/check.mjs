@@ -65,7 +65,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
         const scene = document.querySelectorAll('.story-scene')[i];
         const seen = (e) => { for (let n = e; n; n = n.parentElement) if (+getComputedStyle(n).opacity < 0.05) return false; return true; };
         const texts = [];
-        for (const t of scene.querySelectorAll('.cap, .bubble, .scene-place, .scene-credit')) {
+        for (const t of scene.querySelectorAll('.cap-t, .bubble, .scene-place, .scene-credit')) {
           const op = +getComputedStyle(t).opacity;
           if (op < 0.5) continue;
           const b = t.getBoundingClientRect();

@@ -19,16 +19,8 @@ const { chapter } = chapterOf('canton');
 // Same copy as .story-note in pages/our-story.astro (that one is clipped out of sight in motion mode).
 const NOTE = 'Fatt is a common Chinese surname. Pundit is the Indian word for a scholar. Put them together and you have our name, and the story of the food.';
 
-// Each letter lifts on its own course, staggered from its index (--i of --n; the engine's .tl). No randomness, so every build is the same.
-const total = STORY_TITLE.replace(/ /g, '').length;
-let n = 0;
-const words = STORY_TITLE.split(' ').map((word) =>
-  [...word].map((ch) => {
-    const i = n++;
-    const style = [`--i:${i}`, `--n:${total}`, `--from:${33 + ((i * 7) % 6)}%`, `--to:${50 + ((i * 11) % 13)}%`, `--y1:-${22 + ((i * 37) % 40)}vh`].join(';');
-    return { ch, style };
-  }),
-);
+// The title a word at a time (the engine's .tl-word mask and .tl rise; --i staggers the words). Aria-hidden: the sr-only h2 in ChapterCanton is the heading.
+const words = STORY_TITLE.split(' ');
 ---
 
 <div class="story-scenes">
@@ -41,12 +33,7 @@ const words = STORY_TITLE.split(' ').map((word) =>
       <div class="op-card fx">
         <p class="op-kicker">Chapter one &middot; {chapter.title}</p>
         <p class="op-title">
-          {words.map((w, wi) => (
-            <>
-              {wi > 0 && ' '}
-              <span class="op-word">{w.map((l) => <span class="op-letter tl fx" style={l.style}>{l.ch}</span>)}</span>
-            </>
-          ))}
+          {words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="tl fx" style={`--i:${i};--out-from:${34 + i * 0.6}%;--out-to:${50 + i * 0.6}%`}>{w}</span></span></>)}
         </p>
         <p class="op-lede">{STORY_LEDE}</p>
         <p class="op-note">{NOTE}</p>
@@ -78,8 +65,6 @@ const words = STORY_TITLE.split(' ').map((word) =>
   .op-note { margin: clamp(10px, 1.4vw, 16px) auto 0; max-width: 46ch; font-size: clamp(13px, 1.2vw, 15px); line-height: 1.4; color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
   .op-title { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-title);
     font-size: clamp(34px, 7vw, 92px); line-height: 1; text-wrap: balance; }
-  .op-word { display: inline-block; white-space: nowrap; }
-  .op-letter { display: inline-block; }
   .op-lede { margin: clamp(10px, 1.6vw, 20px) auto 0; max-width: 40ch; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(17px, 1.8vw, 23px); }
 
   /* The cue hangs under the card, a sand pill with an arrow; it fades over the first half beat (beat 0.5 of 3). */

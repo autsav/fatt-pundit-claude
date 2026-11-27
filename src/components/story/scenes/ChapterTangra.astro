@@ -24,8 +24,8 @@ const chillies = [['7%', 56, 66, '-40deg', 'red'], ['13%', 58, 69, '30deg', 'gre
 const garlands = ['tg-g0', 'tg-g1'];
 const hang = [0.08, 0.19, 0.3, 0.41, 0.52, 0.63, 0.74, 0.85, 0.94].map((t, i) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, colour: i % 2 ? 'green' : 'red', a: (i % 3) * 8 - 8 }));
 const chilliImg = { red: await getImage({ src: chilliRed, width: 120, format: 'webp' }), green: await getImage({ src: chilliGreen, width: 120, format: 'webp' }) };
-// The title as letters; --i/--n drive the engine's scatter (never sideways, so no letter overlaps a neighbour mid-flight).
-const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').length; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
@@ -71,13 +71,15 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
     <div class="layer fx fx-ease scene-title tg-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
     <div class="scene-text">
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap1">{tangra.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap2">{taste.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap3">{market.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out tg-cp" aria-hidden="true">
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap1">{tangra.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap2">{taste.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap3">{market.caption}</p>
+      </div>
     </div>
   </StoryScene>
 </div>
@@ -133,6 +135,8 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
   .tg-cap1 { --from: 6%; --to: 9%; --out-from: 20%; --out-to: 23%; }
   .tg-cap2 { --from: 20%; --to: 23%; --out-from: 46%; --out-to: 49%; }
   .tg-cap3 { --from: 46%; --to: 49%; --out-from: 97%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .tg-cp { --from: 6%; --to: 9%; --out-from: 97%; --out-to: 100%; }
 
   /* Portrait screens: the box grows (the middle of it shows) and the far shop fronts stand up into the empty sky band. */
   @media (max-aspect-ratio: 4 / 5) {
@@ -151,7 +155,7 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
   @media (max-width: 599px) {
     .story-scenes { --b: calc(100% / 19); --ground-y: 2svh; }
     .tg-title { --from: calc(0.7 * var(--b)); --to: calc(1.2 * var(--b)); }
-    .tg-title .tl { --from: calc(0.6 * var(--b) + var(--i, 0) * 0.02 * var(--b)); --to: calc(1.1 * var(--b) + var(--i, 0) * 0.02 * var(--b)); }
+    .tg-title .tl { --out-from: calc(0.6 * var(--b) + var(--i, 0) * 0.1 * var(--b)); --out-to: calc(1.1 * var(--b) + var(--i, 0) * 0.1 * var(--b)); }
     /* The far shop fronts: 66svh tall so the top storey clears the caption plate (the image is 2.333 x as wide as tall). */
     .tg-far { height: 66svh; --from: 0%; --to: var(--b); }
     .tg-near { --from: var(--b); --to: calc(2 * var(--b)); --out-from: calc(11 * var(--b)); --out-to: calc(11.5 * var(--b)); }
@@ -176,5 +180,6 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
     .tg-cap1 { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: calc(8.7 * var(--b)); --out-to: calc(9.2 * var(--b)); }
     .tg-cap2 { --from: calc(8.7 * var(--b)); --to: calc(9.2 * var(--b)); --out-from: calc(15.2 * var(--b)); --out-to: calc(15.7 * var(--b)); }
     .tg-cap3 { --from: calc(15.2 * var(--b)); --to: calc(15.7 * var(--b)); --out-from: 101%; --out-to: 102%; }
+    .tg-cp { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: 101%; --out-to: 102%; }
   }
 </style>

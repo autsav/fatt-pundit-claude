@@ -59,9 +59,8 @@ const prints = [
   { src: cg7, tag: 'the green banquettes', x: 58, x2: 27, d: 1 },
   { src: cg5, tag: 'the tiger mural', x: 81, x2: 73, d: -1 },
 ].map((p, i) => ({ ...p, y: sag(p.x), y2: sag(p.x2), k: i, row: i > 1 ? 2 : 1 }));
-// The title as letters, each with its own deterministic scatter (the h2 keeps one sr-only copy of the text).
-const total = [...chapter.title].filter((c) => c !== ' ').length;
-const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
@@ -69,7 +68,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     <div class="layer fx scene-title lo-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
 
@@ -146,11 +145,13 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
 
     <div class="scene-text">
       {/* Phones: Pundit's line has no speaker on an empty street, so it plays as a narrator caption (the bubble is desktop only). */}
-      {sohoPanel.bubbles?.slice(0, 1).map((b) => (
-        <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-capB"><span class="sr-only">{b.who} says: </span>{b.text}</p>
-      ))}
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-cap1">{sohoPanel.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-cap2">{garden.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out lo-cplate" aria-hidden="true">
+        {sohoPanel.bubbles?.slice(0, 1).map((b) => (
+          <p class="cap-t fx fx-fade-up fx-then-out lo-capB">{b.text}</p>
+        ))}
+        <p class="cap-t fx fx-fade-up fx-then-out lo-cap1">{sohoPanel.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out lo-cap2">{garden.caption}</p>
+      </div>
     </div>
     {sohoPanel.bubbles?.slice(0, 1).map((b) => (
       <p aria-hidden="true" class="bubble tail-left scene-bubble fx fx-pop fx-then-out lo-bubble"><span class="sr-only">{b.who} says: </span>{b.text}</p>
@@ -301,6 +302,8 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   /* Captions: the Soho one clears for the push (51-53), the Covent Garden one lands in the room (57-59); the last holds to the end of the track. */
   .lo-cap1 { --from: 20%; --to: 22%; --out-from: 51%; --out-to: 53%; }
   .lo-cap2 { --from: 57%; --to: 59%; --out-from: 97%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .lo-cplate { --from: 20%; --to: 22%; --out-from: 97%; --out-to: 100%; }
   .lo-bubble { left: var(--gutter); right: auto; top: auto; bottom: calc(var(--floor) + 3%); --from: 30%; --to: 33%; --out-from: 41%; --out-to: 42%; }
   .lo-capB { display: none; }
 
@@ -326,6 +329,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .lo-capB { display: block; }
     .lo-st { --F: min(100cqw, 70cqh); --Hp: 10cqh; --sh: 0px; }
     .lo-title { --from: 0%; --to: calc(1 * var(--p)); }
+    .lo-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
     .lo-sf { --from: calc(12 * var(--p)); --to: calc(14 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
     .story-scenes .lo-sf.fx { animation-timing-function: cubic-bezier(.65, 0, .35, 1), var(--ease-leave); }
     .lo-sky { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); }
@@ -358,5 +362,6 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .lo-capB { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(4 * var(--p)); --out-to: calc(4.5 * var(--p)); }
     .lo-cap1 { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(12 * var(--p)); --out-to: calc(12.5 * var(--p)); }
     .lo-cap2 { --from: calc(12 * var(--p)); --to: calc(13 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .lo-cplate { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: 150%; --out-to: 160%; }
   }
 </style>
