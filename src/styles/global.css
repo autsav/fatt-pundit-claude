@@ -215,6 +215,7 @@
 .fx-fade-up { --o0: 0; --y0: var(--rise); }
 .fx-pop { --o0: 0; --s0: 0.7; }
 .fx-fade { --o0: 0; }
+.fx-wipe { display: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root.js:not([data-story='comic']) .story-scenes { display: block; }
@@ -289,12 +290,31 @@
       -webkit-mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
       mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
     :root.js:not([data-story='comic']) :is(.story-scene + .story-scene, .story-chapter[data-scenes] + .story-chapter[data-scenes] .story-scene:first-child, .story-body > .story-chapter[data-scenes]:first-child .story-scene:first-child) { margin-top: calc(-1 * var(--edge-h)); }
+    /* Torn-paper wipe (.fx-wipe, one element per cut): a sand sheet sweeps left to right over the stage; both edges are the torn
+       line turned 90 degrees (::after leads, ::before trails; the same mask as the stage's top edge). It holds fully across the stage in the middle of
+       its --from/--to window (42-58%): swap the outgoing and incoming layers there, inside that hold, never outside. Under the
+       captions (z 10 < 20), so a caption is never covered. .fx-dip is the quieter cut for a held caption: the chapter's --sky
+       fades up over the stage and back. Transform and opacity only. */
+    .story-scene .fx.fx-wipe { display: block; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--color-sand); animation-name: fx-wipe; animation-timing-function: linear; }
+    .story-scene .fx.fx-wipe::before, .story-scene .fx.fx-wipe::after { content: ''; position: absolute; top: 0; width: 100svh; height: var(--edge-h); transform-origin: 0 0; background: var(--color-sand);
+      -webkit-mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+    .story-scene .fx.fx-wipe::after { left: 100%; top: 100%; transform: rotate(-90deg); }
+    .story-scene .fx.fx-wipe::before { left: 0; transform: rotate(90deg); }
+    .story-scene .fx.fx-wipe.fx-dip { background: var(--sky, var(--color-sand)); animation-name: fx-dip; }
+    .story-scene .fx.fx-wipe.fx-dip::before, .story-scene .fx.fx-wipe.fx-dip::after { display: none; }
   }
 }
 @keyframes fx-sway {
   from { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * -1deg); }
   to { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * 1deg); }
 }
+@keyframes fx-wipe {
+  0% { transform: translateX(calc(-100% - var(--edge-h))); animation-timing-function: var(--ease-land); }
+  42%, 58% { transform: translateX(0); animation-timing-function: var(--ease-leave); }
+  100% { transform: translateX(calc(100% + var(--edge-h))); }
+}
+@keyframes fx-dip { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 1; } }
 @keyframes fx-move {
   from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
   to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); opacity: var(--o1, 1); }

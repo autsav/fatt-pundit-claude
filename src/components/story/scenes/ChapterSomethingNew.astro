@@ -95,6 +95,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     </div>
     {dishes.map((d) => <p class="fx fx-fade-up fx-then-out z-prop-front sn-tag" style={`${d.tag.replaceAll('--', '--d')};${tagBeats(d.i)}`} aria-hidden="true">{d.name}</p>)}
     <style is:inline set:html={susanCss(dishes.length)}></style>
+    <div class="layer fx fx-wipe sn-wipe" aria-hidden="true"></div>
+    <div class="layer fx fx-wipe fx-dip sn-dip" aria-hidden="true"></div>
     <div class="scene-text">
       <p class="sr-only">{wok.caption}</p>
       <div class="cap-plate fx fx-fade fx-then-out sn-cp" aria-hidden="true">
@@ -113,7 +115,9 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* The title lifts away, then the wok scene builds behind it. */
   /* Bottom safe area: the card never reaches the floor line, so it cannot clip mid-transition. */
   .sn-title { padding-bottom: calc(var(--floor, 0px) + 24px); box-sizing: border-box; --o1: 0; --y1: -8%; --from: 1%; --to: 8%; }
-  /* The momos slide in opaque over the wok (36-40), which is then removed under them (40-41): a cut, no ghost. */
+  /* Wok to momos: a torn-paper wipe over 37.2-43.2 holds across 39.7-40.7; the wok is removed (40-40.5) and the steamer set arrives
+     (39.8-40.6) inside that hold, so the two are never on screen together. */
+  .sn-wipe { --from: 37.2%; --to: 43.2%; }
   .sn-wok-out { inset: 0; --o0: 1; --o1: 0; --from: 40%; --to: 40.5%; }
   /* The painted Calcutta street at night fades in (8-14); the overlay only darkens the top a little for the captions. */
   .sn-backdrop { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 80%; }
@@ -139,8 +143,10 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* Momos (36-62): the real plate in a pool of warm light, low on the stage; the bamboo lid lifts off it (38-48) and the steam rises.
      --pw is the plate's width; the lid, steam and hiss are placed from it. */
   .story-scenes { --pw: min(40vw, 560px); --py: 64%; }
-  .sn-photos { inset: 0; --o0: 1; --o1: 0; --from: 57.5%; --to: 58.5%; }
-  .sn-steam-set { inset: 0; --y0: 12vh; --from: 36%; --to: 40%; }
+  /* Momos to banquet, under Caption 2 held in words: a dip to the chapter sky (55.5-61.5, full across 57.6-59.4); the photos go inside it. */
+  .sn-dip { --from: 55.5%; --to: 61.5%; }
+  .sn-photos { inset: 0; --o0: 1; --o1: 0; --from: 57.7%; --to: 58.3%; }
+  .sn-steam-set { inset: 0; --y0: 12vh; --from: 39.8%; --to: 40.6%; }
   .sn-spot { inset: 0; background: radial-gradient(calc(var(--pw) * 0.9) calc(var(--pw) * 0.42) at 50% calc(var(--py) + 2%), rgb(255 240 205 / 0.85), rgb(255 226 170 / 0.35) 55%, transparent 75%),
     radial-gradient(calc(var(--pw) * 0.52) calc(var(--pw) * 0.12) at 50% calc(var(--py) + var(--pw) * 0.3), rgb(44 41 37 / 0.35), transparent 80%), linear-gradient(to bottom, var(--sky), var(--ground)); }
   img.sn-plate { filter: saturate(0.85) contrast(0.95); }
@@ -223,7 +229,9 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
       --lip: clamp(130px, 22svh, 280px); --cw: min(125vw, calc((100svh - var(--floor) - var(--lip) - 220px) / 0.451)); --gap: calc(var(--cw) * 0.4); --dk: calc(var(--cw) * 0.27); --sink: calc(var(--q) * 5.5); }
     .sn-title { --from: calc(0.6 * var(--b)); --to: calc(1.1 * var(--b)); }
     .sn-title .tl { --out-from: calc(0.5 * var(--b) + var(--i, 0) * 0.1 * var(--b)); --out-to: calc(1 * var(--b) + var(--i, 0) * 0.1 * var(--b)); }
-    .sn-wok-out { --from: calc(9.1 * var(--b)); --to: calc(10.1 * var(--b)); }
+    .sn-wipe { --from: calc(8.6 * var(--b)); --to: calc(10.6 * var(--b)); }
+    .sn-dip { --from: calc(12.8 * var(--b)); --to: calc(14.8 * var(--b)); }
+    .sn-wok-out { --from: calc(9.5 * var(--b)); --to: calc(9.7 * var(--b)); }
     /* The painted street, cropped to the empty road between the buildings (its own stove and wok, at 53-66% of the art, are out of frame). */
     .sn-backdrop { object-position: 36% 100%; }
     /* The cast: one baseline, the road's front edge, sized by --cast-h (about x1.1 of before). Fatt in front of Pundit. */
@@ -242,9 +250,9 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     /* The tails point at the speakers' heads: Pundit's at the right of his art, Fatt's at the left of his. */
     .sn-bub-pundit { --bx: 70%; --by: 8%; --from: calc(3.1 * var(--b)); --to: calc(3.6 * var(--b)); --out-from: calc(5.6 * var(--b)); --out-to: calc(6.1 * var(--b)); }
     .sn-bub-fatt { --bx: 24%; --by: 6%; --from: calc(6.1 * var(--b)); --to: calc(6.6 * var(--b)); --out-from: calc(8.6 * var(--b)); --out-to: calc(9.1 * var(--b)); }
-    /* The steamer set fades in under the wok's fade-out (no move: it is the same stage). */
-    .sn-steam-set { --y0: 0px; --from: calc(9.1 * var(--b)); --to: calc(10.1 * var(--b)); }
-    .sn-photos { --from: calc(13.6 * var(--b)); --to: calc(14.6 * var(--b)); }
+    /* The steamer set replaces the wok inside the wipe's hold (9.44-9.76); the photos leave inside the dip's (13.5-14.1). */
+    .sn-steam-set { --y0: 0px; --from: calc(9.5 * var(--b)); --to: calc(9.7 * var(--b)); }
+    .sn-photos { --from: calc(13.6 * var(--b)); --to: calc(14 * var(--b)); }
     .sn-lid { --from: calc(10.6 * var(--b)); --to: calc(12.1 * var(--b)); }
     .sn-puff1 { --from: calc(10.6 * var(--b)); --to: calc(12.6 * var(--b)); --out-from: calc(12.6 * var(--b)); --out-to: calc(13.1 * var(--b)); }
     .sn-puff2 { --from: calc(11.1 * var(--b)); --to: calc(13.1 * var(--b)); --out-from: calc(13.1 * var(--b)); --out-to: calc(13.6 * var(--b)); }

@@ -72,14 +72,14 @@ const words = chapter.title.split(' ');
       </header>
     </div>
 
-    <!-- Leg 2 on the night chart: the noodle draws Calcutta to London (4-15; the title is gone by 5), London's stamp lands at 16, the chart is gone by 22 (the sky is opaque from 20). -->
+    <!-- Leg 2 on the night chart: the noodle draws Calcutta to London (4-15; the title is gone by 5), London's stamp lands at 16, the chart is gone by 20.4 (the sky is opaque from 20.3), inside the torn-paper wipe (17.2-23.2, holding across 19.7-20.7). -->
     <div class="lo-cd"><RouteChart id="london" legs={[{ lane: 'leg2', from: 4, to: 15 }]}
       places={[{ at: 'kolkata', name: 'Calcutta', lands: 5, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 16, side: 'left', sidePhone: 'right' }]}
-      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[21, 22]} /></div>
-    <!-- Phones: the same chart on the beat clock (N=18): draws 0.5-3.5, London lands 3.5, out 4-5 as the sky comes in. -->
+      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[19.8, 20.4]} /></div>
+    <!-- Phones: the same chart on the beat clock (N=18): draws 0.5-3.5, London lands 3.5, out 4.1-4.3 as the sky comes in, inside the wipe (3.2-5.2, holding 4.04-4.36). -->
     <div class="lo-cp"><RouteChart id="london-p" legs={[{ lane: 'leg2', from: 2.78, to: 19.44 }]}
       places={[{ at: 'kolkata', name: 'Calcutta', lands: 8.33, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 19.44, side: 'left', sidePhone: 'right' }]}
-      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[22.22, 27.78]} /></div>
+      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[22.78, 23.89]} /></div>
 
     <!-- One stage-sized box (a size container, so cq units are the stage's) holds the whole shopfront group, the rain, the room and the prints. -->
     <div class="lo-st" aria-hidden="true">
@@ -143,6 +143,7 @@ const words = chapter.title.split(' ');
       ))}
     </div>
 
+    <div class="layer fx fx-wipe lo-wipe" aria-hidden="true"></div>
     <div class="scene-text">
       {/* Phones: Pundit's line has no speaker on an empty street, so it plays as a narrator caption (the bubble is desktop only). */}
       <div class="cap-plate fx fx-fade fx-then-out lo-cplate" aria-hidden="true">
@@ -213,7 +214,8 @@ const words = chapter.title.split(' ');
        56-59 the room fades in under the light, settling 1.3x to 1.08x to 72; the light clears 60-65. */
   .lo-sf { position: absolute; inset: 0; transform-origin: var(--ox) var(--oy); --from: 48%; --to: 58%; --s1: 3; --x1: calc(50cqw - var(--ox)); --y1: calc(46cqh - var(--oy)); --out-from: 58%; --out-to: 59.5%; }
   .lo-sf img { display: block; max-width: none; }
-  .lo-sky { --from: 19%; --to: 20%; --o0: 0; left: calc(50cqw - var(--Hs) * 0.8958); top: calc(var(--Ft) - 0.08 * var(--F) - 0.78 * var(--Hs)); width: calc(var(--Hs) * 1.7917); height: var(--Hs); position: absolute; }
+  .lo-wipe { --from: 17.2%; --to: 23.2%; }
+  .lo-sky { --from: 19.8%; --to: 20.3%; --o0: 0; left: calc(50cqw - var(--Hs) * 0.8958); top: calc(var(--Ft) - 0.08 * var(--F) - 0.78 * var(--Hs)); width: calc(var(--Hs) * 1.7917); height: var(--Hs); position: absolute; }
   .lo-nb { position: absolute; bottom: calc(100cqh - var(--foot) - 1cqh); height: calc(var(--nW) * 0.4164); overflow: clip; --e: var(--ease-land); --from: 20%; --to: 27%; --o0: 0; }
   .lo-nb img { position: absolute; bottom: 0; width: var(--nW); height: auto; }
   .lo-nbL { left: 0; width: max(0px, calc(var(--L) + 0.05 * var(--F))); --x0: -60cqw; }
@@ -332,7 +334,8 @@ const words = chapter.title.split(' ');
     .lo-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
     .lo-sf { --from: calc(12 * var(--p)); --to: calc(14 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
     .story-scenes .lo-sf.fx { animation-timing-function: cubic-bezier(.65, 0, .35, 1), var(--ease-leave); }
-    .lo-sky { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); }
+    .lo-wipe { --from: calc(3.2 * var(--p)); --to: calc(5.2 * var(--p)); }
+    .lo-sky { --from: calc(4.1 * var(--p)); --to: calc(4.3 * var(--p)); }
     .lo-nb { --from: calc(5 * var(--p)); --to: calc(6 * var(--p)); }
     .lo-front { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
     .lo-pave { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
