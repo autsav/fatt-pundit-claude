@@ -49,7 +49,7 @@
   export const DONT_CLAIM: RegExp[]
   ```
 
-- [ ] **Step 1: Branch.** `git switch -c story-truth-motion` (from `c04af17`). Expected: `Switched to a new branch 'story-truth-motion'`.
+- [ ] **Step 1: Branch.** Confirm `git branch --show-current` prints `story-truth-motion` (already created at `24dd715`).
 - [ ] **Step 2: Write the failing test** `tests/unit/story-truth.test.ts`:
   - `every chapter has a truth note with at least one https source` — for each chapter: `truthText(c).length > 40`, `c.truth.sources.length >= 1`, every `url` starts with `https://`.
   - `sources come only from the spec list` — every `allSources()` host ∈ `['www.telegraphindia.com','scroll.in','www.bbc.com','www.livemint.com','research.open.ac.uk','www.smithsonianmag.com','london.eater.com','www.restaurantonline.co.uk','www.timeoutdubai.com']`.
