@@ -9,6 +9,7 @@ const BANNED = [
   /Tangra, (its|Calcutta's) Chinatown/,
   /where Indo-Chinese food is born/,
   /All meals in Tangra start with these/,
+  /Indo-Chinese food is born/,
 ];
 
 const walk = (dir: string): string[] =>

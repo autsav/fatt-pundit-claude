@@ -532,7 +532,7 @@ function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt;
       {i === 1 && (
         <>
           <img src={art.map} alt="The hand-drawn map from the Fatt Pundit menu: southern China, the Bay of Bengal and India" className="voyage-pic" width={1295} height={1320} loading="lazy" />
-          <Suspense fallback={<p className={text}>They make a new home in Calcutta. In Tangra, its Hakka Chinatown, the wok meets Indian spice: Indo-Chinese food is born, new, yet familiar.</p>}>
+          <Suspense fallback={<p className={text}>They make a new home in Calcutta. In Tangra, its Hakka Chinatown, the wok meets Indian spice: Indo-Chinese food grows up, new, yet familiar.</p>}>
             <VoyageCalcutta className={text} show={live || still} />
           </Suspense>
         </>
