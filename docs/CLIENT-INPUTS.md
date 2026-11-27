@@ -30,6 +30,7 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 10 | Verified Dubai email address | The Dubai list stays off until it works | H |
 | 11 | Opening date, hours, phone | Dubai page facts row, status, footer | M |
 | 12 | Menu, AED prices, alcohol and halal status | Dubai menus page (appears by itself when data exists) | M |
+| 61 | "The Hangout, Mall of the Emirates": confirm the Dubai address. Story captions no longer name it, but it still appears in `branches.json` and on the Dubai branch page (not edited until confirmed) | `src/data/branches.json`, Dubai branch page (`src/pages/[branch]/index.astro`) | H |
 
 ### Menus and prices (details in `docs/content-discrepancies.md`)
 | # | Need | Why / where it's used | Pri |
@@ -41,11 +42,14 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 18 | Add "Anti-foaming agent E900" to the dietary, set and pre-theatre menus too? (now on à la carte, as printed) | Allergen notes | M |
 | 20 | Spice level per dish | A spice filter on the menu pages | N |
 | 21 | Tonight's specials: the Google Sheet link (CSV) | Tonight's board shows sample rows until set; must not launch with samples | L |
+| 62 | Momo note: the site now reads "Hearty steamed dumplings straight from the steel steamers…" in place of "All meals in Tangra start with these…" (no source for "all meals"). Printed menu unchanged; confirm the wording | `src/data/menus.json` (six Tangra notes) | M |
 
 ### Words, legal and access
 | # | Need | Why / where it's used | Pri |
 | --- | --- | --- | --- |
 | 58 | Do the London rooms take walk-ins, and do they hold tables for them? (We removed "we keep some tables free for guests without a booking": no source) | `/booking-terms/` | M |
+| 59 | Founders' names and the grandmother line (source: Restaurant Online, 2021). The founder sentence stays hidden in the London truth note until confirmed (see also #49) | `/our-story/` London chapter (`needsClient` sentence) | H |
+| 60 | What "Fatt" means: the site's surname line and the founder's 2023 "Tom Fatt" quote disagree. Which is right? | Site copy that explains the name | M |
 | 22 | House term: "Chinese-Indian" or "Indo-Chinese" | Titles and copy (mixed today) | M |
 | 24 | Allergen page wording sign-off | `/allergens/` (draft) | L |
 | 25 | Privacy: data controller name, address and contact | `/privacy/` (draft) | L |
