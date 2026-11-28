@@ -16,7 +16,7 @@ const tangra = panelOf(chapter, 'p04-tangra');
 const taste = panelOf(chapter, 'p05-first-taste');
 const market = panelOf(chapter, 'p06-spice-market');
 // Steam puffs: [left offset, from%, to%]. Chillies: [left in % of the market box, from%, to%, spin, colour]; they land on the sack rims.
-// Phones (beats of 19): puffs [from, to] and the chillies' start beat, two a beat (12, 13, 14); each falls for 1 beat.
+// Phones (beats of 20): puffs [from, to] and the chillies' start beat, two a beat (12, 13, 14); each falls for 1 beat.
 const puffs = [['-0.03', 16, 57.3, 3, 6], ['0.02', 45, 64.7, 4, 7.5], ['-0.01', 52.3, 72, 5, 9], ['0.04', 59.7, 75.4, 6, 10.5]] as const;
 const chillies = [['7%', 79.2, 83.9, '-40deg', 'red'], ['13%', 80.2, 85.4, '30deg', 'green'], ['41%', 81.1, 86.8, '-25deg', 'red'], ['48%', 82.1, 87.7, '50deg', 'green'], ['55%', 80.2, 85.8, '-55deg', 'red'], ['62%', 81.6, 88.7, '35deg', 'green']] as const;
 // Chilli garlands strung across the spice market's sky (two ropes, placed by --gt/--gl/--gw in the style block), the
@@ -29,7 +29,7 @@ const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(tangra.scene)} h="560vh" beats={19}>
+  <StoryScene label={chapter.label} sr={firstSentence(tangra.scene)} h="590vh" beats={20}>
     <SceneArt name="tangra-lane-far" note="Tangra lane, far: shop fronts with signs in Chinese and Bengali" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade tg-far" />
     <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out tg-near" />
     <!-- The set: stall, sacks, both tigers, steam, hiss and the falling chillies in ONE fixed-aspect box sized by --u,
@@ -89,9 +89,9 @@ const words = chapter.title.split(' ');
   .story-scenes { --sky: #ecc98a; --ground: #cf9a4e; --glow: #f2b84b; }
   /* (--ground is the stage's foot colour, read by the engine; the painted road's height is --ground-y on phones, below.) */
 
-  /* Score (% of the track, 560vh, so 1% = 4.6vh and a 22vh reading beat = 4.8%): 0-16 title lifts, lane rises, Fatt and the stall |
+  /* Score (% of the track, 590vh, so 1% = 4.9vh and a 22vh reading beat = 4.5%): 0-16 title lifts, lane rises, Fatt and the stall |
      18-42 the street holds (steam, sway) while caption 1 is read | 42.5-56 Pundit walks in, 59-74 tastes, doubts |
-     74.5-82 the stall leaves, the sacks rise behind the same two | 79-89 chillies land | 84.5-94.5 Fatt's line.
+     74.5-82 the stall leaves, the sacks rise behind the same two | 79-89 chillies land | 84-94.5 Fatt's line.
      Captions hold 9-42.5 (7 beats), 45.5-74.5 (6), 77.5-96.5 (4), each crossfading into the next over 3%; exits >= 0.5 beat. */
   .tg-title { --o1: 0; --y1: -8%; --from: 3%; --to: 10%; }
 
@@ -119,7 +119,7 @@ const words = chapter.title.split(' ');
   .tg-fatt { left: calc(var(--fx) * 100%); bottom: 2%; width: calc(var(--fw) * 100%); --from: 6%; --to: 14%; }
   .tg-fatt > .cast-art { --rock-from: 14%; --rock-to: 100%; --rock-a: 0.6; --sway-i: 9; }
   .tg-bubble1 { --from: 56%; --to: 59%; --out-from: 74%; --out-to: 77%; }
-  .tg-bubble2 { --from: 82.5%; --to: 84.5%; --out-from: 94.5%; --out-to: 97.5%; }
+  .tg-bubble2 { --from: 82%; --to: 84%; --out-from: 94.5%; --out-to: 97.5%; }
 
   /* Chillies fall behind the sack rims (z 0, under the front of the sacks) and vanish into them. */
   .tg-chilli { --from: var(--df); --to: var(--dt); --out-from: var(--do1); --out-to: var(--do2); z-index: 0; bottom: calc(var(--mk-w) * 0.12); width: clamp(34px, calc(5 * var(--u)), 72px); height: auto; --y0: calc(-28 * var(--u)); --y1: 0px; }
@@ -149,13 +149,13 @@ const words = chapter.title.split(' ');
     .tg-g1 { --gt: 32%; --gl: 30%; --gw: 90%; }
   }
 
-  /* PHONES: the score in beats (19; one beat = 30svh of scroll, --b = a beat in % of the track). An entrance takes 1 beat, an exit 0.5, no
+  /* PHONES: the score in beats (20; one beat = 30svh of scroll, --b = a beat in % of the track). An entrance takes 1 beat, an exit 0.5, no
      more than 2 movers start in a beat, captions hold ceil(words / 2), a bubble max(2, ceil(words / 2)), a sound word 1.
      b0 far lane, title (0.7) | b1 near lane, stall (1.5) | b2 Fatt, steam (2.5) | b3 hiss (3), first puff | b7 Pundit walks in (7.7) |
-     b11 sacks, garlands (11.5); stall and near lane out | b12-14 chillies, two a beat | b15 Fatt's line (15.7), then a closing half beat.
-     Captions: 7 | 5.85 | the last holds to the end and rides out with the sheet (3.45: the 19 beats are full). Ground: the lane's road front edge is 2svh up; both tigers stand on it. */
+     b11 sacks, garlands (11.5); stall and near lane out | b12-14 chillies, two a beat | b15 Fatt's line (15.7), then a closing beat and a half.
+     Captions: 7 | 6 | the last holds to the end (4.3; the 20th beat is its reading time, as only the pinned stage counts). Ground: the lane's road front edge is 2svh up; both tigers stand on it. */
   @media (max-width: 599px) {
-    .story-scenes { --b: calc(100% / 19); --ground-y: 2svh; }
+    .story-scenes { --b: calc(100% / 20); --ground-y: 2svh; }
     .tg-title { --from: calc(0.7 * var(--b)); --to: calc(1.2 * var(--b)); }
     .tg-title .tl { --out-from: calc(0.6 * var(--b) + var(--i, 0) * 0.1 * var(--b)); --out-to: calc(1.1 * var(--b) + var(--i, 0) * 0.1 * var(--b)); }
     /* The far shop fronts: 66svh tall so the top storey clears the caption plate (the image is 2.333 x as wide as tall). */
@@ -181,8 +181,8 @@ const words = chapter.title.split(' ');
     .tg-garlands { --from: calc(11.5 * var(--b)); --to: calc(12.5 * var(--b)); }
     .tg-cap1 { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: calc(8.7 * var(--b)); --out-to: calc(9.2 * var(--b)); }
     /* The last caption and the plate ride out with the sheet (an exit past the track's end would fade it as the stage scrolls away). */
-    .tg-cap2 { --from: calc(8.7 * var(--b)); --to: calc(9.2 * var(--b)); --out-from: calc(15.05 * var(--b)); --out-to: calc(15.55 * var(--b)); }
-    .tg-cap3 { --from: calc(15.05 * var(--b)); --to: calc(15.55 * var(--b)); --out-from: 150%; --out-to: 160%; }
+    .tg-cap2 { --from: calc(8.7 * var(--b)); --to: calc(9.2 * var(--b)); --out-from: calc(15.2 * var(--b)); --out-to: calc(15.7 * var(--b)); }
+    .tg-cap3 { --from: calc(15.2 * var(--b)); --to: calc(15.7 * var(--b)); --out-from: 150%; --out-to: 160%; }
     .tg-cp { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: 150%; --out-to: 160%; }
   }
 </style>
