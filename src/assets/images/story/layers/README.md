@@ -47,7 +47,7 @@ Optional slots (src/data/story-art-slots.ts, `optional: true`): each renders not
 **Owner approval: pending** (the owner approves each plate before ship).
 
 Foreground plates were generated on Higgsfield with GPT Image 2.6 (`gpt_image_2_6`, quality high, 4k, 21:9,
-`background: transparent`), one attempt each, 3.25 credits each. References for every plate: harbour-hills-far.webp and
+`background: transparent`), one attempt each except London (two), 3.25 credits per attempt. References for every plate: harbour-hills-far.webp and
 opening-harbour.webp (style frame A), plus the scene's own far layer where named. Output 3840x1648 PNG, resized to
 2688x1154 WebP with alpha (sharp, q76). Every prompt ended with the same style and palette block:
 
@@ -65,7 +65,24 @@ opening-harbour.webp (style frame A), plus the scene's own far layer where named
 | london-fg.webp | storefront/s1-neighbours.webp | "At the far LEFT edge and the far RIGHT edge, the dark painted timber jamb of a sash window frame, cropped by the frame. Along the very BOTTOM edge, a low black cast-iron railing with spear-head finials running the full width, short and close to the bottom." | 3.25 |
 | nextstop-fg.webp | dubai-skyline.webp | "At the far LEFT edge, the fronds of a date palm reaching in from the top-left corner and its trunk cropped by the frame. At the far RIGHT edge, a smaller cluster of palm fronds and a clay lantern on the ground. Along the very BOTTOM edge, the low rippled lip of a near sand dune." (+ "no buildings") | 3.25 |
 | opening-master.webp | — | Not a new picture: opening-harbour.webp upscaled on Higgsfield (Bytedance Image Upscale, 4k), then resized to 3840x2172 (sharp, q76). Served only at 2560px and up. | 2 |
-| canton-haze.webp | — | No generation: harbour-hills-far.webp with haze baked in locally (sharp), each pixel mixed toward paper #f6efe4 from 8% at the top to 32% at the foot; same size and alpha, so it sits pixel-aligned over the far hills. | 0 |
-| tangra-haze.webp | — | No generation: tangra-lane-far.webp, mixed toward the chapter sky #ecc98a from 4% at the top to 22% at the foot. | 0 |
 
-Total: 18.25 credits, 28 Nov 2026. No person, character or lettering in any plate.
+canton-fg.webp stays at q76. A q60 source was tried, but Astro re-encodes every variant at q72, and the coarser source then
+grew the 2000w variant served at 1440 from 107 KB to 121 KB.
+
+london-fg.webp is the second attempt, because the first read as metal and photo rather than paper (that first attempt is the
+London row in the table above: 3.25 credits, not used). The second used the same references and this full prompt:
+
+> Cut-paper silhouette foreground plate for a paper-cut theatre London Soho street at night, made entirely of layered card
+> stock exactly like the reference images: matte paper, torn deckled edges on every piece, a hard offset paper shadow under
+> each layer, visible paper grain, flat even light, flat brand inks, no metal sheen, no gloss, no photorealism. At the far
+> LEFT edge and the far RIGHT edge, a cut-paper window frame jamb in dark ink card with a sand-paper sill, cropped by the
+> frame. Along the very BOTTOM edge, a low railing cut from dark ink card stock as a flat silhouette with simple spear-tip
+> finials, short and close to the bottom, with a torn sand-paper pavement strip beneath it. Everything else - the whole
+> centre and the upper two thirds between the jambs - is completely empty transparent background. Palette strictly limited
+> to five inks and their tints: warm ink black-brown, tiger orange, muted gold, sand, slate blue-grey. No people, no
+> characters, no animals, no tigers, no text, no letters, no signage, no watermark.
+
+The haze slots (canton-haze, tangra-haze) have no file: the static CSS haze (.d-haze) does that job, and a tinted copy of
+the far layer would load the same art twice.
+
+Total: 21.5 credits (18.25 + 3.25 for the London second attempt), 28 Nov 2026. No person, character or lettering in any plate.
