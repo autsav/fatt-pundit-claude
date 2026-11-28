@@ -158,3 +158,16 @@ Per scene: before/after frames at 375 + 1280 (audit/screens/{before,after}/scene
 - [x] S12 Page transitions: cross-document view transitions (room name, header) — done: header group added (room morph existed); transitions.spec.ts 4/4
 - [x] U-04 Book one tap away on phones through the long scenes (proof: tests/e2e/a11y.spec.ts dock test)
 - [x] B-26 home JS budget (< 100 KB): first-visit JS 148.5 → 69 KB; Lighthouse home 77 → 88–91, TBT 0, 1091 KB (proof: audit/scripts/js-weight.mjs, npm run perf:budget ×3; audit/CHANGELOG.md)
+
+## Story truth + premium motion (branch story-truth-motion, 28 Nov 2026)
+- [x] True-history notes (sourced, founder sentence hidden `needsClient`), wording fixes, premium motion (parallax planes, dolly, haze), reading pace (desktop 22vh beat, phones 30svh), depth art for every scene. Ride-along: brand tokens in place of raw hex in the Something New / Tangra / Next Stop scenes (scene sky/ground/glow palette left as is), Tangra "Tssss!" now leaves at 22-25.5% (was 47-52%), stale comments, "Sources:" spacing
+- Proof (fresh `astro preview` on :4391, fresh build, Node 25.1):
+  - `npm run verify`: astro check, build, validate:data, test, test:contrast all ok
+  - `npx playwright test`: 165 passed, 3 skipped, 0 failed
+  - readability.mjs: 1440 and 390 all pass; 1024x768 (new `WIDTHS=1024`, report only) all pass
+  - story-motion/check.mjs: no new problem type vs baseline-check-6a9b30c.txt; 60 lines vs 54, the 6 extra are `covered=true off-screen=false` probes on captions/tails (elements move with the T8 remap)
+  - phase8-motion/check.mjs (default PAGES): all pass except `/@390: 10 .fp-reveal never arrived` (home, not /our-story/); the same fail reproduces at commit 6a9b30c, so it predates this branch
+  - perf:budget /our-story/ mobile (script median of 3): perf 94, LCP 291 ms, TBT 3 ms, CLS 0.002, 875 KB, dropped frames 0 %. All budgets met
+  - Lighthouse desktop /our-story/: perf 99, LCP 1.0 s, TBT 0 ms, CLS 0.023, page weight 1031 KB (cap 1100)
+- Art: 21.5 credits spent on the depth plates. Every plate is "owner approval: pending"; nothing is final until the owner signs off
+- [ ] Open: home `.fp-reveal` x10 never arrive at 390 (phase8 check, pre-existing); founder sentence stays hidden until the client confirms

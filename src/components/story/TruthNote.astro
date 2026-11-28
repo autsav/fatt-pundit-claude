@@ -8,7 +8,7 @@ const { chapter: c } = Astro.props;
 <aside class="truth-note surface-paper-light fp-reveal" aria-labelledby={`${c.id}-truth`}>
   <h3 id={`${c.id}-truth`} class="truth-label">What really happened</h3>
   <p class="truth-text">{truthText(c)}</p>
-  <p class="truth-src">Sources:{' '}
+  <p class="truth-src">Sources:&nbsp;
     {c.truth.sources.map((s, i) => <>{i > 0 && ', '}<a class="fp-link" href={s.url} rel="noopener">{s.label}</a></>)}
   </p>
 </aside>

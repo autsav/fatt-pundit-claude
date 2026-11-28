@@ -8,7 +8,7 @@
  *
  * Semantics: the page's one h1 stays in the hero header (our-story.astro), real text in every mode; in
  * motion mode that header is hidden visually and this stage shows the same words as decoration (aria-hidden).
- * Nothing here starts transparent, so the title paints with the first frame.
+ * The card and backdrop paint with the first frame; the title words rise in on load (.tl-word), so the title itself is not opaque from frame 1.
  */
 import StoryScene from './StoryScene.astro';
 import SceneArt from './SceneArt.astro';

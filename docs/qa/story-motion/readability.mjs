@@ -23,15 +23,17 @@ const BASE = process.env.BASE ?? 'http://localhost:4321';
 const EDGE = [process.env.CHROME_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
 const browser = await chromium.launch({ executablePath: EDGE });
 let fails = 0;
+const bad = (w) => { if (w !== 1024) fails++; };
 // Captions + bubbles shown, and caption plates, per width (phones swap London's bubble for a narrator caption).
-const EXPECT = { 1440: { items: 23, plates: 6 }, 390: { items: 23, plates: 6 } };
+const EXPECT = { 1440: { items: 23, plates: 6 }, 1024: { items: 23, plates: 6 }, 390: { items: 23, plates: 6 } };
+// WIDTHS=1024 adds the tablet (1024x768, desktop beat): report only, its problems are listed but do not fail the run.
 const WIDTHS = process.env.WIDTHS?.split(',').map(Number);
 
-for (const [w, h, beatVh] of [[1440, 900, 22], [390, 844, 30]].filter(([w]) => !WIDTHS || WIDTHS.includes(w))) {
+for (const [w, h, beatVh] of [[1440, 900, 22], [1024, 768, 22], [390, 844, 30]].filter(([w]) => (WIDTHS ? WIDTHS.includes(w) : w !== 1024))) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'no-preference' });
   const page = await ctx.newPage();
   const resp = await page.goto(`${BASE}/our-story/`, { waitUntil: 'networkidle' });
-  if (!resp?.ok()) { console.log(`${w}: /our-story/ answered ${resp?.status()} FAIL`); fails++; await ctx.close(); continue; }
+  if (!resp?.ok()) { console.log(`${w}: /our-story/ answered ${resp?.status()} FAIL`); bad(w); await ctx.close(); continue; }
 
   const r = await page.evaluate(async () => {
     const GENERIC = /^(cap|cap-t|fx|fx-.*|bubble|scene-bubble|tail-.*)$/;
@@ -102,19 +104,19 @@ for (const [w, h, beatVh] of [[1440, 900, 22], [390, 844, 30]].filter(([w]) => !
 
   console.log(`\n${w}x${h}  beat = ${beatVh}vh  page = ${r.screens.toFixed(1)} screens`);
   const ex = EXPECT[w];
-  if (r.items.length !== ex.items || r.plates.length !== ex.plates) { console.log(`found ${r.items.length} captions/bubbles and ${r.plates.length} plates, expected ${ex.items} and ${ex.plates} FAIL`); fails++; }
+  if (r.items.length !== ex.items || r.plates.length !== ex.plates) { console.log(`found ${r.items.length} captions/bubbles and ${r.plates.length} plates, expected ${ex.items} and ${ex.plates} FAIL`); bad(w); }
   console.log('id'.padEnd(26), 'words'.padStart(5), 'readable'.padStart(9), 'target'.padStart(7), 'spare'.padStart(6), 'min out'.padStart(8), ' pass');
   for (const it of r.items) {
     const target = (it.bubble ? Math.max(Math.ceil(it.words / 2), 2) : Math.ceil(it.words / 2)) * beatVh;
     const minOut = it.outs.length ? Math.min(...it.outs) : null;
     // Exit fades: >= half a beat, less 1vh for the step (the 0.99 and 0.01 marks sit just inside an eased range).
     const ok = it.hidden && it.readable >= target && (minOut === null || minOut >= beatVh / 2 - 1);
-    if (!ok) fails++;
+    if (!ok) bad(w);
     console.log(it.id.padEnd(26), String(it.words).padStart(5), `${it.readable}vh`.padStart(9), `${target}vh`.padStart(7), `${it.readable - target}`.padStart(6), (minOut === null ? '-' : `${minOut}vh`).padStart(8), ok ? ' ok' : it.hidden ? ' FAIL' : ' FAIL (never hidden: motion off?)');
   }
   for (const p of r.plates) {
     const ok = p.emptyVh <= 1;
-    if (!ok) fails++;
+    if (!ok) bad(w);
     console.log(`plate ${p.id}`.padEnd(26), `empty ${p.emptyVh}vh`.padStart(39), ok ? ' ok' : ' FAIL');
   }
   await ctx.close();

@@ -35,7 +35,7 @@ const masks = await Promise.all([...dishes.map((d) => d.src), momosPlate].map((m
 // The title a word at a time: the h2 keeps its plain text, --i staggers the words.
 const words = chapter.title.split(' ');
 // Paper lanterns hung along the cord's sag (a quadratic, as ChapterTangra's rope: y = 2 + 40t(1-t) of a 20-unit box): [t along, colour].
-const lanterns = ([[0.1, '#c0392b'], [0.26, '#d9a63a'], [0.74, '#c0392b'], [0.9, '#d9a63a']] as const).map(([t, c]) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, c }));
+const lanterns = ([[0.1, 'var(--color-tiger-deep)'], [0.26, 'var(--color-gold)'], [0.74, 'var(--color-tiger-deep)'], [0.9, 'var(--color-gold)']] as const).map(([t, c]) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, c }));
 const fatt = wok.bubbles?.find((b) => b.who === 'Fatt');
 const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
 ---
@@ -182,7 +182,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
      tassel, a soft offset shadow. Above the heads, under the caption (same top as the old string). */
   .sn-lanterns { left: 0; right: 0; top: max(calc(var(--header-h) + 13svh), calc(100svh - var(--line) - var(--cw) * 0.62)); height: calc(var(--cw) * 0.1); --from: 58.5%; --to: 61%; }
   .sn-cord { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sn-cord path { fill: none; stroke: #6b4a2b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .sn-cord path { fill: none; stroke: var(--color-gold-deep); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   .sn-lant { --w: max(calc(var(--cw) * 0.09), 38px); position: absolute; width: var(--w); height: calc(var(--w) * 1.2); translate: -50% 6%; border-radius: 50% / 46%;
     background: repeating-linear-gradient(to bottom, rgb(70 12 6 / 0.3) 0 1.5px, transparent 1.5px calc(var(--w) * 0.14)),
       radial-gradient(ellipse at 35% 30%, rgb(255 244 214 / 0.55), transparent 50%), radial-gradient(ellipse at 50% 50%, transparent 52%, rgb(70 12 6 / 0.4)),
@@ -190,8 +190,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     background-blend-mode: normal, normal, normal, multiply, normal;
     filter: drop-shadow(calc(var(--q) * 0.5) calc(var(--q) * 0.5) 0 rgb(44 41 37 / 0.28)); }
   .sn-lant::before, .sn-lant::after { content: ''; position: absolute; left: 50%; translate: -50% 0; }
-  .sn-lant::before { top: -7%; width: 46%; height: 9%; border-radius: 2px; background: linear-gradient(#e2bf6a, #b8903c); }
-  .sn-lant::after { top: 100%; width: 6%; height: 30%; background: linear-gradient(#c9a24f 0 20%, #b8903c 20%); border-radius: 0 0 3px 3px; }
+  .sn-lant::before { top: -7%; width: 46%; height: 9%; border-radius: 2px; background: linear-gradient(var(--color-gold), var(--color-gold-deep)); }
+  .sn-lant::after { top: 100%; width: 6%; height: 30%; background: linear-gradient(var(--color-gold) 0 20%, var(--color-gold-deep) 20%); border-radius: 0 0 3px 3px; }
   /* The cast: Fatt and Pundit (their small table is cut off at its line) rise from behind the counter over 60.5-65, then rock with laughter.
      The art is clipped at 62% of its height, the counter's top lip covers 60-62%: nothing of their little table shows, even rocking. */
   .sn-cast { left: 50%; translate: -50% 0; width: var(--cw); bottom: calc(var(--line) - var(--cw) * 0.4 * 0.7523); --o0: 0; --y0: calc(var(--cw) * 0.16); --from: 61%; --to: 65%; }
@@ -199,12 +199,12 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* The counter: edge-on red paper cloth with a scalloped hem, a wooden top lip, gold paper-cut medallions, paper grain. */
   .sn-counter { left: -4vw; right: -4vw; bottom: var(--floor); height: var(--lip); --from: 58.5%; --to: 61%; --sc: calc(var(--q) * 1.5); --o0: 1; --y0: calc(var(--lip) * 1.1); }
   .sn-cloth { position: absolute; inset: calc(var(--q) * 1.2) 0 calc(var(--q) * 0.4); display: block;
-    background: radial-gradient(circle at 50% 50%, #d9a63a 0 calc(var(--q) * 0.5), transparent calc(var(--q) * 0.55)) 0 40% / calc(var(--q) * 9) 100% repeat-x,
-      url("../../../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, #b3342a;
+    background: radial-gradient(circle at 50% 50%, var(--color-gold) 0 calc(var(--q) * 0.5), transparent calc(var(--q) * 0.55)) 0 40% / calc(var(--q) * 9) 100% repeat-x,
+      url("../../../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, var(--color-tiger-deep);
     background-blend-mode: normal, multiply, normal;
     -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--sc)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--sc) - 0.5px), transparent var(--sc)) 0 100% / calc(var(--sc) * 2) var(--sc) repeat-x;
     mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--sc)) no-repeat, radial-gradient(circle at 50% 0, #000 calc(var(--sc) - 0.5px), transparent var(--sc)) 0 100% / calc(var(--sc) * 2) var(--sc) repeat-x; }
-  .sn-wood { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--q) * 1.6); display: block; background: linear-gradient(#c58a4e, #8a5a30); box-shadow: 0 calc(var(--q) * 0.35) 0 rgb(44 41 37 / 0.28); }
+  .sn-wood { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--q) * 1.6); display: block; background: linear-gradient(var(--color-gold), var(--color-gold-deep)); box-shadow: 0 calc(var(--q) * 0.35) 0 rgb(44 41 37 / 0.28); }
   /* The row: one wrapper on the lip's centre line, the dishes spaced by --gap and slid left as one (72-97), a dwell on each. */
   .sn-row { left: 50%; bottom: calc(var(--line) - var(--q) * 1.1); width: 0; height: 0; --x0: 0px; --from: 72%; --to: 97%; }
   .sn-dish { position: absolute; bottom: 0; left: calc(var(--k) * var(--gap)); width: calc(var(--dw) * var(--dk)); translate: -50% 0; }
@@ -215,11 +215,11 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   .sn-dish-drop { --y0: -16vh; position: relative; --from: var(--dfrom); --to: var(--dto); }
   /* A paper-white die-cut edge (four 1-step shadows chain into an outline), then the flat contact shadow above. */
   .sn-dish-img { position: relative; display: block; width: 100%; height: auto; max-width: none;
-    filter: saturate(0.85) contrast(0.95) drop-shadow(calc(var(--q) * 0.16) 0 0 #fbf6ea) drop-shadow(calc(var(--q) * -0.16) 0 0 #fbf6ea) drop-shadow(0 calc(var(--q) * 0.16) 0 #fbf6ea) drop-shadow(0 calc(var(--q) * -0.16) 0 #fbf6ea); }
+    filter: saturate(0.85) contrast(0.95) drop-shadow(calc(var(--q) * 0.16) 0 0 var(--color-paper-light)) drop-shadow(calc(var(--q) * -0.16) 0 0 var(--color-paper-light)) drop-shadow(0 calc(var(--q) * 0.16) 0 var(--color-paper-light)) drop-shadow(0 calc(var(--q) * -0.16) 0 var(--color-paper-light)); }
   /* The name of the dish at the centre: on the cloth, under the lip, always inside the stage. */
   .sn-tag { --from: var(--dfrom); --to: var(--dto); --out-from: var(--dout-from); --out-to: var(--dout-to); position: absolute; left: 50%; bottom: calc(var(--floor) + var(--lip) * 0.3); translate: -50% 0; margin: 0; padding: 0.35em 0.9em; white-space: nowrap; rotate: -2deg;
     font: 700 clamp(13px, calc(var(--u) * 1.5), 22px) / 1.2 var(--font-display, Georgia, serif); letter-spacing: var(--tracking-title); text-transform: uppercase;
-    color: var(--color-paper); background: var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger, #e8811f); }
+    color: var(--color-paper); background: var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger); }
   .sn-cap3 { --from: 62.5%; --to: 64.5%; --out-from: 97%; --out-to: 100%; }
   /* The plate: in with the first caption, out with the last. */
   .sn-cp { --from: 8%; --to: 11%; --out-from: 97%; --out-to: 100%; }
@@ -272,8 +272,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-cap2 { --from: calc(9.1 * var(--b)); --to: calc(9.6 * var(--b)); --out-from: calc(15.6 * var(--b)); --out-to: calc(16.1 * var(--b)); }
     /* The momo plate on a red paper cloth (the banquet's), its edge a wood lip, in the same light. */
     .sn-table { left: 0; right: 0; bottom: 0; top: calc(var(--py) - var(--pw) * 0.4);
-      background: radial-gradient(calc(var(--pw) * 0.9) calc(var(--pw) * 0.5) at 50% calc(var(--pw) * 0.4), rgb(255 232 190 / 0.55), transparent 70%), url("../../../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, #b3342a;
-      background-blend-mode: normal, multiply, normal; border-top: 10px solid #a8703d; box-shadow: 0 -6px 10px rgb(44 41 37 / 0.25); }
+      background: radial-gradient(calc(var(--pw) * 0.9) calc(var(--pw) * 0.5) at 50% calc(var(--pw) * 0.4), rgb(255 232 190 / 0.55), transparent 70%), url("../../../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, var(--color-tiger-deep);
+      background-blend-mode: normal, multiply, normal; border-top: 10px solid var(--color-gold-deep); box-shadow: 0 -6px 10px rgb(44 41 37 / 0.25); }
     /* The banquet: the backdrop crossfades with the photos (13.6-14.6); the counter is hidden until then (no early leak). */
     .sn-wall { --from: calc(13.6 * var(--b)); --to: calc(14.6 * var(--b)); }
     .sn-lanterns { --from: calc(14.1 * var(--b)); --to: calc(15.1 * var(--b)); }

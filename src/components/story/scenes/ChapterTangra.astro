@@ -36,7 +36,7 @@ const words = chapter.title.split(' ');
     <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out d-mid tg-near" />
     <!-- The set: stall, sacks, both tigers, steam, hiss and the falling chillies in ONE fixed-aspect box sized by --u,
          so their places on each other are the same at every screen. Tiers, not DOM order: sacks and stall are props
-         (z 1), the tigers are cast (z 2) and always in front of them. -->
+         (z 1), the tigers are cast (z 2) and always in front of them; the title (z 3) sits above all. -->
     <div class="layer d-dolly tg-set">
       <SceneArt name="spice-sacks" note="Sacks of red and green chillies, ginger, garlic, cumin" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 160vw, 104vw" class="layer fx fx-ease fx-fade z-prop tg-sacks" />
       <SceneArt name="tangra-stall" note="Fatt's roadside stall, wok and flame" widths={[480, 800, 1121]} sizes="(max-width: 599px) 56vw, min(32vw, 440px)" class="layer fx fx-ease fx-fade fx-then-out z-prop tg-stall" />
@@ -112,8 +112,8 @@ const words = chapter.title.split(' ');
      in % of the box (or of --mk-w, its width), so the stall, the tigers and the sacks keep their places at every screen.
      Phones show the middle of a wider box. */
   .tg-set { --mk-w: calc(100 * var(--u)); left: 50%; translate: -50% 0; bottom: var(--floor); width: var(--mk-w); aspect-ratio: 100 / 46; --sx: 0.36; --sw: 0.31; --px: 0.17; --pw: 0.19; --fx: 0.68; --fw: 0.21; --pbx: 55%; }
-  /* The dolly (global.css "Depth") pushes the set in from caption 1's landing to the end. z 1: the dolly makes the set its own
-     stacking context, so it stays in front of the garlands and the title as its cast and props were. */
+  /* The dolly (global.css "Depth") pushes the set in from caption 1's landing to the end. z 1 (the title is z 3): the dolly makes the set its own
+     stacking context, so it stays in front of the garlands as its cast and props were (the title lifts away before the dolly starts). */
   .tg-set { z-index: 1; --dolly-from: 9%; --dolly-to: 100%; }
   .tg-sacks { left: -2%; width: 104%; bottom: 0; height: auto; max-width: none; --y0: 40vh; --from: 75.4%; --to: 82.1%; }
   /* The stall, centre. Wok measured on tangra-stall.webp (1121 x 880): centre x 48% of its width, rim top 37% down, so 63% of the height up = 0.495 x width. */
@@ -121,7 +121,7 @@ const words = chapter.title.split(' ');
   .tg-steam { left: calc((var(--sx) + var(--sw) * 0.482) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.495)); width: 0; height: 0; z-index: 1; --from: 14%; --to: 18%; --out-from: 74.5%; --out-to: 77.3%; }
   .tg-steam .puff { bottom: 0; translate: -50% 30%; --from: var(--df); --to: var(--dt); --y0: 0px; --y1: calc(-30 * var(--u)); --o0: 0.9; --o1: 0; }
   /* The hiss, just above the wok, inside the stall box's reach. */
-  .tg-sfx { left: calc((var(--sx) + var(--sw) * 0.55) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.75)); --from: 14%; --to: 18%; --out-from: 47.4%; --out-to: 52.3%; rotate: -5deg; }
+  .tg-sfx { left: calc((var(--sx) + var(--sw) * 0.55) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.75)); --from: 14%; --to: 18%; --out-from: 22%; --out-to: 25.5%; rotate: -5deg; }
 
   /* The cast: width in % of the box (art 1357 x 1924 and 1576 x 1968), feet on the box's floor, in front of every prop. */
   .tg-pundit { left: calc(var(--px) * 100%); bottom: 2%; width: calc(var(--pw) * 100%); --x0: calc(-45 * var(--u)); --from: 42.5%; --to: 56%; }
@@ -140,7 +140,7 @@ const words = chapter.title.split(' ');
   .tg-g0 { --gt: 22%; --gl: -3%; --gw: 58%; }
   .tg-g1 { --gt: 30%; --gl: 44%; --gw: 60%; }
   .tg-rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .tg-rope path { fill: none; stroke: #6b4a2b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .tg-rope path { fill: none; stroke: var(--color-gold-deep); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   .tg-hang { position: absolute; width: 9%; height: auto; max-width: none; translate: -50% -15%; transform-origin: 50% 15%; }
 
   /* Captions hold until the next replaces them. */

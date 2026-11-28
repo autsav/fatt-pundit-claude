@@ -2,7 +2,7 @@
  * "The tale of Fatt & Pundit": the brand story told as a comic.
  *
  * The plot comes from the brand guidelines (menu back, p.27): Hakka cooks left Guangdong for Calcutta,
- * met the spices of India in Tangra, and Indo-Chinese food was born. The two characters come from
+ * met the spices of India in Tangra, and the Indo-Chinese food Calcutta knows grew there (the chapters' truth notes say what the sources support). The two characters come from
  * the name itself, as the restaurant explains it ("Fatt", a common Chinese surname; "Pundit", the
  * Indian word for a scholar; quoted in its 2019 launch press). They are an allegory, not the
  * founders. Each chapter's `truth` note is the plain-history counterpart, sourced; the founder
