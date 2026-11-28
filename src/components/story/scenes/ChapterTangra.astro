@@ -125,9 +125,9 @@ const words = chapter.title.split(' ');
 
   /* The cast: width in % of the box (art 1357 x 1924 and 1576 x 1968), feet on the box's floor, in front of every prop. */
   .tg-pundit { left: calc(var(--px) * 100%); bottom: 2%; width: calc(var(--pw) * 100%); --x0: calc(-45 * var(--u)); --from: 42.5%; --to: 56%; }
-  .tg-pundit > .cast-art { --rock-from: 56%; --rock-to: 100%; --rock-a: 0.7; --sway-i: 8; }
+  .tg-pundit > .cast-art { --rock-a: 0.7; --sway-i: 8; }
   .tg-fatt { left: calc(var(--fx) * 100%); bottom: 2%; width: calc(var(--fw) * 100%); --from: 6%; --to: 14%; }
-  .tg-fatt > .cast-art { --rock-from: 14%; --rock-to: 100%; --rock-a: 0.6; --sway-i: 9; }
+  .tg-fatt > .cast-art { --rock-a: 0.6; --sway-i: 9; }
   .tg-bubble1 { --from: 56%; --to: 59%; --out-from: 74%; --out-to: 77%; }
   .tg-bubble2 { --from: 82%; --to: 84%; --out-from: 94.5%; --out-to: 97.5%; }
 
@@ -180,9 +180,7 @@ const words = chapter.title.split(' ');
     .tg-sfx { left: 49%; bottom: 63%; --from: calc(3 * var(--b)); --to: calc(3.5 * var(--b)); --out-from: calc(4.5 * var(--b)); --out-to: calc(5 * var(--b)); }
     /* The cast: one baseline (the road), sized by --cast-h (Pundit 0.95, Fatt 0.85: both medium shots, a hair under 1 so the two fit 412px). */
     .tg-pundit { bottom: 0; width: auto; height: calc(var(--cast-h) * 0.95); aspect-ratio: 1357 / 1924; --from: calc(7.7 * var(--b)); --to: calc(8.7 * var(--b)); }
-    .tg-pundit > .cast-art { --rock-from: calc(8.7 * var(--b)); }
     .tg-fatt { bottom: 0; width: auto; height: calc(var(--cast-h) * 0.85); aspect-ratio: 1576 / 1968; --from: calc(2 * var(--b)); --to: calc(3 * var(--b)); }
-    .tg-fatt > .cast-art { --rock-from: calc(3 * var(--b)); }
     .tg-pundit > .cast-art, .tg-fatt > .cast-art { height: 100%; }
     .tg-bubble1 { --from: calc(9.2 * var(--b)); --to: calc(9.7 * var(--b)); --out-from: calc(12.7 * var(--b)); --out-to: calc(13.2 * var(--b)); }
     .tg-bubble2 { --from: calc(15.7 * var(--b)); --to: calc(16.2 * var(--b)); --out-from: calc(18.2 * var(--b)); --out-to: calc(18.7 * var(--b)); }

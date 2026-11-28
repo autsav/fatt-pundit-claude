@@ -67,13 +67,16 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
         const texts = [];
         for (const t of scene.querySelectorAll('.cap-t, .bubble, .scene-place, .scene-credit')) {
           const op = +getComputedStyle(t).opacity;
-          if (op < 0.5) continue;
+          if (op < 0.5 || !t.getClientRects().length) continue; // not shown (display:none at this width)
           const b = t.getBoundingClientRect();
+          // .scene-text is pointer-events:none, so elementsFromPoint would skip it: probe with it hit-testable.
+          const pe = t.style.pointerEvents; t.style.pointerEvents = 'auto';
           const covered = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.8]].some(([fx, fy]) => {
             const stack = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy);
             const k = stack.findIndex((e) => t.contains(e));
             return stack.slice(0, k < 0 ? stack.length : k).some(seen);
           });
+          t.style.pointerEvents = pe;
           const off = b.left < 0 || b.right > innerWidth || b.top < 60 || b.bottom > innerHeight;
           texts.push({ cls: [...t.classList].pop(), op: +op.toFixed(2), covered, off });
         }

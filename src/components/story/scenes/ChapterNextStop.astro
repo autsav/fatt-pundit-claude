@@ -106,11 +106,11 @@ const words = chapter.title.split(' ');
   .ns-skyline { left: 0; bottom: calc(var(--floor) + 8vw); width: 100%; }
   .ns-dunes { left: 0; bottom: var(--floor); width: 100%; }
   .ns-fg { left: 0; bottom: 0; width: 100%; }
-  /* The travellers card stays a quiet placeholder; the suitcases slide in beside it, on the same score. */
+  /* The travellers art (the tiger pair is final) holds still; the suitcases slide in beside it, on the same score. */
   /* Fatt and Pundit from behind, on their stamped suitcases (the wok roped on top), sat on the dunes, looking at the skyline. */
   /* In by 32, so their line (in the group, so it shows only as far as they do) holds a full 2 beats before Dubai goes under the wipe. */
   .ns-travellers { right: 14%; bottom: calc(var(--floor) + 3%); width: calc(var(--u) * 24); aspect-ratio: 1554 / 1642;
-    --x0: 24vw; --from: 24%; --to: 32%; --out-from: 48.6%; --out-to: 49%; --rock-from: 32%; --rock-to: 46%; --rock-a: 0.4; --sway-i: 2; }
+    --x0: 24vw; --from: 24%; --to: 32%; --out-from: 48.6%; --out-to: 49%; --rock-a: 0.4; --sway-i: 2; }
   /* Captions: in over 3%, each holds until the next replaces it; the last holds to the end. */
   .ns-cap1 { --from: 9%; --to: 12%; --out-from: 46%; --out-to: 49.5%; }
   /* Over the travellers' heads: a cast bubble, its tail at 62% across and 6% down their box. */
@@ -150,7 +150,7 @@ const words = chapter.title.split(' ');
   /* The plate: in with the first caption, out with the last. */
   .ns-cp { --from: 9%; --to: 12%; --out-from: 96%; --out-to: 100%; }
   /* Fatt and Pundit beside the table, waving the reader in; mirrored so Pundit's open paw points to the empty chair. */
-  .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-from: 66%; --rock-to: 100%; --rock-a: 0.8; --sway-i: 3; }
+  .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-a: 0.8; --sway-i: 3; }
   .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83.5%; }
   /* The bell as "Your table is ready." lands: below the bubble, right of the photo, clear of the caption (top left). */
   .ns-ding { left: calc(50% - var(--tw) * 0.05); top: 24%; translate: -50% 0; font-size: clamp(28px, calc(var(--u) * 4.5), 64px); rotate: 7deg; --from: 64%; --to: 69%; --out-from: 78%; --out-to: 81%; }
@@ -173,7 +173,7 @@ const words = chapter.title.split(' ');
     .ns-dunes { left: -35vw; width: 170vw; }
     /* Phones: sat to the right, so the Burj Khalifa behind them stays in view. Sized from --cast-h, so Pundit's head clears the top of the card. */
     .ns-travellers { right: 2%; bottom: calc(var(--floor) + 2%); width: auto; height: calc(var(--cast-h) * 0.9); --x0: 24vw; --from: calc(3 * var(--p)); --to: calc(4 * var(--p));
-      --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); --rock-from: calc(4 * var(--p)); --rock-to: calc(7 * var(--p)); }
+      --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
     .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.5 * var(--p)); }
     /* Caption 1 hands over to caption 2 across the wipe (6.6-7.6, above the sheet) so caption 2 holds its 6 beats to the end. */
     .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(6.6 * var(--p)); --out-to: calc(7.1 * var(--p)); }
@@ -193,7 +193,7 @@ const words = chapter.title.split(' ');
     .ns-puff3 { --from: calc(11 * var(--p)); --to: calc(13 * var(--p)); }
     .ns-puff4 { --from: calc(11.5 * var(--p)); --to: calc(13 * var(--p)); }
     /* Fatt and Pundit stand on the table's own plane (same foot line), in front of it and the plate (z-front over z-cast), sized from --cast-h. */
-    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); --rock-from: calc(9 * var(--p)); --rock-to: calc(13 * var(--p)); }
+    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
     /* Pundit's bubble: its tail aims at his head, just above it, clear of the plate. */
     .ns-bubble2 { --bx: 24%; --by: -10%; --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-ding { display: none; } /* no room on a phone: it would sit on the garland */

@@ -42,7 +42,7 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 18 | Add "Anti-foaming agent E900" to the dietary, set and pre-theatre menus too? (now on à la carte, as printed) | Allergen notes | M |
 | 20 | Spice level per dish | A spice filter on the menu pages | N |
 | 21 | Tonight's specials: the Google Sheet link (CSV) | Tonight's board shows sample rows until set; must not launch with samples | L |
-| 62 | Momo note: the site now reads "Hearty steamed dumplings straight from the steel steamers…" in place of "All meals in Tangra start with these…" (no source for "all meals"). Printed menu unchanged; confirm the wording | `src/data/menus.json` (six Tangra notes) | M |
+| 62 | Momo note: the site now reads "Hearty steamed dumplings straight from the steel steamers…" in place of "All meals in Tangra start with these…" (no source for "all meals"). Printed menu unchanged; confirm the wording. The same six notes also say "influences from Bhutan, Nepal, Tibet and India" (was "…and other parts of India"); confirm this too | `src/data/menus.json` (six Tangra notes) | M |
 
 ### Words, legal and access
 | # | Need | Why / where it's used | Pri |

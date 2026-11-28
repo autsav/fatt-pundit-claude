@@ -126,17 +126,17 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   .sn-evening { inset: 0; background: linear-gradient(to bottom, rgb(44 41 37 / 0.5), transparent 55%); }
   /* The hiss as the flame flares (11-16), gone before the bubbles arrive (20): over the frame's top corner. */
   .sn-sizzle { left: 34%; top: 42%; rotate: -6deg; --from: 8%; --to: 11%; --out-from: 13%; --out-to: 15%; }
-  /* The characters stay storyboard cards for now: smaller and see-through so the street and the wok read first. */
+  /* The characters are the final painted art; kept smaller and see-through so the street and the wok read first. */
   /* The cast (tiger art from the approved sheets): Fatt centre-left, his wok out to the right; Pundit flinging chillies into it;
      the queue further right and higher, smaller for distance. All above the lower-third captions. */
   .sn-fatt { left: 30%; bottom: calc(var(--floor) + 19%); translate: -50% 0; width: calc(var(--u) * 36); aspect-ratio: 1813 / 1733; z-index: 2; --y0: 3vh; --from: 0%; --to: 6%; }
-  .sn-fatt > .cast-art { --rock-from: 6%; --rock-to: 40%; --rock-a: 1.4; --sway-i: 4; }
+  .sn-fatt > .cast-art { --rock-a: 1.4; --sway-i: 4; }
   /* The wok sits in the flame; it tosses a little with the scroll (10-38) inside a wrapper that fades in. */
   .sn-pundit { left: 64%; bottom: calc(var(--floor) + 19%); translate: -50% 0; width: calc(var(--u) * 30); aspect-ratio: 1922 / 1803; z-index: 2; --x0: 8vw; --from: 4%; --to: 10%; }
-  .sn-pundit > .cast-art { --rock-from: 10%; --rock-to: 40%; --rock-a: 1.1; --sway-i: 5; }
+  .sn-pundit > .cast-art { --rock-a: 1.1; --sway-i: 5; }
   /* The foreground: the cast's rise (--y0: 10vh) at 1.6x, in with them; edges only, in front of the cast, under the captions. */
   .sn-fg { left: -10vw; bottom: 0; width: 120vw; height: auto; max-width: none; z-index: var(--z-prop-front); --y0: 10vh; --from: 0%; --to: 8%; }
-  .sn-queue { right: calc(var(--gutter) + 64px); bottom: calc(var(--floor) + 30%); width: min(30vw, 440px); aspect-ratio: 2436 / 1063; height: auto; max-width: none; z-index: 1; --x0: 40vw; --from: 6%; --to: 28%; --rock-from: 28%; --rock-to: 40%; --rock-a: 0.5; --sway-i: 6; }
+  .sn-queue { right: calc(var(--gutter) + 64px); bottom: calc(var(--floor) + 30%); width: min(30vw, 440px); aspect-ratio: 2436 / 1063; height: auto; max-width: none; z-index: 1; --x0: 40vw; --from: 6%; --to: 28%; --rock-a: 0.5; --sway-i: 6; }
   /* Captions (track 740vh, 1% = 6.4vh, a 22vh reading beat = 3.4%): each holds until the next replaces it in a crossfade of 2%
      (12.8vh, over half a beat): 11-18.5 (2 beats), 20.5-39 (5), over the wipe into 41-62.5 (6), after the dip into 64.5-97 (9). */
   .sn-cap1-0 { --from: 8%; --to: 11%; --out-from: 18.5%; --out-to: 20.5%; }
@@ -195,7 +195,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* The cast: Fatt and Pundit (their small table is cut off at its line) rise from behind the counter over 60.5-65, then rock with laughter.
      The art is clipped at 62% of its height, the counter's top lip covers 60-62%: nothing of their little table shows, even rocking. */
   .sn-cast { left: 50%; translate: -50% 0; width: var(--cw); bottom: calc(var(--line) - var(--cw) * 0.4 * 0.7523); --o0: 0; --y0: calc(var(--cw) * 0.16); --from: 61%; --to: 65%; }
-  .sn-cast-art { clip-path: inset(0 0 38% 0); --rock-from: 65%; --rock-to: 100%; --rock-a: 0.4; --sway-i: 7; }
+  .sn-cast-art { clip-path: inset(0 0 38% 0); --rock-a: 0.4; --sway-i: 7; }
   /* The counter: edge-on red paper cloth with a scalloped hem, a wooden top lip, gold paper-cut medallions, paper grain. */
   .sn-counter { left: -4vw; right: -4vw; bottom: var(--floor); height: var(--lip); --from: 58.5%; --to: 61%; --sc: calc(var(--q) * 1.5); --o0: 1; --y0: calc(var(--lip) * 1.1); }
   .sn-cloth { position: absolute; inset: calc(var(--q) * 1.2) 0 calc(var(--q) * 0.4); display: block;
@@ -246,10 +246,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-fatt { left: 36%; height: calc(var(--cast-h) * 0.92); z-index: 3; --y0: 0px; --from: calc(1.1 * var(--b)); --to: calc(2.1 * var(--b)); }
     .sn-pundit { left: 76%; height: calc(var(--cast-h) * 0.85); z-index: 2; --from: calc(2.1 * var(--b)); --to: calc(3.1 * var(--b)); }
     .sn-fatt > .cast-art, .sn-pundit > .cast-art { height: 100%; }
-    .sn-fatt > .cast-art { --rock-from: calc(2.1 * var(--b)); --rock-to: calc(9.1 * var(--b)); }
-    .sn-pundit > .cast-art { --rock-from: calc(3.1 * var(--b)); --rock-to: calc(9.1 * var(--b)); }
     /* A reduced queue (the caption talks of it): small, in the distance behind the cast. */
-    .sn-queue { display: block; right: 0; bottom: calc(var(--floor) + var(--ground-y) + 26svh); width: 46vw; --o0: 0; --x0: 30vw; --from: calc(3.1 * var(--b)); --to: calc(4.1 * var(--b)); --rock-from: calc(4.1 * var(--b)); --rock-to: calc(9.1 * var(--b)); }
+    .sn-queue { display: block; right: 0; bottom: calc(var(--floor) + var(--ground-y) + 26svh); width: 46vw; --o0: 0; --x0: 30vw; --from: calc(3.1 * var(--b)); --to: calc(4.1 * var(--b)); }
     /* SIZZLE! in the dark sky: sand fill, ink stroke. */
     .sn-sizzle { left: 50%; top: 30%; translate: -50% 0; color: var(--color-sand); -webkit-text-stroke: 3px var(--color-ink); --from: calc(2.1 * var(--b)); --to: calc(2.6 * var(--b)); --out-from: calc(3.6 * var(--b)); --out-to: calc(4.1 * var(--b)); }
     .sn-cap1-0 { --from: calc(1.1 * var(--b)); --to: calc(1.6 * var(--b)); --out-from: calc(3.6 * var(--b)); --out-to: calc(4.1 * var(--b)); }
@@ -279,7 +277,6 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-lanterns { --from: calc(14.1 * var(--b)); --to: calc(15.1 * var(--b)); }
     .sn-counter { --o0: 0; --y0: calc(var(--lip) * 1.1 + var(--floor)); --from: calc(13.6 * var(--b)); --to: calc(14.6 * var(--b)); }
     .sn-cast { --from: calc(14.1 * var(--b)); --to: calc(15.1 * var(--b)); }
-    .sn-cast-art { --rock-from: calc(15.1 * var(--b)); }
     .sn-row { bottom: calc(var(--line) - var(--q) * 1.1 - var(--sink)); --from: calc(17.6 * var(--b)); --to: calc(22.6 * var(--b)); }
     .sn-dish-drop { --from: calc((15.1 + var(--k, 0) * 0.5) * var(--b)); --to: calc((16.1 + var(--k, 0) * 0.5) * var(--b)); }
     /* Each name sits just under its dish. */

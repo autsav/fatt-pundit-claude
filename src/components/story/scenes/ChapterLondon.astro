@@ -170,6 +170,8 @@ const words = chapter.title.split(' ');
 
   /* 1-5: the title lifts away. 4-22, another sea: the night chart (RouteChart, leg 2), out 21-22; the sky is opaque from 20 (a cut). */
   .lo-title { --o1: 0; --y1: -8%; --from: 1%; --to: 5%; }
+  /* Each word lifts inside that range (the box is transparent from 5%), so the lift is seen. */
+  .lo-title .tl { --out-from: calc(1% + var(--i, 0) * 0.5%); --out-to: calc(3.2% + var(--i, 0) * 0.5%); }
 
   /* Our own move: the engine's fx-move plus scaleX/scaleY, for layers the engine's uniform scale cannot do. Same rules as .fx:
      the engine's landing curve unless --e says how it lands; transform and opacity only. */

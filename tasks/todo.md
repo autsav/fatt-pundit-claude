@@ -72,7 +72,7 @@ Client question numbers (#n) refer to docs/CLIENT-INPUTS.md.
 - [x] Step 2: reusable scene engine (StoryScene, SceneArt, fx presets), chapter-by-chapter page, "Read as a comic" switch, QA script docs/qa/story-motion/check.mjs
 - [x] Steps 3a-6 (plan "Revision: the whole story on one screen"): chapters 2-5 as one pinned stage each (scenes/ChapterTangra, ChapterSomethingNew, ChapterLondon, ChapterNextStop), title cards, steam/rain/flame/photo layers, stages joined, gold hand-over to #end. 22 Nov 2026: verify green, check.mjs all passed (6 stages × 2 widths), perf on /our-story/ dropped frames 1.3-1.7% (median ~1.6), score 92-100
 - [ ] Perf: TBT on /our-story/ swings 7-392 ms between runs (median 79); watch it on the deployed page
-- [ ] Storyboard cards still stand in for: Tangra lane, Pundit, spice sacks, wok scene, queue, friends' table, Dubai travellers, laid table (illustrator, step 7). Dubai skyline is a plain SVG silhouette for now
+- [x] ~~Storyboard cards still stand in for: Tangra lane, Pundit, spice sacks, wok scene, queue, friends' table, Dubai travellers, laid table (illustrator, step 7). Dubai skyline is a plain SVG silhouette for now~~ Superseded by the owner's 25 Nov decision: the tiger art is final.
 - [ ] Safari 26: confirm var() inside animation-range works (owner's Mac), else range classes
 - [ ] Steps 7-8 in docs/STORY-MOTION-PLAN.md: illustrator layers, release check (client #57 open)
 - [x] Award plan A1-A7 (docs/STORY-AWARD-PLAN.md): torn-paper wipes, colour arc, kinetic titles + sound words, frame breaks, opening stage, "Where the recipes went" map, pacing (~20 screens), rail from 1024px. 22 Nov 2026: verify green, check.mjs all passed, dropped frames 1.7-2.0%

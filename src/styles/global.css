@@ -209,8 +209,6 @@
 @property --r1 { syntax: '*'; inherits: false; }
 @property --s1 { syntax: '*'; inherits: false; }
 @property --o1 { syntax: '*'; inherits: false; }
-@property --rock-from { syntax: '*'; inherits: false; }
-@property --rock-to { syntax: '*'; inherits: false; }
 @property --rock-a { syntax: '*'; inherits: false; }
 /* Depth (see "Depth" in the gate below): how far a plane travels, as a multiple of its layer's authored move. */
 @property --depth { syntax: '<number>'; inherits: false; initial-value: 1; }
@@ -225,7 +223,7 @@
     /* One screen: stages of chapters that play follow each other with no gap, and the last hands
        straight over to the end section. */
     :root.js:not([data-story='comic']) .story-chapter[data-scenes] + .story-chapter[data-scenes] { margin-top: 0; }
-    :root.js:not([data-story='comic']) .story-body:has(> .story-chapter[data-scenes]:last-child) { padding-bottom: 0; }
+    :root.js:not([data-story='comic']) .story-body:has(> .story-chapter[data-scenes]:nth-last-child(2) + .story-sources:last-child) { padding-bottom: 0; }
     .story-scene { view-timeline-name: --scene; view-timeline-axis: block; }
     .story-scene .fx { animation-name: fx-move; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
     .story-scene .fx.fx-then-out { animation-name: fx-move, fx-out; animation-fill-mode: both, both;
@@ -347,7 +345,7 @@
 }
 @keyframes fx-out { to { opacity: 0; } }
 @keyframes tl-rise { from { translate: 0 100%; } to { translate: 0 0; } }
-@keyframes tl-lift { to { transform: translateY(-0.3em); opacity: 0; } }
+@keyframes tl-lift { to { transform: translateY(-0.12em); opacity: 0; } }
 @keyframes fx-show { from, to { visibility: visible; } }
 @keyframes fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
