@@ -1,7 +1,9 @@
 ---
 /**
  * "Come and taste the rest": six dishes as a menu-card grid of uniform 4:5 photo prints (.fp-print: paper border),
- * cropped from the original dish photos (src/assets/images/story/menu-cards/, cut with sharp from assets/images/).
+ * cropped from the original dish photos (src/assets/images/story/menu-cards/, cut with sharp from src/assets/images/dishes/), all at one 45° angle
+ * with the whole plate in frame. 2026-11-28: rabbit wontons and Hakka noodles were widened with an outpaint (the dish pixels are the owner's,
+ * the table edges are filled in); the brownie is the owner's side shot re-angled to 45° with an image model.
  * Names and one-liners come from src/data/dishes.json via site-data, so they stay true to the menu.
  * Static tilt per card; one rise as each card scrolls in (gated like global.css "Story scenes"); no scroller, no glide.
  */
@@ -18,7 +20,7 @@ const cards: [ImageMetadata, string][] = [
   [crab, 'crunchy-pepper-crab'], [kenny, 'lady-kenny'], [rabbit, 'rabbit-wontons'],
   [hakka, 'vegetable-hakka-noodles'], [brownie, 'snowflake-gelato-sizzling-brownie'], [tea, 'saffron-masala-tea'],
 ];
-// Never wider than the source (Lady Kenny's crop is 600 px, the brownie's 740).
+// Never wider than the source (Lady Kenny's crop is 600 px, the crab's 819, the brownie's 896).
 const items = await Promise.all(cards.map(async ([src, id]) => {
   const d = await dish(id);
   const widths = [360, 720, 960].filter((w) => w <= src.width);

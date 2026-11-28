@@ -7,9 +7,10 @@
 import StoryScene from '../StoryScene.astro';
 import SceneArt from '../SceneArt.astro';
 import { chapterOf, panelOf, firstSentence, NUMBER_WORDS } from '../../../lib/story-scenes';
-// The food: real photos only (the owner's own shots), each dish cut out whole along its rim (src/assets/images/story/food/).
+// The food: the owner's own dish photos, each cut out whole along its rim, all seen from one 45° three-quarter angle (src/assets/images/story/food/).
+// malabar-pan.png is the owner's overhead shot re-angled to 45° with an image model (2026-11-28), so it matches the others.
 import momosPlate from '../../../assets/images/story/food/momos-plate.png';
-import hakkaBowl from '../../../assets/images/story/food/hakka-bowl.png';
+import hakkaBowl from '../../../assets/images/story/food/vegetable-hakka-noodles.png';
 import stickyPan from '../../../assets/images/story/food/sticky-pan.png';
 import malabarPan from '../../../assets/images/story/food/malabar-pan.png';
 import { susanDishes, susanCss } from '../../../lib/lazy-susan';
@@ -25,7 +26,7 @@ const cues = wok.caption.match(/^(.+?[.!?])\s+(.+)$/s)?.slice(1) ?? [wok.caption
 // dish's width in one shared unit, so a pan and a plate keep their real sizes side by side.
 const dishes = susanDishes([
   { src: momosPlate, name: 'Momos', w: 1.05 }, { src: stickyPan, name: 'Sticky sesame vegetables', w: 0.82 },
-  { src: malabarPan, name: 'Malabar curry', w: 1 }, { src: hakkaBowl, name: 'Vegetable Hakka noodles', w: 0.92 },
+  { src: malabarPan, name: 'Malabar curry', w: 1 }, { src: hakkaBowl, name: 'Vegetable Hakka noodles', w: 1 },
 ]);
 // Phones (25.5 beats): dish k drops at 15.1 + k/2 (two a beat); the row slides 17.6-22.6 (three slides of 1.667 beats, the first 0.917 of each moving),
 // each name shows from just before its dish arrives to just before the next slide; the last holds to the end (--po 99: never out).
