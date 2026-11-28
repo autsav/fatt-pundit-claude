@@ -5,7 +5,9 @@ Generated from `src/data/story-art-slots.ts` by `node scripts/illustrator-brief.
 ## What this is
 The story page (/our-story/) is built and live with art in every slot below. **The owner keeps the tiger art in place as the final art (decision of 25 Nov 2026), so nothing is commissioned today.** This brief stays as the spec for any future redraw: a delivered file replaces the current one with **no code change** (save it under the delivery file name and rebuild).
 
-**To commission: 0 slots.** All 44 slots have owner-approved art; redrawing any of them in one hand is optional.
+**To commission: 0 slots.** All 44 other slots have owner-approved art; redrawing any of them in one hand is optional.
+
+**New depth plates: 8 optional slots** (spec 2026-11-27 §3: foregrounds, baked haze, the opening's 3840w master). The owner approves each one; until its file is delivered the slot shows nothing and the scene keeps its current look. Foregrounds frame the stage edges only: keep the centre and the top third clear for the cast, the bubbles and the captions.
 
 ## Rules for every file
 - Style: paper-cut / printed ephemera, matching the brand guidelines; brand palette (ink #2c2925, tiger #f15d3d, gold #cba052, sand #dac7b5, slate #758591, paper #f6efe4).
@@ -16,7 +18,7 @@ The story page (/our-story/) is built and live with art in every slot below. **T
 - Comic panels keep the top 30% calm: the caption sits there.
 - Delivery: one file per row, named exactly as in the last column.
 
-## Slots (44)
+## Slots (52)
 | Slot ID | Kind | Chapter | What happens | Size (px) | Aspect | Layers | Transparency | Status | Delivery file |
 |---|---|---|---|---|---|---|---|---|---|
 | `p01-harbour` | panel | Guangdong | Dawn over a busy Guangdong harbour. Fatt, a young Hakka cook, stands on the quay with a wok strapped to his bundle, looking out at a waiting ship. | 2520 × 1080 | 7:3 | One flat picture (21:9); keep the top 30% calm for the caption | No | Approved; redraw optional | `src/assets/images/story/p01-harbour.jpg` |
@@ -63,3 +65,11 @@ The story page (/our-story/) is built and live with art in every slot below. **T
 | `your-table` | backdrop | Next stop | A laid table, an empty chair turned to the reader | 1980 × 1508 | 1.31:1 | Single layer on transparency | Yes (alpha) | Approved; redraw optional | `src/assets/images/story/layers/your-table.webp` |
 | `table-tigers` | character | Next stop | Fatt and Pundit waving the reader in | 1815 × 1424 | 1.27:1 | Cut-out figure on transparency; separate arm/prop layer welcome for animation | Yes (alpha) | Approved; redraw optional | `src/assets/images/story/layers/table-tigers.webp` |
 | `table-momos` | prop | Next stop | Momos on the table (owner photo cut-out until replaced) | 1200 × 900 | 4:3 | Single layer on transparency | Yes (alpha) | Approved; redraw optional | `src/assets/images/story/layers/table-momos.webp` |
+| `opening-master` | backdrop | Opening | The opening harbour at 3840w (the same picture), so the push-in can pass 1.06 on 2560px+ screens | 3840 × 2172 | 1.77:1 | Single flat layer | No | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/opening-master.webp` |
+| `canton-fg` | prop | Guangdong | Foreground quay posts and rigging framing the harbour edges (fastest parallax layer) | 3200 × 1440 | 20:9 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/canton-fg.webp` |
+| `canton-haze` | backdrop | Guangdong | Far hills with the haze baked in (sits over the far hills, under the near ones) | 2688 × 697 | 3.86:1 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/canton-haze.webp` |
+| `tangra-fg` | prop | Tangra | Foreground lanterns or a rickshaw wheel framing the lane edges | 3200 × 1440 | 20:9 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/tangra-fg.webp` |
+| `tangra-haze` | backdrop | Tangra | The far lane with the haze baked in (sits over the far lane, under the near one) | 2688 × 1152 | 7:3 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/tangra-haze.webp` |
+| `sn-fg` | prop | Something new | Foreground steam and a counter edge framing the wok street | 3200 × 1440 | 20:9 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/sn-fg.webp` |
+| `london-fg` | prop | London | Foreground window frame or Soho railing framing the shopfront | 3200 × 1440 | 20:9 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/london-fg.webp` |
+| `nextstop-fg` | prop | Next stop | Foreground plate framing the Dubai skyline | 3200 × 1440 | 20:9 | Single layer on transparency | Yes (alpha) | **New depth plate** (optional; nothing shows until delivered and approved) | `src/assets/images/story/layers/nextstop-fg.webp` |

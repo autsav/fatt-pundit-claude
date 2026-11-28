@@ -2,10 +2,11 @@
  * "The tale of Fatt & Pundit": the brand story told as a comic.
  *
  * The plot comes from the brand guidelines (menu back, p.27): Hakka cooks left Guangdong for Calcutta,
- * met the spices of India in Tangra, and Indo-Chinese food was born. The two characters come from
+ * met the spices of India in Tangra, and the Indo-Chinese food Calcutta knows grew there (the chapters' truth notes say what the sources support). The two characters come from
  * the name itself, as the restaurant explains it ("Fatt", a common Chinese surname; "Pundit", the
  * Indian word for a scholar; quoted in its 2019 launch press). They are an allegory, not the
- * founders (brothers Huzefa and Hamza Sajawal): client to approve before launch.
+ * founders. Each chapter's `truth` note is the plain-history counterpart, sourced; the founder
+ * sentence stays `needsClient` until the client confirms it.
  *
  * Artwork: each panel's illustration goes in src/assets/images/story/<panel id>.(jpg|png|webp).
  * Until a file exists the panel shows a storyboard sketch; nothing else needs to change.
@@ -42,13 +43,51 @@ export interface Panel {
   short?: boolean;
 }
 
+export interface TruthSource { label: string; url: string }
+/** One plain sentence of the "What really happened" note. needsClient: held back until the client confirms it. */
+export interface TruthSentence { text: string; needsClient?: boolean }
+export interface Truth { sentences: TruthSentence[]; sources: TruthSource[] }
+
 export interface Chapter {
   id: string;
   /** Short label for the chapter rail. */
   label: string;
   title: string;
+  /** The historian's note for this chapter; every claim traces to a listed source. */
+  truth: Truth;
   panels: Panel[];
 }
+
+/** The note as shown on the page: confirmed sentences only. */
+export const truthText = (c: Chapter): string =>
+  c.truth.sentences.filter((s) => !s.needsClient).map((s) => s.text).join(' ');
+
+/** Every source once, in story order. */
+export const allSources = (): TruthSource[] => {
+  const seen = new Set<string>();
+  return chapters.flatMap((c) => c.truth.sources).filter((s) => !seen.has(s.url) && !!seen.add(s.url));
+};
+
+/** Claims that must never appear in story text (not supported by the sources). */
+export const DONT_CLAIM: RegExp[] = [
+  /first Indo-Chinese restaurant in (London|the UK|Britain)/i,
+  /momos? (are|is) (Indo-Chinese|Hakka)/i,
+  /traditional Hakka dish/i,
+  /Nelson Wang (invented|created)/i,
+  /200 years of Indo-Chinese/i,
+];
+
+const S = {
+  achew: { label: 'Telegraph India: Tong Achew and Kolkata’s Chinatowns', url: 'https://www.telegraphindia.com/my-kolkata/places/the-story-of-tong-achew-of-achipur-and-how-kolkatas-chinatowns-grew/cid/1991536' },
+  scroll: { label: 'Scroll.in: how India fell in love with Chinese food', url: 'https://scroll.in/magazine/898067/the-story-of-how-india-fell-in-love-with-chinese-food' },
+  bbc: { label: 'BBC Travel: India’s disappearing Chinese community', url: 'https://www.bbc.com/travel/article/20230511-indias-disappearing-chinese-community' },
+  mint: { label: 'Mint: Tangra cuisine', url: 'https://www.livemint.com/mint-lounge/food/tangra-cuisine-indian-chinese-kolkata-11721630993854.html' },
+  ou: { label: 'Open University: 1962 internment and community trades', url: 'https://research.open.ac.uk/news/1962s-sino-indian-border-war-lasted-four-weeks-internment-indias-chinese-community-lasted' },
+  momo: { label: 'Smithsonian: a history of momo', url: 'https://www.smithsonianmag.com/travel/a-history-of-momo-the-dumpling-that-defines-nepali-cuisine-180988395/' },
+  eater: { label: 'Eater London: Fatt Pundit opening', url: 'https://london.eater.com/2019/2/28/18244451/desi-chinese-indo-chinese-restaurants-london-fatt-pundit-soho-opening' },
+  ro: { label: 'Restaurant Online: Covent Garden opening', url: 'https://www.restaurantonline.co.uk/Article/2021/10/18/Latest-opening-Fatt-Pundit-Covent-Garden/' },
+  dubai: { label: 'Time Out Dubai: Mall of the Emirates 2026', url: 'https://www.timeoutdubai.com/news/new-mall-of-the-emirates-2026-spots' },
+};
 
 export const STORY_TITLE = 'The tale of Fatt & Pundit';
 export const STORY_LEDE = 'A Hakka cook, a Calcutta scholar, and the food they made together.';
@@ -58,6 +97,14 @@ export const chapters: Chapter[] = [
     id: 'canton',
     label: 'Guangdong',
     title: 'A long way from home',
+    truth: {
+      sentences: [
+        { text: 'Chinese settlers reached Bengal in the 1770s.' },
+        { text: 'A trader remembered as Tong Achew was granted land on the Hooghly near Budge Budge, where his countrymen grew sugarcane.' },
+        { text: 'Many later arrivals were Hakka.' },
+      ],
+      sources: [S.achew, S.scroll],
+    },
     panels: [
       {
         id: 'p01-harbour',
@@ -92,12 +139,20 @@ export const chapters: Chapter[] = [
     id: 'tangra',
     label: 'Calcutta',
     title: 'Tangra',
+    truth: {
+      sentences: [
+        { text: 'After Achew, the settlers moved into Calcutta.' },
+        { text: 'The first Chinatown grew around Tiretta Bazar in the 1800s.' },
+        { text: 'Tangra, on the eastern edge, came in the early 1900s, when Hakka families ran its tanneries and shoe trades.' },
+      ],
+      sources: [S.bbc, S.mint, S.ou],
+    },
     panels: [
       {
         id: 'p04-tangra',
         size: 'wide',
         sketch: 'tiger',
-        caption: "Calcutta. In Tangra, the city's Chinatown, Fatt sets up his wok by the road.",
+        caption: "Calcutta. In the city's Chinatown, Fatt sets up his wok by the road.",
         scene: "A crowded Tangra lane in Calcutta: rickshaws, shop signs in Chinese and Bengali, and Fatt's small roadside stall glowing with steam and flame.",
         alt: 'A Calcutta lane in Tangra, in paper-cut style: lantern-hung shophouses, a rickshaw, clay pots and crates, and a small roadside stall with a wok on a stove under a striped awning.',
       },
@@ -126,6 +181,15 @@ export const chapters: Chapter[] = [
     id: 'something-new',
     label: 'Something new',
     title: 'Something new',
+    truth: {
+      sentences: [
+        { text: 'It took generations, not one meeting.' },
+        { text: 'Calcutta’s first Chinese restaurant, Nanking, opened in 1924.' },
+        { text: 'Cooks added green chilli, onion, coriander and garam masala to Chinese technique, giving dishes like chilli chicken that are unknown in China.' },
+        { text: 'Momos came separately, from Tibetan and Nepali kitchens.' },
+      ],
+      sources: [S.scroll, S.bbc, S.momo],
+    },
     panels: [
       {
         id: 'p07-the-wok',
@@ -144,7 +208,7 @@ export const chapters: Chapter[] = [
         id: 'p08-momos',
         size: 'half',
         sketch: 'mountains',
-        caption: 'Momos from steel steamers. Chilli chicken. Hakka noodles.',
+        caption: 'Chilli chicken. Hakka noodles. And momos, from Himalayan kitchens across town.',
         scene: 'A bamboo steamer lid lifts off a plate of momos with two dipping sauces, in a cloud of steam; then the dishes go round on a lazy Susan: chilli mock chicken, Hakka noodles, pepper crab.',
         alt: 'A plate of four momos on a wooden board with two dipping sauces, one red and one orange. A bamboo steamer lid floats above.',
       },
@@ -162,6 +226,15 @@ export const chapters: Chapter[] = [
     id: 'london',
     label: 'London',
     title: 'London calling',
+    truth: {
+      sentences: [
+        { text: 'Fatt Pundit opened at 77 Berwick Street, Soho, in March 2019, with interiors drawn from Tangra.' },
+        { text: 'Covent Garden followed on Maiden Lane in October 2021.' },
+        // Held until the client confirms names and the grandmother line (CLIENT-INPUTS).
+        { text: 'It was founded by brothers Huzefa and Hamza Sajawal, inspired by their grandmother’s cooking.', needsClient: true },
+      ],
+      sources: [S.eater, S.ro],
+    },
     panels: [
       {
         id: 'p10-soho',
@@ -187,12 +260,19 @@ export const chapters: Chapter[] = [
     id: 'next-stop',
     label: 'Next stop',
     title: 'Next stop',
+    truth: {
+      sentences: [
+        { text: 'Kolkata-style Chinese food has travelled the world.' },
+        { text: 'Next: Mall of the Emirates, Dubai.' },
+      ],
+      sources: [S.dubai],
+    },
     panels: [
       {
         id: 'p12-dubai',
         size: 'wide',
         sketch: 'ship',
-        caption: 'Next stop: Dubai, opening soon at The Hangout, Mall of the Emirates.',
+        caption: 'Next stop: Dubai, opening soon at Mall of the Emirates.',
         scene: 'Fatt and Pundit sit on suitcases covered in travel stamps in the dunes, looking out at the Dubai skyline at dusk.',
         alt: 'Fatt and Pundit sit with their backs to us on stacked travel-stamped suitcases, a wok beside them. Across the golden dunes, a Dubai skyline of towers rises at dusk.',
         bubbles: [{ who: 'Fatt', text: 'Pack the wok.', x: 58, y: 12, tail: 'left' }],

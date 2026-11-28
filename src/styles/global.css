@@ -209,12 +209,13 @@
 @property --r1 { syntax: '*'; inherits: false; }
 @property --s1 { syntax: '*'; inherits: false; }
 @property --o1 { syntax: '*'; inherits: false; }
-@property --rock-from { syntax: '*'; inherits: false; }
-@property --rock-to { syntax: '*'; inherits: false; }
 @property --rock-a { syntax: '*'; inherits: false; }
+/* Depth (see "Depth" in the gate below): how far a plane travels, as a multiple of its layer's authored move. */
+@property --depth { syntax: '<number>'; inherits: false; initial-value: 1; }
 .fx-fade-up { --o0: 0; --y0: var(--rise); }
 .fx-pop { --o0: 0; --s0: 0.7; }
 .fx-fade { --o0: 0; }
+.fx-wipe { display: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root.js:not([data-story='comic']) .story-scenes { display: block; }
@@ -222,7 +223,7 @@
     /* One screen: stages of chapters that play follow each other with no gap, and the last hands
        straight over to the end section. */
     :root.js:not([data-story='comic']) .story-chapter[data-scenes] + .story-chapter[data-scenes] { margin-top: 0; }
-    :root.js:not([data-story='comic']) .story-body:has(> .story-chapter[data-scenes]:last-child) { padding-bottom: 0; }
+    :root.js:not([data-story='comic']) .story-body:has(> .story-chapter[data-scenes]:nth-last-child(2) + .story-sources:last-child) { padding-bottom: 0; }
     .story-scene { view-timeline-name: --scene; view-timeline-axis: block; }
     .story-scene .fx { animation-name: fx-move; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
     .story-scene .fx.fx-then-out { animation-name: fx-move, fx-out; animation-fill-mode: both, both;
@@ -239,32 +240,40 @@
        clock. What arrives lands softly (ease-out-quart), what pops overshoots and settles like a stamp, and what
        leaves accelerates away (ease-in). With fx-then-out the second curve is the exit's. */
     .story-scene .fx:is(.fx-fade-up, .fx-fade) { animation-timing-function: var(--ease-land); }
-    .story-scene .fx.fx-pop { animation-timing-function: var(--ease-stamp); }
     /* Opt-in for moving layers (camera moves, entrances, exits): Apple-like ease-out landing; plain .fx stays linear for ambient layers. */
     .story-scene .fx.fx-ease { animation-timing-function: var(--ease-land); }
     .story-scene .fx.fx-ease.fx-then-out { animation-timing-function: var(--ease-land), var(--ease-leave); }
     .story-scene .fx.fx-then-out:is(.fx-fade-up, .fx-fade) { animation-timing-function: var(--ease-land), var(--ease-leave); }
-    .story-scene .fx.fx-then-out.fx-pop { animation-timing-function: var(--ease-stamp), var(--ease-leave); }
-    /* Rod puppets: a character cut-out rocks from its feet as the scene plays (--rock-from/--rock-to, % of the track;
-       --rock-a scales the swing). `rotate`, so it composes with the engine's transform. */
-    .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-rock; animation-timing-function: var(--ease-land), ease-in-out;
-      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
-    .story-scene .fx.fx-puppet.fx-then-out { animation-name: fx-move, fx-out, fx-rock; animation-timing-function: var(--ease-land), var(--ease-leave), ease-in-out; animation-fill-mode: both, both, both;
-      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%), contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
-    /* Cast: the rock sits on .cast-art, so the group's transform and opacity stay uncluttered (and the bubble does not rock). */
-    .story-scene .cast > .cast-art.fx-rock { transform-origin: 50% 100%; animation: fx-rock ease-in-out both; animation-timeline: --scene; animation-range: contain var(--rock-from, 0%) contain var(--rock-to, 100%); }
+    /* Pop: the overshoot lives on transform only (fx-move-t); opacity (fx-move-o) takes the plain landing curve. */
+    .story-scene .fx.fx-pop { animation-name: fx-move-t, fx-move-o; animation-timing-function: var(--ease-stamp), var(--ease-land); animation-fill-mode: both, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%); }
+    .story-scene .fx.fx-pop.fx-then-out { animation-name: fx-move-t, fx-move-o, fx-out; animation-timing-function: var(--ease-stamp), var(--ease-land), var(--ease-leave); animation-fill-mode: both, both, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%); }
+    /* Title words: rise from the mask's foot while the stage slides in (entry), staggered by word; leave as a lift and
+       fade (contain, --out-from/--out-to). `translate` for the rise, `transform` for the lift, so the two compose. */
+    .story-scene .tl.fx { animation-name: tl-rise, tl-lift; animation-timing-function: var(--ease-land), var(--ease-leave); animation-fill-mode: both, both;
+      animation-range: entry calc(66% + var(--i, 0) * 2%) entry calc(92% + var(--i, 0) * 2%), contain var(--out-from) contain var(--out-to); }
+    /* The opening title sits at scroll 0 (its entry is done at load), so its words rise once on load, by time (600ms,
+       90ms apart, from 200ms); the scroll-linked exit above is kept. */
+    .story-scene .op-title .tl.fx { animation-timeline: auto, --scene; animation-duration: 600ms, auto; animation-delay: calc(200ms + var(--i, 0) * 90ms), 0s;
+      animation-timing-function: var(--curve-out), var(--ease-leave); animation-range: normal, contain var(--out-from) contain var(--out-to); }
+    /* Rod puppets and cast art sway on their own clock (not the scroll): fx-sway, time-based, so characters stay alive while the
+       guest reads. --rock-a scales the swing (capped at 2deg); --sway-i offsets the phase per character. `rotate`, so it composes
+       with the engine's transform. A puppet keeps its scroll-linked move/out and adds the sway as the last animation. */
+    .story-scene .fx.fx-puppet { transform-origin: 50% 100%; animation-name: fx-move, fx-sway; animation-timeline: --scene, auto; animation-range: contain var(--from, 0%) contain var(--to, 100%), normal;
+      animation-timing-function: var(--ease-land), ease-in-out; animation-duration: auto, var(--sway-dur, 6s); animation-iteration-count: 1, infinite; animation-direction: normal, alternate;
+      animation-delay: 0s, calc(var(--sway-i, 0) * -1.7s); }
+    .story-scene .fx.fx-puppet.fx-then-out { animation-name: fx-move, fx-out, fx-sway; animation-timeline: --scene, --scene, auto; animation-timing-function: var(--ease-land), var(--ease-leave), ease-in-out; animation-fill-mode: both, both, none;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%), normal; animation-duration: auto, auto, var(--sway-dur, 6s);
+      animation-iteration-count: 1, 1, infinite; animation-direction: normal, normal, alternate; animation-delay: 0s, 0s, calc(var(--sway-i, 0) * -1.7s); }
+    /* Cast: the sway sits on .cast-art, so the group's transform and opacity stay uncluttered (and the bubble does not sway). */
+    .story-scene .cast > .cast-art.fx-rock { transform-origin: 50% 100%; animation: fx-sway var(--sway-dur, 6s) ease-in-out infinite alternate; animation-delay: calc(var(--sway-i, 0) * -1.7s); }
     /* Captions: a caption enters over its full --from/--to and leaves over its full --out-from/--out-to (same custom
        properties as any .fx). The engine no longer halves the windows, so two captions are kept apart by the chapter's
        ranges: the outgoing caption's --out-from/--out-to must overlap the next caption's --from/--to as a crossfade
        (old fading while the new rises), never leave both fully opaque at once. */
     .story-scene .scene-text :is(.cap, .cap-t).fx { animation-range: contain var(--from, 0%) contain var(--to, 100%); }
     .story-scene .scene-text :is(.cap, .cap-t).fx.fx-then-out { animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--out-from, 100%) contain var(--out-to, 100%); }
-    /* Wider screens keep their pre-beat ranges, where a caption's in and the last one's out share one window: halve
-       them there (rise in the second half, leave in the first) so the two never sit half-opaque on top of each other. */
-    @media (min-width: 600px) {
-      .story-scene .scene-text :is(.cap, .cap-t).fx { animation-range: contain calc((var(--from, 0%) + var(--to, 100%)) / 2) contain var(--to, 100%); }
-      .story-scene .scene-text :is(.cap, .cap-t).fx.fx-then-out { animation-range: contain calc((var(--from, 0%) + var(--to, 100%)) / 2) contain var(--to, 100%), contain var(--out-from, 100%) contain calc((var(--out-from, 100%) + var(--out-to, 100%)) / 2); }
-    }
     /* Between stages: each stage overlaps the last by its torn top edge, so a scene change reads as a fresh sheet of
        paper laid over the last one: no ruler-straight seam, no screen of blank paper. The edge hides under the
        header while the stage is pinned. The wrappers lose their sand fill so the overlap shows the scene beneath. */
@@ -275,24 +284,68 @@
       -webkit-mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
       mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
     :root.js:not([data-story='comic']) :is(.story-scene + .story-scene, .story-chapter[data-scenes] + .story-chapter[data-scenes] .story-scene:first-child, .story-body > .story-chapter[data-scenes]:first-child .story-scene:first-child) { margin-top: calc(-1 * var(--edge-h)); }
+    /* Torn-paper wipe (.fx-wipe, one element per cut): a sand sheet sweeps left to right over the stage; both edges are the torn
+       line turned 90 degrees (::after leads, ::before trails; the same mask as the stage's top edge). It holds fully across the stage in the middle of
+       its --from/--to window (42-58%): swap the outgoing and incoming layers there, inside that hold, never outside. Under the
+       captions (z 10 < 20), so a caption is never covered. .fx-dip is the quieter cut for a held caption: the chapter's --sky
+       fades up over the stage and back. Transform and opacity only. */
+    .story-scene .fx.fx-wipe { display: block; position: absolute; inset: 0; z-index: 10; pointer-events: none; background: var(--color-sand); animation-name: fx-wipe; animation-timing-function: linear; }
+    .story-scene .fx.fx-wipe::before, .story-scene .fx.fx-wipe::after { content: ''; position: absolute; top: 0; width: 100svh; height: var(--edge-h); transform-origin: 0 0; background: var(--color-sand);
+      -webkit-mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+    .story-scene .fx.fx-wipe::after { left: 100%; top: 100%; transform: rotate(-90deg); }
+    .story-scene .fx.fx-wipe::before { left: 0; transform: rotate(90deg); }
+    .story-scene .fx.fx-wipe.fx-dip { background: var(--sky, var(--color-sand)); animation-name: fx-dip; }
+    .story-scene .fx.fx-wipe.fx-dip::before, .story-scene .fx.fx-wipe.fx-dip::after { display: none; }
+    /* Depth (spec 2026-11-27 §3). Planes travel at distinct speeds: a plane class multiplies its layer's fx-move translate
+       (--x0/--y0/--x1/--y1) by --depth, .d-far 0.2x, .d-mid 0.5x, .d-near 1x, .d-fg 1.6x. A scene authors ONE move (the same
+       values on each of its planes) and the class sets how far each plane goes. .d-haze is static air between the far and mid
+       planes: the chapter --sky from 0 to 35% alpha, top down, never animated. .d-dolly is the slow push-in on a set group
+       (a plain group, or an .fx-late one) across its holds: scale 1 to 1.04 over --dolly-from/--dolly-to about --dolly-origin (default the set's foot), on `scale`, so it
+       composes with the group's translate and its children's transforms; never on a caption plate. will-change only here,
+       on the two that move every frame. Neither adds a loop: both are scroll-linked. */
+    .story-scene .d-far { --depth: 0.2; }
+    .story-scene .d-mid { --depth: 0.5; }
+    .story-scene .d-near { --depth: 1; }
+    /* A foreground plate is a full-stage box at z 3, transparent in the middle: it never takes a tap or a hit test. */
+    .story-scene .d-fg { --depth: 1.6; will-change: transform; pointer-events: none; }
+    :where(.story-scene) .d-haze { inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 0%, transparent), color-mix(in srgb, var(--sky) 35%, transparent)); }
+    /* Longhands only: the minifier folds an `animation` shorthand plus animation-timeline into a form Chrome drops. */
+    .story-scene .d-dolly:not(.fx) { transform-origin: var(--dolly-origin, 50% 100%); will-change: transform; animation-name: d-dolly; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: --scene; animation-range: contain var(--dolly-from, 0%) contain var(--dolly-to, 100%); }
+    .story-scene .fx.fx-late.d-dolly { transform-origin: var(--dolly-origin, 50% 100%); will-change: transform; animation-name: fx-move, fx-show, d-dolly; animation-timing-function: var(--ease-land), linear, linear;
+      animation-fill-mode: both, forwards, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain 100%, contain var(--dolly-from, 0%) contain var(--dolly-to, 100%); }
   }
 }
-@keyframes fx-rock {
-  0% { rotate: calc(var(--rock-a, 0.4) * -3deg); }
-  22% { rotate: calc(var(--rock-a, 0.4) * 4deg); }
-  46% { rotate: calc(var(--rock-a, 0.4) * -2.5deg); }
-  72% { rotate: calc(var(--rock-a, 0.4) * 3deg); }
-  100% { rotate: 0deg; }
+@keyframes d-dolly { from { scale: 1; } to { scale: 1.04; } }
+@keyframes fx-sway {
+  from { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * -1deg); }
+  to { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * 1deg); }
 }
+@keyframes fx-wipe {
+  0% { transform: translateX(calc(-100% - var(--edge-h))); animation-timing-function: var(--ease-land); }
+  42%, 58% { transform: translateX(0); animation-timing-function: var(--ease-leave); }
+  100% { transform: translateX(calc(100% + var(--edge-h))); }
+}
+@keyframes fx-dip { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 1; } }
+/* The translate is scaled by the layer's --depth (1 unless a plane class says otherwise), so x/y values need a unit (0px, not 0). */
 @keyframes fx-move {
-  from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
-  to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); opacity: var(--o1, 1); }
+  from { transform: translate(calc(var(--x0, 0px) * var(--depth)), calc(var(--y0, 0px) * var(--depth))) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
+  to { transform: translate(calc(var(--x1, 0px) * var(--depth)), calc(var(--y1, 0px) * var(--depth))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); opacity: var(--o1, 1); }
 }
 @keyframes fx-move-t {
-  from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); }
-  to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
+  from { transform: translate(calc(var(--x0, 0px) * var(--depth)), calc(var(--y0, 0px) * var(--depth))) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); }
+  to { transform: translate(calc(var(--x1, 0px) * var(--depth)), calc(var(--y1, 0px) * var(--depth))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
+}
+@keyframes fx-move-o {
+  from { opacity: var(--o0, 1); }
+  to { opacity: var(--o1, 1); }
 }
 @keyframes fx-out { to { opacity: 0; } }
+@keyframes tl-rise { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes tl-lift { to { transform: translateY(-0.12em); opacity: 0; } }
 @keyframes fx-show { from, to { visibility: visible; } }
 @keyframes fx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
@@ -300,7 +353,7 @@
    wins. --floor is what the phone dock (site.css .dock, 640px and below) covers at the stage's foot. */
 /* The torn paper edge stages (and the finale map) overlap each other with; see "Between stages" below. */
 :root { --edge-h: clamp(24px, 4vw, 56px); --torn-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L0 34 L18 28 L31 38 L52 22 L70 30 L96 14 L121 27 L140 20 L168 36 L190 25 L214 33 L236 10 L262 24 L281 30 L309 18 L333 35 L360 21 L384 29 L402 8 L431 26 L455 19 L478 34 L506 24 L529 31 L552 12 L580 27 L601 33 L627 17 L652 30 L679 22 L702 37 L726 15 L749 28 L775 20 L798 33 L826 9 L850 25 L873 32 L901 19 L925 30 L951 14 L976 28 L1000 22 L1000 60 Z'/%3E%3C/svg%3E"); }
-:where(.story-scenes) { --ease-land: cubic-bezier(.28, .11, .32, 1); --ease-stamp: linear(0, .62 22%, 1.07 48%, .98 72%, 1); --ease-leave: cubic-bezier(.4, 0, .6, 1);
+:where(.story-scenes) { --ease-land: var(--curve-out); --ease-stamp: var(--curve-spring); --ease-leave: cubic-bezier(.4, 0, .6, 1);
   --gutter: clamp(16px, 4vw, 48px); --top: 96px; --ship-w: min(26vw, 300px); --sea-h: 26%; --floor: 0px;
   /* One beat of story scroll (StoryScene beats={n}: track = 100svh + n beats) and the phone cast's base height (chapters use calc(var(--cast-h) * mult)). */
   --beat: 30svh; --cast-h: clamp(220px, 34svh, 360px);
@@ -339,12 +392,12 @@
 /* Narrator captions sit centred at the top of the frame, above the cast (owner's rule: a caption never covers a
    character; film subtitles may sit top or bottom). One at a time: they stack in one grid cell. */
 :where(.story-scenes) .scene-text { position: absolute; top: calc(var(--header-h) + clamp(8px, 1.5svh, 20px)); left: var(--gutter); right: var(--gutter); display: grid; justify-items: center; align-items: start; z-index: var(--z-cap); pointer-events: none; }
-:where(.story-scenes) .scene-text .cap { grid-area: 1 / 1; align-self: start; max-width: min(36ch, 100%); padding: 0.5em 0.9em; text-align: center; font-size: clamp(17px, 0.9vw + 0.9svh, 28px); line-height: 1.35; text-wrap: balance; background: rgb(44 41 37 / 0.9); }
-/* Caption plate (opt-in): one ink plate per scene, its lines (.cap-t, each an .fx) stacked in one cell, so the plate
-   is as tall as the tallest line and never changes size or position mid-swap. */
+/* Caption plate: one ink plate per stage (.cap-plate, an .fx that fades in with the first caption and out with the last).
+   Its lines (.cap-t, each an .fx) are text only, stacked in one grid cell, so the plate is as tall and wide as the
+   longest line and never resizes or moves mid-swap; the words crossfade with a small rise (0.5em). */
 :where(.story-scenes) .scene-text .cap-plate { grid-area: 1 / 1; display: grid; justify-items: center; max-width: min(36ch, 100%); padding: 0.5em 0.9em; background: rgb(44 41 37 / 0.9); color: var(--color-sand); box-shadow: 4px 4px 0 var(--color-gold);
   font-size: clamp(17px, 0.9vw + 0.9svh, 28px); line-height: 1.35; text-align: center; text-wrap: balance; }
-:where(.story-scenes) .scene-text .cap-t { grid-area: 1 / 1; margin: 0; }
+:where(.story-scenes) .scene-text .cap-t { grid-area: 1 / 1; margin: 0; --y0: 0.5em; }
 :where(.story-scenes) .scene-bubble { z-index: 2; transform-origin: 18% 100%; max-width: max(calc(var(--u) * 28), min(60vw, 220px)); }
 /* A place name on a chart or a photo: sand on an ink halo, readable on dark and light. */
 :where(.story-scenes) .scene-place { position: absolute; z-index: 1; margin: 0; display: flex; align-items: center; gap: 8px; translate: -9px -50%;
@@ -365,11 +418,11 @@
 :where(.story-scenes) .scene-title .ch-head { margin: 0; padding: clamp(24px, 4vw, 48px) clamp(28px, 6vw, 80px); justify-self: center; rotate: -1deg; background: url("../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, var(--color-sand); box-shadow: 6px 6px 0 rgb(44 41 37 / 0.3); }
 /* Colour arc: each chapter sets --sky and --ground (the stage's backdrop, top to foot) and --glow (its light:
    sun, fire, neon) on its .story-scenes root; layers read them. Captions and bubbles keep their own colours. */
-/* Kinetic title: the h2 holds a sr-only copy plus aria-hidden letters. Each letter is an .fx that scatters
-   outward and lifts, staggered, from --i/--n (set per letter in the component; inline --x1 etc. still win). Never sideways into neighbours. */
-:where(.story-scenes) .tl-word { display: inline-block; white-space: nowrap; }
-:where(.story-scenes) .tl { display: inline-block; --from: calc(5% + var(--i, 0) * 0.25%); --to: calc(9% + var(--i, 0) * 0.25%); --o1: 0;
-  --x1: calc((var(--i, 0) - var(--n, 0) / 2) * 0.5vw); --y1: calc(-3vh - var(--i, 0) * 0.15vh); --r1: calc((var(--i, 0) - var(--n, 0) / 2) * 1deg); }
+/* Calm title: each word of the h2 sits in a clipped line mask (.tl-word) and its inner span (.tl, an .fx) rises from
+   the mask's foot, word by word, no rotation; it leaves as a lift and fade. --i is the word's index (set per word in
+   the component). The h2 keeps its plain text, so one accessible name. Motion: "Story scenes" above. */
+:where(.story-scenes) .tl-word { display: inline-block; white-space: nowrap; overflow: clip; padding-block: 0.12em; margin-block: -0.12em; }
+:where(.story-scenes) .tl { display: inline-block; --out-from: calc(5% + var(--i, 0) * 0.6%); --out-to: calc(8% + var(--i, 0) * 0.6%); }
 /* Sound word: lettering on the stage, aria-hidden. Tiger with an ink outline; tilt it with `rotate`, pop it with .fx fx-pop. */
 :where(.story-scenes) .scene-sfx { position: absolute; z-index: 2; margin: 0; pointer-events: none; white-space: nowrap; font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: var(--tracking-title); text-transform: uppercase;
   font-size: clamp(40px, 8vw, 110px); color: var(--color-tiger); -webkit-text-stroke: 3px var(--color-ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--color-ink), 0 0 18px rgb(203 160 82 / 0.5); }
@@ -731,7 +784,9 @@ html:has(.hero) { background: var(--color-ink); }
    Scoped to the registered loops, not `*`: pausing everything would also freeze the booking drawer's entrance
    (off-screen) and the story's scroll scenes. Register each new infinite loop here and in
    docs/qa/phase8-motion/check.mjs KNOWN_LOOPS; tests/e2e/motion.spec.ts fails if one is missed. */
-html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true']) { animation-play-state: paused; }
+html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
+html[data-motion='paused'] .story-scene .fx.fx-puppet { animation-play-state: running, paused; }
+html[data-motion='paused'] .story-scene .fx.fx-puppet.fx-then-out { animation-play-state: running, running, paused; }
 
 /* Stand-in for the typewriter font while it loads: Courier New, resized per weight so lines break in
    the same places and nothing jumps when the brand font arrives. Measured on this site's own text:

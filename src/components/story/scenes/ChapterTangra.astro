@@ -16,26 +16,28 @@ const tangra = panelOf(chapter, 'p04-tangra');
 const taste = panelOf(chapter, 'p05-first-taste');
 const market = panelOf(chapter, 'p06-spice-market');
 // Steam puffs: [left offset, from%, to%]. Chillies: [left in % of the market box, from%, to%, spin, colour]; they land on the sack rims.
-// Phones (beats of 19): puffs [from, to] and the chillies' start beat, two a beat (12, 13, 14); each falls for 1 beat.
-const puffs = [['-0.03', 16, 32, 3, 6], ['0.02', 22, 38, 4, 7.5], ['-0.01', 28, 44, 5, 9], ['0.04', 34, 48, 6, 10.5]] as const;
-const chillies = [['7%', 56, 66, '-40deg', 'red'], ['13%', 58, 69, '30deg', 'green'], ['41%', 60, 72, '-25deg', 'red'], ['48%', 62, 74, '50deg', 'green'], ['55%', 58, 70, '-55deg', 'red'], ['62%', 61, 76, '35deg', 'green']] as const;
+// Phones (beats of 20): puffs [from, to] and the chillies' start beat, two a beat (12, 13, 14); each falls for 1 beat.
+const puffs = [['-0.03', 16, 57.3, 3, 6], ['0.02', 45, 64.7, 4, 7.5], ['-0.01', 52.3, 72, 5, 9], ['0.04', 59.7, 75.4, 6, 10.5]] as const;
+const chillies = [['7%', 79.2, 83.9, '-40deg', 'red'], ['13%', 80.2, 85.4, '30deg', 'green'], ['41%', 81.1, 86.8, '-25deg', 'red'], ['48%', 82.1, 87.7, '50deg', 'green'], ['55%', 80.2, 85.8, '-55deg', 'red'], ['62%', 81.6, 88.7, '35deg', 'green']] as const;
 // Chilli garlands strung across the spice market's sky (two ropes, placed by --gt/--gl/--gw in the style block), the
 // chillies hung along its sag (a quadratic curve: y = 40t(1-t) of the rope's 20-unit box), alternating colours.
 const garlands = ['tg-g0', 'tg-g1'];
 const hang = [0.08, 0.19, 0.3, 0.41, 0.52, 0.63, 0.74, 0.85, 0.94].map((t, i) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, colour: i % 2 ? 'green' : 'red', a: (i % 3) * 8 - 8 }));
 const chilliImg = { red: await getImage({ src: chilliRed, width: 120, format: 'webp' }), green: await getImage({ src: chilliGreen, width: 120, format: 'webp' }) };
-// The title as letters; --i/--n drive the engine's scatter (never sideways, so no letter overlaps a neighbour mid-flight).
-const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').length; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(tangra.scene)} h="290vh" beats={19}>
-    <SceneArt name="tangra-lane-far" note="Tangra lane, far: shop fronts with signs in Chinese and Bengali" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade tg-far" />
-    <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out tg-near" />
+  <StoryScene label={chapter.label} sr={firstSentence(tangra.scene)} h="590vh" beats={20}>
+    <SceneArt name="tangra-lane-far" note="Tangra lane, far: shop fronts with signs in Chinese and Bengali" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade d-far tg-far" />
+    <SceneArt name="tangra-haze" optional widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade d-far tg-far" />
+    <div class="layer d-haze" aria-hidden="true"></div>
+    <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out d-mid tg-near" />
     <!-- The set: stall, sacks, both tigers, steam, hiss and the falling chillies in ONE fixed-aspect box sized by --u,
          so their places on each other are the same at every screen. Tiers, not DOM order: sacks and stall are props
-         (z 1), the tigers are cast (z 2) and always in front of them. -->
-    <div class="layer tg-set">
+         (z 1), the tigers are cast (z 2) and always in front of them; the title (z 3) sits above all. -->
+    <div class="layer d-dolly tg-set">
       <SceneArt name="spice-sacks" note="Sacks of red and green chillies, ginger, garlic, cumin" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 160vw, 104vw" class="layer fx fx-ease fx-fade z-prop tg-sacks" />
       <SceneArt name="tangra-stall" note="Fatt's roadside stall, wok and flame" widths={[480, 800, 1121]} sizes="(max-width: 599px) 56vw, min(32vw, 440px)" class="layer fx fx-ease fx-fade fx-then-out z-prop tg-stall" />
       <div class="layer fx fx-fade fx-then-out tg-steam" aria-hidden="true">
@@ -68,16 +70,20 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
         </div>
       ))}
     </div>
+    <!-- Foreground lanterns or a rickshaw wheel (optional depth plate): rises fastest with the lane; nothing renders until its file exists. -->
+    <SceneArt name="tangra-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 120vw" class="layer fx fx-ease fx-fade d-fg tg-fg" />
     <div class="layer fx fx-ease scene-title tg-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
     <div class="scene-text">
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap1">{tangra.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap2">{taste.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out tg-cap3">{market.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out tg-cp" aria-hidden="true">
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap1">{tangra.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap2">{taste.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out tg-cap3">{market.caption}</p>
+      </div>
     </div>
   </StoryScene>
 </div>
@@ -87,52 +93,62 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
   .story-scenes { --sky: #ecc98a; --ground: #cf9a4e; --glow: #f2b84b; }
   /* (--ground is the stage's foot colour, read by the engine; the painted road's height is --ground-y on phones, below.) */
 
-  /* Score (% of the track): 0-12 title lifts, lane rises | 6-16 Fatt and the stall | 20-32 Pundit walks in, tastes, doubts |
-     46-62 the stall leaves, the sacks rise behind the same two | 56-76 chillies land | 66-90 Fatt's line. */
+  /* Score (% of the track, 590vh, so 1% = 4.9vh and a 22vh reading beat = 4.5%): 0-16 title lifts, lane rises, Fatt and the stall |
+     18-42 the street holds (steam, sway) while caption 1 is read | 42.5-56 Pundit walks in, 59-74 tastes, doubts |
+     74.5-82 the stall leaves, the sacks rise behind the same two | 79-89 chillies land | 84-94.5 Fatt's line.
+     Captions hold 9-42.5 (7 beats), 45.5-74.5 (6), 77.5-96.5 (4), each crossfading into the next over 3%; exits >= 0.5 beat. */
   .tg-title { --o1: 0; --y1: -8%; --from: 3%; --to: 10%; }
 
   /* Paper-cut panoramas, wider than the screen so the rise never shows an edge; bottom-aligned, height from the aspect.
      The far shop fronts stay up through the market: it is the same street, and the sky above the sacks is never empty. */
-  .tg-far, .tg-near { height: auto; max-width: none; }
-  .tg-far { left: -6vw; width: 112vw; bottom: calc(var(--floor) + 14%); --y0: 30vh; --from: 0%; --to: 14%; }
-  .tg-near { left: -4vw; width: 108vw; bottom: var(--floor); --y0: 40vh; --from: 2%; --to: 16%; --out-from: 46%; --out-to: 52%; }
+  /* Depth: one rise (--y0: 40vh) for every plane of the lane, and the plane class sets its share (far 0.2x = 8vh, near 0.5x = 20vh,
+     foreground 1.6x = 64vh); the stall, the tigers and the sacks are the near plane and keep their own moves. */
+  .tg-far, .tg-near, .tg-fg { height: auto; max-width: none; --y0: 40vh; }
+  .tg-far { left: -6vw; width: 112vw; bottom: calc(var(--floor) + 14%); --from: 0%; --to: 14%; }
+  .tg-near { left: -4vw; width: 108vw; bottom: var(--floor); --from: 2%; --to: 16%; --out-from: 74.5%; --out-to: 77.3%; }
+  .tg-fg { left: -10vw; width: 120vw; bottom: 0; z-index: var(--z-prop-front); --from: 0%; --to: 14%; }
 
   /* THE SET. One box, 100 --u wide at a fixed 100:46 shape, centred, standing on the floor. Everything inside is placed
      in % of the box (or of --mk-w, its width), so the stall, the tigers and the sacks keep their places at every screen.
      Phones show the middle of a wider box. */
   .tg-set { --mk-w: calc(100 * var(--u)); left: 50%; translate: -50% 0; bottom: var(--floor); width: var(--mk-w); aspect-ratio: 100 / 46; --sx: 0.36; --sw: 0.31; --px: 0.17; --pw: 0.19; --fx: 0.68; --fw: 0.21; --pbx: 55%; }
-  .tg-sacks { left: -2%; width: 104%; bottom: 0; height: auto; max-width: none; --y0: 40vh; --from: 48%; --to: 62%; }
+  /* The dolly (global.css "Depth") pushes the set in from caption 1's landing to the end. z 1 (the title is z 3): the dolly makes the set its own
+     stacking context, so it stays in front of the garlands as its cast and props were (the title lifts away before the dolly starts). */
+  .tg-set { z-index: 1; --dolly-from: 9%; --dolly-to: 100%; }
+  .tg-sacks { left: -2%; width: 104%; bottom: 0; height: auto; max-width: none; --y0: 40vh; --from: 75.4%; --to: 82.1%; }
   /* The stall, centre. Wok measured on tangra-stall.webp (1121 x 880): centre x 48% of its width, rim top 37% down, so 63% of the height up = 0.495 x width. */
-  .tg-stall { left: calc(var(--sx) * 100%); width: calc(var(--sw) * 100%); bottom: 2%; height: auto; max-width: none; --y0: 45vh; --from: 4%; --to: 18%; --out-from: 46%; --out-to: 52%; }
-  .tg-steam { left: calc((var(--sx) + var(--sw) * 0.482) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.495)); width: 0; height: 0; z-index: 1; --from: 14%; --to: 18%; --out-from: 46%; --out-to: 52%; }
-  .tg-steam .puff { bottom: 0; translate: -50% 30%; --from: var(--df); --to: var(--dt); --y0: 0; --y1: calc(-30 * var(--u)); --o0: 0.9; --o1: 0; }
+  .tg-stall { left: calc(var(--sx) * 100%); width: calc(var(--sw) * 100%); bottom: 2%; height: auto; max-width: none; --y0: 45vh; --from: 4%; --to: 18%; --out-from: 74.5%; --out-to: 77.3%; }
+  .tg-steam { left: calc((var(--sx) + var(--sw) * 0.482) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.495)); width: 0; height: 0; z-index: 1; --from: 14%; --to: 18%; --out-from: 74.5%; --out-to: 77.3%; }
+  .tg-steam .puff { bottom: 0; translate: -50% 30%; --from: var(--df); --to: var(--dt); --y0: 0px; --y1: calc(-30 * var(--u)); --o0: 0.9; --o1: 0; }
   /* The hiss, just above the wok, inside the stall box's reach. */
-  .tg-sfx { left: calc((var(--sx) + var(--sw) * 0.55) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.75)); --from: 14%; --to: 18%; --out-from: 24%; --out-to: 28%; rotate: -5deg; }
+  .tg-sfx { left: calc((var(--sx) + var(--sw) * 0.55) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.75)); --from: 14%; --to: 18%; --out-from: 22%; --out-to: 25.5%; rotate: -5deg; }
 
   /* The cast: width in % of the box (art 1357 x 1924 and 1576 x 1968), feet on the box's floor, in front of every prop. */
-  .tg-pundit { left: calc(var(--px) * 100%); bottom: 2%; width: calc(var(--pw) * 100%); --x0: calc(-45 * var(--u)); --from: 20%; --to: 31%; }
-  .tg-pundit > .cast-art { --rock-from: 31%; --rock-to: 100%; --rock-a: 0.7; }
+  .tg-pundit { left: calc(var(--px) * 100%); bottom: 2%; width: calc(var(--pw) * 100%); --x0: calc(-45 * var(--u)); --from: 42.5%; --to: 56%; }
+  .tg-pundit > .cast-art { --rock-a: 0.7; --sway-i: 8; }
   .tg-fatt { left: calc(var(--fx) * 100%); bottom: 2%; width: calc(var(--fw) * 100%); --from: 6%; --to: 14%; }
-  .tg-fatt > .cast-art { --rock-from: 14%; --rock-to: 100%; --rock-a: 0.6; }
-  .tg-bubble1 { --from: 33%; --to: 36%; --out-from: 44%; --out-to: 47%; }
-  .tg-bubble2 { --from: 68%; --to: 71%; --out-from: 88%; --out-to: 91%; }
+  .tg-fatt > .cast-art { --rock-a: 0.6; --sway-i: 9; }
+  .tg-bubble1 { --from: 56%; --to: 59%; --out-from: 74%; --out-to: 77%; }
+  .tg-bubble2 { --from: 82%; --to: 84%; --out-from: 94.5%; --out-to: 97.5%; }
 
   /* Chillies fall behind the sack rims (z 0, under the front of the sacks) and vanish into them. */
   .tg-chilli { --from: var(--df); --to: var(--dt); --out-from: var(--do1); --out-to: var(--do2); z-index: 0; bottom: calc(var(--mk-w) * 0.12); width: clamp(34px, calc(5 * var(--u)), 72px); height: auto; --y0: calc(-28 * var(--u)); --y1: 0px; }
 
   /* Garlands over the market sky: placed by --gt/--gl/--gw (stage %), overridden on phones, no !important. */
-  .tg-garlands { inset: 0; pointer-events: none; --y0: -6vh; --from: 54%; --to: 62%; }
+  .tg-garlands { inset: 0; pointer-events: none; --y0: -6vh; --from: 78.3%; --to: 82.1%; }
   .tg-garland { position: absolute; aspect-ratio: 5 / 1; top: var(--gt); left: var(--gl); width: var(--gw); }
   .tg-g0 { --gt: 22%; --gl: -3%; --gw: 58%; }
   .tg-g1 { --gt: 30%; --gl: 44%; --gw: 60%; }
   .tg-rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .tg-rope path { fill: none; stroke: #6b4a2b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .tg-rope path { fill: none; stroke: var(--color-gold-deep); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   .tg-hang { position: absolute; width: 9%; height: auto; max-width: none; translate: -50% -15%; transform-origin: 50% 15%; }
 
   /* Captions hold until the next replaces them. */
-  .tg-cap1 { --from: 6%; --to: 9%; --out-from: 20%; --out-to: 23%; }
-  .tg-cap2 { --from: 20%; --to: 23%; --out-from: 46%; --out-to: 49%; }
-  .tg-cap3 { --from: 46%; --to: 49%; --out-from: 97%; --out-to: 100%; }
+  .tg-cap1 { --from: 6%; --to: 9%; --out-from: 42.5%; --out-to: 45.5%; }
+  .tg-cap2 { --from: 42.5%; --to: 45.5%; --out-from: 74.5%; --out-to: 77.5%; }
+  .tg-cap3 { --from: 74.5%; --to: 77.5%; --out-from: 96.5%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .tg-cp { --from: 6%; --to: 9%; --out-from: 96.5%; --out-to: 100%; }
 
   /* Portrait screens: the box grows (the middle of it shows) and the far shop fronts stand up into the empty sky band. */
   @media (max-aspect-ratio: 4 / 5) {
@@ -143,19 +159,20 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
     .tg-g1 { --gt: 32%; --gl: 30%; --gw: 90%; }
   }
 
-  /* PHONES: the score in beats (19; one beat = 30svh of scroll, --b = a beat in % of the track). An entrance takes 1 beat, an exit 0.5, no
+  /* PHONES: the score in beats (20; one beat = 30svh of scroll, --b = a beat in % of the track). An entrance takes 1 beat, an exit 0.5, no
      more than 2 movers start in a beat, captions hold ceil(words / 2), a bubble max(2, ceil(words / 2)), a sound word 1.
      b0 far lane, title (0.7) | b1 near lane, stall (1.5) | b2 Fatt, steam (2.5) | b3 hiss (3), first puff | b7 Pundit walks in (7.7) |
-     b11 sacks, garlands (11.5); stall and near lane out | b12-14 chillies, two a beat | b15 Fatt's line (15.7), then a closing half beat.
-     Captions: 7 | 6 | the last holds to the end (3.3: the 19 beats are full). Ground: the lane's road front edge is 2svh up; both tigers stand on it. */
+     b11 sacks, garlands (11.5); stall and near lane out | b12-14 chillies, two a beat | b15 Fatt's line (15.7), then a closing beat and a half.
+     Captions: 7 | 6 | the last holds to the end (4.3; the 20th beat is its reading time, as only the pinned stage counts). Ground: the lane's road front edge is 2svh up; both tigers stand on it. */
   @media (max-width: 599px) {
-    .story-scenes { --b: calc(100% / 19); --ground-y: 2svh; }
+    .story-scenes { --b: calc(100% / 20); --ground-y: 2svh; }
     .tg-title { --from: calc(0.7 * var(--b)); --to: calc(1.2 * var(--b)); }
-    .tg-title .tl { --from: calc(0.6 * var(--b) + var(--i, 0) * 0.02 * var(--b)); --to: calc(1.1 * var(--b) + var(--i, 0) * 0.02 * var(--b)); }
+    .tg-title .tl { --out-from: calc(0.6 * var(--b) + var(--i, 0) * 0.1 * var(--b)); --out-to: calc(1.1 * var(--b) + var(--i, 0) * 0.1 * var(--b)); }
     /* The far shop fronts: 66svh tall so the top storey clears the caption plate (the image is 2.333 x as wide as tall). */
     .tg-far { height: 66svh; --from: 0%; --to: var(--b); }
     .tg-near { --from: var(--b); --to: calc(2 * var(--b)); --out-from: calc(11 * var(--b)); --out-to: calc(11.5 * var(--b)); }
-    .tg-set { bottom: calc(var(--floor) + var(--ground-y)); --px: 0.292; --fx: 0.49; }
+    .tg-fg { left: -50vw; width: 200vw; --from: 0%; --to: var(--b); }
+    .tg-set { bottom: calc(var(--floor) + var(--ground-y)); --px: 0.292; --fx: 0.49; --dolly-from: calc(1.7 * var(--b)); }
     .tg-stall { --from: calc(1.5 * var(--b)); --to: calc(2.5 * var(--b)); --out-from: calc(11 * var(--b)); --out-to: calc(11.5 * var(--b)); }
     .tg-steam { --from: calc(2.5 * var(--b)); --to: calc(3.5 * var(--b)); --out-from: calc(10.5 * var(--b)); --out-to: calc(11 * var(--b)); }
     .tg-steam .puff { --from: calc(var(--pf) * var(--b)); --to: calc(var(--pt) * var(--b)); }
@@ -163,9 +180,7 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
     .tg-sfx { left: 49%; bottom: 63%; --from: calc(3 * var(--b)); --to: calc(3.5 * var(--b)); --out-from: calc(4.5 * var(--b)); --out-to: calc(5 * var(--b)); }
     /* The cast: one baseline (the road), sized by --cast-h (Pundit 0.95, Fatt 0.85: both medium shots, a hair under 1 so the two fit 412px). */
     .tg-pundit { bottom: 0; width: auto; height: calc(var(--cast-h) * 0.95); aspect-ratio: 1357 / 1924; --from: calc(7.7 * var(--b)); --to: calc(8.7 * var(--b)); }
-    .tg-pundit > .cast-art { --rock-from: calc(8.7 * var(--b)); }
     .tg-fatt { bottom: 0; width: auto; height: calc(var(--cast-h) * 0.85); aspect-ratio: 1576 / 1968; --from: calc(2 * var(--b)); --to: calc(3 * var(--b)); }
-    .tg-fatt > .cast-art { --rock-from: calc(3 * var(--b)); }
     .tg-pundit > .cast-art, .tg-fatt > .cast-art { height: 100%; }
     .tg-bubble1 { --from: calc(9.2 * var(--b)); --to: calc(9.7 * var(--b)); --out-from: calc(12.7 * var(--b)); --out-to: calc(13.2 * var(--b)); }
     .tg-bubble2 { --from: calc(15.7 * var(--b)); --to: calc(16.2 * var(--b)); --out-from: calc(18.2 * var(--b)); --out-to: calc(18.7 * var(--b)); }
@@ -174,7 +189,9 @@ const words = (() => { let n = 0; const total = chapter.title.replace(/ /g, '').
     .tg-chilli { bottom: calc(var(--mk-w) * 0.092); --from: calc(var(--pf) * var(--b)); --to: calc((var(--pf) + 1) * var(--b)); --out-from: calc((var(--pf) + 1) * var(--b)); --out-to: calc((var(--pf) + 1.5) * var(--b)); }
     .tg-garlands { --from: calc(11.5 * var(--b)); --to: calc(12.5 * var(--b)); }
     .tg-cap1 { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: calc(8.7 * var(--b)); --out-to: calc(9.2 * var(--b)); }
+    /* The last caption and the plate ride out with the sheet (an exit past the track's end would fade it as the stage scrolls away). */
     .tg-cap2 { --from: calc(8.7 * var(--b)); --to: calc(9.2 * var(--b)); --out-from: calc(15.2 * var(--b)); --out-to: calc(15.7 * var(--b)); }
-    .tg-cap3 { --from: calc(15.2 * var(--b)); --to: calc(15.7 * var(--b)); --out-from: 101%; --out-to: 102%; }
+    .tg-cap3 { --from: calc(15.2 * var(--b)); --to: calc(15.7 * var(--b)); --out-from: 150%; --out-to: 160%; }
+    .tg-cp { --from: calc(1.2 * var(--b)); --to: calc(1.7 * var(--b)); --out-from: 150%; --out-to: 160%; }
   }
 </style>

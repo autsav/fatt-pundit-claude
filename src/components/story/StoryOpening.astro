@@ -8,7 +8,7 @@
  *
  * Semantics: the page's one h1 stays in the hero header (our-story.astro), real text in every mode; in
  * motion mode that header is hidden visually and this stage shows the same words as decoration (aria-hidden).
- * Nothing here starts transparent, so the title paints with the first frame.
+ * The card and backdrop paint with the first frame; the title words rise in on load (.tl-word), so the title itself is not opaque from frame 1.
  */
 import StoryScene from './StoryScene.astro';
 import SceneArt from './SceneArt.astro';
@@ -19,34 +19,22 @@ const { chapter } = chapterOf('canton');
 // Same copy as .story-note in pages/our-story.astro (that one is clipped out of sight in motion mode).
 const NOTE = 'Fatt is a common Chinese surname. Pundit is the Indian word for a scholar. Put them together and you have our name, and the story of the food.';
 
-// Each letter lifts on its own course, staggered from its index (--i of --n; the engine's .tl). No randomness, so every build is the same.
-const total = STORY_TITLE.replace(/ /g, '').length;
-let n = 0;
-const words = STORY_TITLE.split(' ').map((word) =>
-  [...word].map((ch) => {
-    const i = n++;
-    const style = [`--i:${i}`, `--n:${total}`, `--from:${33 + ((i * 7) % 6)}%`, `--to:${50 + ((i * 11) % 13)}%`, `--y1:-${22 + ((i * 37) % 40)}vh`].join(';');
-    return { ch, style };
-  }),
-);
+// The title a word at a time (the engine's .tl-word mask and .tl rise; --i staggers the words). Aria-hidden: the sr-only h2 in ChapterCanton is the heading.
+const words = STORY_TITLE.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label="The tale begins" sr="A harbour at dawn, with the title of the story on a torn piece of paper." h="120vh" hPhone="190vh" beats={3}>
+  <StoryScene label="The tale begins" sr="A harbour at dawn, with the title of the story on a torn piece of paper." h="200vh" hPhone="190vh" beats={3}>
     <div class="layer op-sky" aria-hidden="true"></div>
     <!-- The approved style frame (docs/STORY-AWARD-PLAN.md B1) as one painted backdrop, slowly pushing in. -->
-    <SceneArt name="opening-harbour" widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer fx op-harbour" priority />
+    <!-- 2560px+ screens get the 3840w master (an optional slot) when it exists; until then the 2688w art everywhere. -->
+    <SceneArt name="opening-harbour" master={{ name: 'opening-master', media: '(min-width: 2560px)' }} widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer fx op-harbour" priority />
     <div class="layer op-wrap" aria-hidden="true">
       <div class="op-stack">
       <div class="op-card fx">
         <p class="op-kicker">Chapter one &middot; {chapter.title}</p>
         <p class="op-title">
-          {words.map((w, wi) => (
-            <>
-              {wi > 0 && ' '}
-              <span class="op-word">{w.map((l) => <span class="op-letter tl fx" style={l.style}>{l.ch}</span>)}</span>
-            </>
-          ))}
+          {words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="tl fx" style={`--i:${i};--out-from:${34 + i * 0.6}%;--out-to:${50 + i * 0.6}%`}>{w}</span></span></>)}
         </p>
         <p class="op-lede">{STORY_LEDE}</p>
         <p class="op-note">{NOTE}</p>
@@ -63,8 +51,10 @@ const words = STORY_TITLE.split(' ').map((word) =>
   /* A slow push-in toward the harbour; will-change keeps the bitmap scaling cheap. */
   .op-harbour { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 60% 50%; transform-origin: 60% 60%; will-change: transform;
     --s1: 1.14; --y1: -2%; }
-  /* The largest source is 2688w: cap the push-in where the screen needs more pixels than that (no 3840 master yet). */
+  /* The largest source is 2688w: cap the push-in where the screen needs more pixels than that. On 2560px+ screens the 3840w
+     master is served when it exists (SceneArt sets data-master only then), and the push-in may go to 1.12. */
   @media (min-width: 1920px), (min-width: 1200px) and (min-resolution: 1.5dppx) { .op-harbour { --s1: 1.06; } }
+  @media (min-width: 2560px) { .op-harbour[data-master] { --s1: 1.12; } }
 
   /* The title card: torn paper (a static jagged clip), tilted with `rotate` because the animation owns `transform`. */
   .op-wrap { inset: 0; z-index: 3; display: grid; place-content: center; padding: 0 var(--gutter); pointer-events: none; }
@@ -78,8 +68,6 @@ const words = STORY_TITLE.split(' ').map((word) =>
   .op-note { margin: clamp(10px, 1.4vw, 16px) auto 0; max-width: 46ch; font-size: clamp(13px, 1.2vw, 15px); line-height: 1.4; color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
   .op-title { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-title);
     font-size: clamp(34px, 7vw, 92px); line-height: 1; text-wrap: balance; }
-  .op-word { display: inline-block; white-space: nowrap; }
-  .op-letter { display: inline-block; }
   .op-lede { margin: clamp(10px, 1.6vw, 20px) auto 0; max-width: 40ch; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(17px, 1.8vw, 23px); }
 
   /* The cue hangs under the card, a sand pill with an arrow; it fades over the first half beat (beat 0.5 of 3). */

@@ -56,7 +56,7 @@ const plates = await Promise.all(
     <header class="plates-head fp-reveal">
       <p class="fp-section-label">From the pass</p>
       <h2 id="plates-title" class="fp-h2">Twelve plates, <em>passed round</em></h2>
-      <p class="plates-intro">Hakka cooking from Tangra, Calcutta's Chinatown. Order a few for the middle of the table and share the lot.</p>
+      <p class="plates-intro">Hakka cooking from Tangra, Calcutta's Hakka Chinatown. Order a few for the middle of the table and share the lot.</p>
       <ol class="plates-index" aria-label="The twelve plates">
         {plates.map((p) => <li><a href={`#plate-${p.no}`}><span class="fp-num">{p.no}</span>{p.name}</a></li>)}
       </ol>

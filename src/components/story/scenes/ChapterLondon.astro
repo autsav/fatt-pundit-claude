@@ -8,6 +8,7 @@
 import StoryScene from '../StoryScene.astro';
 import { chapterOf, panelOf, firstSentence, NUMBER_WORDS } from '../../../lib/story-scenes';
 import RouteChart from '../RouteChart.astro';
+import SceneArt from '../SceneArt.astro';
 import { Picture, getImage } from 'astro:assets';
 import { stampSrc } from '../../../lib/stamp';
 import stampTiger from '../../../assets/images/brand/stamp-gold.png';
@@ -59,28 +60,27 @@ const prints = [
   { src: cg7, tag: 'the green banquettes', x: 58, x2: 27, d: 1 },
   { src: cg5, tag: 'the tiger mural', x: 81, x2: 73, d: -1 },
 ].map((p, i) => ({ ...p, y: sag(p.x), y2: sag(p.x2), k: i, row: i > 1 ? 2 : 1 }));
-// The title as letters, each with its own deterministic scatter (the h2 keeps one sr-only copy of the text).
-const total = [...chapter.title].filter((c) => c !== ' ').length;
-const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="420vh" hPhone="360vh" beats={18}>
+  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="490vh" hPhone="360vh" beats={18}>
     <div class="layer fx scene-title lo-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
 
-    <!-- Leg 2 on the night chart: the noodle draws Calcutta to London (4-15; the title is gone by 5), London's stamp lands at 16, the chart is gone by 22 (the sky is opaque from 20). -->
+    <!-- Leg 2 on the night chart: the noodle draws Calcutta to London (4-15; the title is gone by 5), London's stamp lands at 16, the chart is gone by 20.4 (the sky is opaque from 20.3), inside the torn-paper wipe (17.2-23.2, holding across 19.7-20.7). -->
     <div class="lo-cd"><RouteChart id="london" legs={[{ lane: 'leg2', from: 4, to: 15 }]}
       places={[{ at: 'kolkata', name: 'Calcutta', lands: 5, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 16, side: 'left', sidePhone: 'right' }]}
-      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[21, 22]} /></div>
-    <!-- Phones: the same chart on the beat clock (N=18): draws 0.5-3.5, London lands 3.5, out 4-5 as the sky comes in. -->
+      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[19.8, 20.4]} /></div>
+    <!-- Phones: the same chart on the beat clock (N=18): draws 0.5-3.5, London lands 3.5, out 4.1-4.3 as the sky comes in, inside the wipe (3.2-5.2, holding 4.04-4.36). -->
     <div class="lo-cp"><RouteChart id="london-p" legs={[{ lane: 'leg2', from: 2.78, to: 19.44 }]}
       places={[{ at: 'kolkata', name: 'Calcutta', lands: 8.33, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 19.44, side: 'left', sidePhone: 'right' }]}
-      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[22.22, 27.78]} /></div>
+      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[22.78, 23.89]} /></div>
 
     <!-- One stage-sized box (a size container, so cq units are the stage's) holds the whole shopfront group, the rain, the room and the prints. -->
     <div class="lo-st" aria-hidden="true">
@@ -144,13 +144,19 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
       ))}
     </div>
 
+    <!-- Foreground window frame or Soho railing (optional depth plate): appears under the wipe's hold with the sky, drifts fastest,
+         leaves with the shopfront. Nothing renders until its file exists. Under the bubble and captions (later in the stage). -->
+    <SceneArt name="london-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 120vw" class="layer fx fx-late fx-then-out d-fg lo-fg" />
+    <div class="layer fx fx-wipe lo-wipe" aria-hidden="true"></div>
     <div class="scene-text">
       {/* Phones: Pundit's line has no speaker on an empty street, so it plays as a narrator caption (the bubble is desktop only). */}
-      {sohoPanel.bubbles?.slice(0, 1).map((b) => (
-        <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-capB"><span class="sr-only">{b.who} says: </span>{b.text}</p>
-      ))}
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-cap1">{sohoPanel.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out lo-cap2">{garden.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out lo-cplate" aria-hidden="true">
+        {sohoPanel.bubbles?.slice(0, 1).map((b) => (
+          <p class="cap-t fx fx-fade-up fx-then-out lo-capB">{b.text}</p>
+        ))}
+        <p class="cap-t fx fx-fade-up fx-then-out lo-cap1">{sohoPanel.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out lo-cap2">{garden.caption}</p>
+      </div>
     </div>
     {sohoPanel.bubbles?.slice(0, 1).map((b) => (
       <p aria-hidden="true" class="bubble tail-left scene-bubble fx fx-pop fx-then-out lo-bubble"><span class="sr-only">{b.who} says: </span>{b.text}</p>
@@ -164,9 +170,11 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
 
   /* 1-5: the title lifts away. 4-22, another sea: the night chart (RouteChart, leg 2), out 21-22; the sky is opaque from 20 (a cut). */
   .lo-title { --o1: 0; --y1: -8%; --from: 1%; --to: 5%; }
+  /* Each word lifts inside that range (the box is transparent from 5%), so the lift is seen. */
+  .lo-title .tl { --out-from: calc(1% + var(--i, 0) * 0.5%); --out-to: calc(3.2% + var(--i, 0) * 0.5%); }
 
   /* Our own move: the engine's fx-move plus scaleX/scaleY, for layers the engine's uniform scale cannot do. Same rules as .fx:
-     linear (the scroll is the clock) unless --e says how it lands; transform and opacity only. */
+     the engine's landing curve unless --e says how it lands; transform and opacity only. */
   @keyframes lo-move {
     from { transform: translate(var(--x0, 0px), var(--y0, 0px)) rotate(var(--r0, 0deg)) scale(var(--sx0, 1), var(--sy0, 1)); opacity: var(--o0, 1); }
     to { transform: translate(var(--x1, 0px), var(--y1, 0px)) rotate(var(--r1, 0deg)) scale(var(--sx1, 1), var(--sy1, 1)); opacity: var(--o1, 1); }
@@ -184,7 +192,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
 
   .lo-cp { display: none; }
   @media (max-width: 599px) { .lo-cp { display: block; } }
-  .lo-m { --e: linear; animation: lo-move var(--e) both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
+  .lo-m { --e: var(--ease-land); animation: lo-move var(--e) both; animation-timeline: --scene; animation-range: contain var(--from, 0%) contain var(--to, 100%); }
   .lo-m.lo-door { animation-name: lo-door; }
   .lo-m.lo-blade { animation-name: lo-blade; animation-timing-function: ease-in-out; }
   .lo-m.lo-flick { animation-name: lo-flick; }
@@ -212,7 +220,10 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
        56-59 the room fades in under the light, settling 1.3x to 1.08x to 72; the light clears 60-65. */
   .lo-sf { position: absolute; inset: 0; transform-origin: var(--ox) var(--oy); --from: 48%; --to: 58%; --s1: 3; --x1: calc(50cqw - var(--ox)); --y1: calc(46cqh - var(--oy)); --out-from: 58%; --out-to: 59.5%; }
   .lo-sf img { display: block; max-width: none; }
-  .lo-sky { --from: 19%; --to: 20%; --o0: 0; left: calc(50cqw - var(--Hs) * 0.8958); top: calc(var(--Ft) - 0.08 * var(--F) - 0.78 * var(--Hs)); width: calc(var(--Hs) * 1.7917); height: var(--Hs); position: absolute; }
+  .lo-wipe { --from: 17.2%; --to: 23.2%; }
+  /* The foreground plate: in with the sky (inside the wipe's hold), drifts --x1 at 1.6x while the shopfront plays, out with it. */
+  .lo-fg { left: -10vw; bottom: var(--floor); width: 120vw; height: auto; max-width: none; --x1: -6vw; --from: 20%; --to: 58%; --out-from: 58%; --out-to: 59.5%; }
+  .lo-sky { --from: 19.8%; --to: 20.3%; --o0: 0; left: calc(50cqw - var(--Hs) * 0.8958); top: calc(var(--Ft) - 0.08 * var(--F) - 0.78 * var(--Hs)); width: calc(var(--Hs) * 1.7917); height: var(--Hs); position: absolute; }
   .lo-nb { position: absolute; bottom: calc(100cqh - var(--foot) - 1cqh); height: calc(var(--nW) * 0.4164); overflow: clip; --e: var(--ease-land); --from: 20%; --to: 27%; --o0: 0; }
   .lo-nb img { position: absolute; bottom: 0; width: var(--nW); height: auto; }
   .lo-nbL { left: 0; width: max(0px, calc(var(--L) + 0.05 * var(--F))); --x0: -60cqw; }
@@ -298,10 +309,14 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   .lo-pr:nth-of-type(1) { --tilt: -1.2deg; } .lo-pr:nth-of-type(2) { --tilt: 0.9deg; } .lo-pr:nth-of-type(3) { --tilt: -0.7deg; } .lo-pr:nth-of-type(4) { --tilt: 1.3deg; }
   .lo-pr { rotate: var(--tilt, 0deg); }
 
-  /* Captions: the Soho one clears for the push (51-53), the Covent Garden one lands in the room (57-59); the last holds to the end of the track. */
-  .lo-cap1 { --from: 20%; --to: 22%; --out-from: 51%; --out-to: 53%; }
-  .lo-cap2 { --from: 57%; --to: 59%; --out-from: 97%; --out-to: 100%; }
-  .lo-bubble { left: var(--gutter); right: auto; top: auto; bottom: calc(var(--floor) + 3%); --from: 30%; --to: 33%; --out-from: 41%; --out-to: 42%; }
+  /* Captions (track 490vh, 1% = 3.9vh, a 22vh reading beat = 5.6%): the Soho one holds 22-63.5 (7 beats) through the push, then
+     crossfades into the Covent Garden one over 63.5-67 as the first print (Maiden Lane) swings in and settles (no empty plate between);
+     the last holds to 96 (4 beats). Every exit >= 0.5 beat. */
+  .lo-cap1 { --from: 20%; --to: 22%; --out-from: 63.5%; --out-to: 67%; }
+  .lo-cap2 { --from: 63.5%; --to: 67%; --out-from: 96%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .lo-cplate { --from: 20%; --to: 22%; --out-from: 96%; --out-to: 100%; }
+  .lo-bubble { left: var(--gutter); right: auto; top: auto; bottom: calc(var(--floor) + 3%); --from: 28.5%; --to: 31.5%; --out-from: 44.5%; --out-to: 47.5%; }
   .lo-capB { display: none; }
 
   /* Portrait and square stages: the shopfront a little narrower than the stage with the street at its sides, the prints two by two on two strings. */
@@ -326,9 +341,12 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .lo-capB { display: block; }
     .lo-st { --F: min(100cqw, 70cqh); --Hp: 10cqh; --sh: 0px; }
     .lo-title { --from: 0%; --to: calc(1 * var(--p)); }
+    .lo-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
     .lo-sf { --from: calc(12 * var(--p)); --to: calc(14 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
     .story-scenes .lo-sf.fx { animation-timing-function: cubic-bezier(.65, 0, .35, 1), var(--ease-leave); }
-    .lo-sky { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); }
+    .lo-wipe { --from: calc(3.2 * var(--p)); --to: calc(5.2 * var(--p)); }
+    .lo-sky { --from: calc(4.1 * var(--p)); --to: calc(4.3 * var(--p)); }
+    .lo-fg { left: -50vw; width: 200vw; --from: calc(4.2 * var(--p)); --to: calc(13.5 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
     .lo-nb { --from: calc(5 * var(--p)); --to: calc(6 * var(--p)); }
     .lo-front { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
     .lo-pave { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
@@ -358,5 +376,6 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .lo-capB { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(4 * var(--p)); --out-to: calc(4.5 * var(--p)); }
     .lo-cap1 { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(12 * var(--p)); --out-to: calc(12.5 * var(--p)); }
     .lo-cap2 { --from: calc(12 * var(--p)); --to: calc(13 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .lo-cplate { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: 150%; --out-to: 160%; }
   }
 </style>

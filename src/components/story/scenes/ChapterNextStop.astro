@@ -16,28 +16,29 @@ import chilliGreen from '../../../assets/images/story/layers/chilli-green.webp';
 const { chapter, index } = chapterOf('next-stop');
 const dubai = panelOf(chapter, 'p12-dubai');
 const table = panelOf(chapter, 'p13-your-table');
-// The title as letters, each with its own deterministic scatter (the h2 keeps one sr-only copy of the text).
 // A chilli garland strung across each top corner (the Tangra market's, come along): chillies hung along the rope's sag.
 const garlands = [{ cls: 'ns-garland-l' }, { cls: 'ns-garland-r' }];
 const hang = [0.1, 0.24, 0.38, 0.52, 0.66, 0.8, 0.92].map((t, i) => ({ x: t * 100, y: ((2 + 40 * t * (1 - t)) / 20) * 100, src: (i % 2 ? chilliGreen : chilliRed).src, a: (i % 3) * 8 - 8 }));
-const total = [...chapter.title].filter((c) => c !== ' ').length;
-const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [...w].map((ch) => ({ ch, style: `--i:${n++};--n:${total}` }))); })();
+// The title a word at a time: the h2 keeps its plain text, --i staggers the words.
+const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="280vh" hPhone="240vh" beats={13}>
+  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="450vh" hPhone="240vh" beats={14}>
     <div class="layer fx scene-title ns-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
-        <h2 id={`${chapter.id}-scenes-title`} class="ch-title"><span class="sr-only">{chapter.title}</span><span aria-hidden="true">{words.map((w, wi) => <>{wi > 0 && ' '}<span class="tl-word">{w.map((l) => <span class="fx tl" style={l.style}>{l.ch}</span>)}</span></>)}</span></h2>
+        <h2 id={`${chapter.id}-scenes-title`} class="ch-title">{words.map((w, i) => <>{i > 0 && ' '}<span class="tl-word"><span class="fx tl" style={`--i:${i}`}>{w}</span></span></>)}</h2>
       </header>
     </div>
     <div class="layer fx fx-fade fx-then-out ns-sky" aria-hidden="true"></div>
     <!-- Where we are going, as a luggage tag stamped "London to Dubai" (the route map is drawn in the chapters before; no repeat here). -->
     <div class="layer fx fx-pop fx-then-out ns-tag" aria-hidden="true"><span class="ns-tag-to">London <b>&rarr;</b> Dubai</span><span class="ns-tag-sub">Fatt &amp; Pundit, two bags</span></div>
-    <SceneArt name="dubai-skyline" note="Dubai skyline at dusk, a tall spire" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 100vw" class="layer fx fx-fade fx-then-out ns-skyline" />
-    <SceneArt name="dubai-dunes" note="Gold dunes, low buildings, palms" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 100vw" class="layer fx fx-fade fx-then-out ns-dunes" />
-    <div class="cast layer fx fx-fade fx-then-out ns-travellers">
+    <SceneArt name="dubai-skyline" note="Dubai skyline at dusk, a tall spire" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 100vw" class="layer fx fx-fade fx-then-out d-far ns-skyline" />
+    <SceneArt name="dubai-dunes" note="Gold dunes, low buildings, palms" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 100vw" class="layer fx fx-fade fx-then-out d-mid ns-dunes" />
+    <!-- Foreground plate framing the skyline (optional depth plate): rises fastest, leaves with Dubai under the wipe; behind the travellers. -->
+    <SceneArt name="nextstop-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 100vw" class="layer fx fx-fade fx-then-out d-fg ns-fg" />
+    <div class="cast layer fx fx-fade fx-then-out d-near ns-travellers">
       <SceneArt name="dubai-travellers" note="Fatt and Pundit with stamped suitcases, looking out" widths={[480, 800, 1200]} sizes="(max-width: 599px) 52vw, min(24vw, 360px)" class="cast-art fx-rock" warm />
       {dubai.bubbles?.slice(0, 1).map((b) => (
         <p aria-hidden="true" class={`bubble scene-bubble tail-${b.tail} fx fx-pop fx-then-out ns-bubble1`}><span class="sr-only">{b.who} says: </span>{b.text}</p>
@@ -70,9 +71,12 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     </div>
 
     <p class="scene-sfx fx fx-pop fx-then-out ns-ding" aria-hidden="true">Ding!</p>
+    <div class="layer fx fx-wipe ns-wipe" aria-hidden="true"></div>
     <div class="scene-text">
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out ns-cap1">{dubai.caption}</p>
-      <p aria-hidden="true" class="cap fx fx-fade-up fx-then-out ns-cap2">{table.caption}</p>
+      <div class="cap-plate fx fx-fade fx-then-out ns-cp" aria-hidden="true">
+        <p class="cap-t fx fx-fade-up fx-then-out ns-cap1">{dubai.caption}</p>
+        <p class="cap-t fx fx-fade-up fx-then-out ns-cap2">{table.caption}</p>
+      </div>
     </div>
   </StoryScene>
 </div>
@@ -81,29 +85,36 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   /* Colour: desert gold. The dusk sky burns from ink down through the glow to gold; the table's stage is warm sand-gold. */
   .story-scenes { --sky: #f1dca5; --ground: #e8c26a; --glow: #e8892b; --tw: min(74vw, 96svh); --tb: calc(var(--floor) + 9%); }
 
-  /* 0-8 the title lifts. 6-20 the luggage tag (London to Dubai) stamps on the dusk sky. 22-48 Dubai at dusk: skyline rises, travellers slide in.
-     48-49 Dubai is gone in one cut and 49-51 your table lands on the plain sand stage (no cross-fade, so no double exposure). */
+  /* 0-8 the title lifts. 6-20 the luggage tag (London to Dubai) stamps on the dusk sky. 22-48 Dubai at dusk: skyline rises, travellers slide in (24-32).
+     46-52 a torn-paper wipe sweeps over; Dubai is gone under it (48.6-49) and 49-51 your table lands as it clears (no cross-fade, so no double exposure).
+     Reading (track 450vh, 1% = 3.5vh, a 22vh beat = 6.3%): caption 1 holds 12-46 (5 beats), crossfades into caption 2 over the wipe (out 46-49.5,
+     in 47.5-51, above the sheet), which holds 51-96 (6 beats); the travellers' line 29-45, Pundit's 65-80 (2 beats each); exits >= 0.5 beat. */
+  .ns-wipe { --from: 46%; --to: 52%; }
   .ns-title { --o1: 0; --y1: -8%; --from: 1%; --to: 8%; }
   .ns-sky { inset: 0; background: linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink) 30%, var(--glow) 80%, var(--ground) 100%);
-    --o0: 1; --from: 0%; --to: 3%; --out-from: 48%; --out-to: 49%; }
+    --o0: 1; --from: 0%; --to: 3%; --out-from: 48.6%; --out-to: 49%; }
   /* A paper luggage tag, string hole at the top, tilted; it sits where the route map used to. Out before the skyline rises. */
   .ns-tag { left: 50%; top: 40%; translate: -50% -50%; rotate: -5deg; display: grid; gap: 0.3em; justify-items: center; padding: calc(var(--u) * 5) calc(var(--u) * 4) calc(var(--u) * 2.4); background: var(--color-paper-light); color: var(--color-ink);
     border: 3px solid var(--color-ink); box-shadow: 5px 5px 0 var(--glow); clip-path: polygon(14% 0, 86% 0, 100% 18%, 100% 100%, 0 100%, 0 18%); z-index: 2; --from: 6%; --to: 10%; --out-from: 18%; --out-to: 20%; }
   .ns-tag::before { content: ''; position: absolute; top: calc(var(--u) * 1.6); left: 50%; width: calc(var(--u) * 2.4); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--color-ink); }
   .ns-tag-to { font: 700 clamp(26px, calc(var(--u) * 5), 72px) / 1 var(--font-display, Georgia, serif); text-transform: uppercase; letter-spacing: var(--tracking-title); white-space: nowrap; }
-  .ns-tag-to b { color: var(--color-tiger, #e8811f); }
+  .ns-tag-to b { color: var(--color-tiger); }
   .ns-tag-sub { font: italic 500 clamp(15px, calc(var(--u) * 1.8), 24px) / 1.2 var(--font-note, Georgia, serif); }
-  /* Paper-cut panoramas, bottom-aligned, full width; the dunes are nearer so they rise a little faster (bigger --y0, same score). */
-  .ns-skyline { left: 0; bottom: calc(var(--floor) + 8vw); width: 100%; height: auto; max-width: none; --y0: 32vh; --from: 22%; --to: 36%; --out-from: 48%; --out-to: 49%; }
-  .ns-dunes { left: 0; bottom: var(--floor); width: 100%; height: auto; max-width: none; --y0: 40vh; --from: 22%; --to: 36%; --out-from: 48%; --out-to: 49%; }
-  /* The travellers card stays a quiet placeholder; the suitcases slide in beside it, on the same score. */
+  /* Paper-cut panoramas, bottom-aligned, full width, on one score. Depth: one rise (--y0: 40vh) for every plane, and the plane
+     class sets its share (skyline far 0.2x = 8vh, dunes 0.5x = 20vh, foreground 1.6x = 64vh). */
+  .ns-skyline, .ns-dunes, .ns-fg { height: auto; max-width: none; --y0: 40vh; --from: 22%; --to: 36%; --out-from: 48.6%; --out-to: 49%; }
+  .ns-skyline { left: 0; bottom: calc(var(--floor) + 8vw); width: 100%; }
+  .ns-dunes { left: 0; bottom: var(--floor); width: 100%; }
+  .ns-fg { left: 0; bottom: 0; width: 100%; }
+  /* The travellers art (the tiger pair is final) holds still; the suitcases slide in beside it, on the same score. */
   /* Fatt and Pundit from behind, on their stamped suitcases (the wok roped on top), sat on the dunes, looking at the skyline. */
+  /* In by 32, so their line (in the group, so it shows only as far as they do) holds a full 2 beats before Dubai goes under the wipe. */
   .ns-travellers { right: 14%; bottom: calc(var(--floor) + 3%); width: calc(var(--u) * 24); aspect-ratio: 1554 / 1642;
-    --x0: 24vw; --from: 24%; --to: 38%; --out-from: 48%; --out-to: 49%; --rock-from: 38%; --rock-to: 46%; --rock-a: 0.4; }
+    --x0: 24vw; --from: 24%; --to: 32%; --out-from: 48.6%; --out-to: 49%; --rock-a: 0.4; --sway-i: 2; }
   /* Captions: in over 3%, each holds until the next replaces it; the last holds to the end. */
-  .ns-cap1 { --from: 9%; --to: 12%; --out-from: 46%; --out-to: 48%; }
+  .ns-cap1 { --from: 9%; --to: 12%; --out-from: 46%; --out-to: 49.5%; }
   /* Over the travellers' heads: a cast bubble, its tail at 62% across and 6% down their box. */
-  .ns-bubble1 { --bx: 62%; --by: 6%; --from: 30%; --to: 33%; --out-from: 44%; --out-to: 46%; }
+  .ns-bubble1 { --bx: 62%; --by: 6%; --from: 26%; --to: 29%; --out-from: 45%; --out-to: 48.5%; }
 
   /* 50-90 your table, on paper again; it holds to the end of the track. */
   /* The table (1980 x 1508, transparent) is the hero, centred and bottom-aligned; --tw is its width, --tb its bottom offset.
@@ -123,43 +134,51 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
   .ns-garland-l { left: -4%; top: 17%; width: 36%; }
   .ns-garland-r { right: -4%; top: 21%; width: 38%; }
   .ns-rope { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .ns-rope path { fill: none; stroke: #6b4a2b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+  .ns-rope path { fill: none; stroke: var(--color-gold-deep); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
   .ns-hang { position: absolute; width: clamp(28px, 3.4vw, 52px); height: auto; translate: -50% 0; transform-origin: 50% 0; }
   /* The tent card on the empty chair: the reader's seat. Lands as the caption says so. */
   .ns-reserved { left: calc(50% + var(--tw) * 0.33); bottom: calc(var(--tb) + var(--tw) * 0.24); translate: -50% 0; z-index: var(--z-prop-front); margin: 0; padding: 0.3em 0.8em;
     font: 700 clamp(12px, 1.3vw, 17px) / 1.2 var(--font-display, Georgia, serif); letter-spacing: var(--tracking-title); text-transform: uppercase; rotate: -4deg;
-    color: var(--color-ink); background: var(--color-paper); border: 2px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger, #e8811f); --from: 52%; --to: 56%; }
+    color: var(--color-ink); background: var(--color-paper); border: 2px solid var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger); --from: 52%; --to: 56%; }
   .ns-steam { inset: 0; pointer-events: none; --from: 50%; --to: 54%; }
   .ns-puff { position: absolute; top: calc(100% - var(--tb) - var(--tw) * 0.5); --y1: -18vh; --o1: 0; }
   .ns-puff1 { left: calc(50% - var(--tw) * 0.16); --from: 50%; --to: 62%; }
   .ns-puff2 { left: calc(50% - var(--tw) * 0.13); --from: 54%; --to: 66%; }
   .ns-puff3 { left: calc(50% - var(--tw) * 0.10); --from: 58%; --to: 70%; }
   .ns-puff4 { left: calc(50% - var(--tw) * 0.145); --from: 62%; --to: 74%; }
-  .ns-cap2 { --from: 49%; --to: 51%; --out-from: 97%; --out-to: 100%; }
+  .ns-cap2 { --from: 47.5%; --to: 51%; --out-from: 96%; --out-to: 100%; }
+  /* The plate: in with the first caption, out with the last. */
+  .ns-cp { --from: 9%; --to: 12%; --out-from: 96%; --out-to: 100%; }
   /* Fatt and Pundit beside the table, waving the reader in; mirrored so Pundit's open paw points to the empty chair. */
-  .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-from: 66%; --rock-to: 100%; --rock-a: 0.8; }
-  .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83%; }
+  .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-a: 0.8; --sway-i: 3; }
+  .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83.5%; }
   /* The bell as "Your table is ready." lands: below the bubble, right of the photo, clear of the caption (top left). */
   .ns-ding { left: calc(50% - var(--tw) * 0.05); top: 24%; translate: -50% 0; font-size: clamp(28px, calc(var(--u) * 4.5), 64px); rotate: 7deg; --from: 64%; --to: 69%; --out-from: 78%; --out-to: 81%; }
 
-  /* PHONES, the beat clock. 13 beats; 1 beat = 1/13 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
-       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds 6, to 7.5). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
-       3-4 travellers (rock 4-7). 4-5 Fatt's bubble (holds 2). 7.5-8.5 Dubai crossfades out, the table + floor come in (2) + caption 2
-       8-9 garlands + tigers (2). 9-10 momos + the Reserved card (2). 10-11 steam + Pundit's bubble (holds 2, to the end). Caption 2 holds to the end, no exit. */
+  /* PHONES, the beat clock. 14 beats; 1 beat = 1/14 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
+       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds 5.1, to 6.6). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
+       3-4 travellers (rock 4-7). 4-5 Fatt's bubble (holds 2). 7.5-8.5 Dubai crossfades out, the table + floor come in (2); caption 2 rises 6.6-7.6, across the wipe
+       8-9 garlands + tigers (2). 9-10 momos + the Reserved card (2). 10-11 steam + Pundit's bubble (holds 2, to the end). Caption 2 holds to the end (6.4 beats; beat 13-14 is its reading time), no exit. */
   @media (max-width: 599px) {
-    .story-scenes { --p: calc(100% / 13); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
+    .story-scenes { --p: calc(100% / 14); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
+    /* The wipe: 6.5-8.5, holding across 7.34-7.66; Dubai out inside that hold. */
+    .ns-wipe { --from: calc(6.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-title { --from: 0%; --to: calc(1 * var(--p)); }
-    .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8.5 * var(--p)); }
+    .ns-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
+    .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
     .ns-tag { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(2.5 * var(--p)); --out-to: calc(3 * var(--p)); }
-    .ns-skyline, .ns-dunes { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8.5 * var(--p)); }
+    .ns-skyline, .ns-dunes, .ns-fg { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .ns-fg { left: -50vw; width: 200vw; }
     .ns-skyline { left: -45vw; width: 190vw; bottom: calc(var(--floor) + 14vw); }
     .ns-dunes { left: -35vw; width: 170vw; }
     /* Phones: sat to the right, so the Burj Khalifa behind them stays in view. Sized from --cast-h, so Pundit's head clears the top of the card. */
     .ns-travellers { right: 2%; bottom: calc(var(--floor) + 2%); width: auto; height: calc(var(--cast-h) * 0.9); --x0: 24vw; --from: calc(3 * var(--p)); --to: calc(4 * var(--p));
-      --out-from: calc(7.5 * var(--p)); --out-to: calc(8.5 * var(--p)); --rock-from: calc(4 * var(--p)); --rock-to: calc(7 * var(--p)); }
+      --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
     .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.5 * var(--p)); }
-    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8 * var(--p)); }
-    .ns-cap2 { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    /* Caption 1 hands over to caption 2 across the wipe (6.6-7.6, above the sheet) so caption 2 holds its 6 beats to the end. */
+    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(6.6 * var(--p)); --out-to: calc(7.1 * var(--p)); }
+    .ns-cap2 { --from: calc(6.6 * var(--p)); --to: calc(7.6 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .ns-cp { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-table { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-floor { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-garlands { --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
@@ -174,7 +193,7 @@ const words = (() => { let n = 0; return chapter.title.split(' ').map((w) => [..
     .ns-puff3 { --from: calc(11 * var(--p)); --to: calc(13 * var(--p)); }
     .ns-puff4 { --from: calc(11.5 * var(--p)); --to: calc(13 * var(--p)); }
     /* Fatt and Pundit stand on the table's own plane (same foot line), in front of it and the plate (z-front over z-cast), sized from --cast-h. */
-    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); --rock-from: calc(9 * var(--p)); --rock-to: calc(13 * var(--p)); }
+    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
     /* Pundit's bubble: its tail aims at his head, just above it, clear of the plate. */
     .ns-bubble2 { --bx: 24%; --by: -10%; --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-ding { display: none; } /* no room on a phone: it would sit on the garland */

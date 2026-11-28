@@ -8,7 +8,7 @@
 // duplicate ids, chapter anchors, the "Read as a comic" switch (and that it is remembered), reduced
 // motion (scenes gone, comic back, scene-only art not fetched). Exit 1 on any problem.
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -16,7 +16,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { chromium } = await import(pathToFileURL(join(REPO, 'node_modules/playwright-core/index.mjs')).href);
 const BASE = process.env.BASE ?? 'http://localhost:4321';
 const OUT = process.env.OUT ?? join(tmpdir(), 'story-motion-shots');
-const EDGE = process.env.CHROME_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = [process.env.CHROME_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
 mkdirSync(OUT, { recursive: true });
 const URL = `${BASE}/our-story/`;
 const browser = await chromium.launch({ executablePath: EDGE });
@@ -65,15 +65,18 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
         const scene = document.querySelectorAll('.story-scene')[i];
         const seen = (e) => { for (let n = e; n; n = n.parentElement) if (+getComputedStyle(n).opacity < 0.05) return false; return true; };
         const texts = [];
-        for (const t of scene.querySelectorAll('.cap, .bubble, .scene-place, .scene-credit')) {
+        for (const t of scene.querySelectorAll('.cap-t, .bubble, .scene-place, .scene-credit')) {
           const op = +getComputedStyle(t).opacity;
-          if (op < 0.5) continue;
+          if (op < 0.5 || !t.getClientRects().length) continue; // not shown (display:none at this width)
           const b = t.getBoundingClientRect();
+          // .scene-text is pointer-events:none, so elementsFromPoint would skip it: probe with it hit-testable.
+          const pe = t.style.pointerEvents; t.style.pointerEvents = 'auto';
           const covered = [[0.5, 0.5], [0.1, 0.2], [0.9, 0.8]].some(([fx, fy]) => {
             const stack = document.elementsFromPoint(b.left + b.width * fx, b.top + b.height * fy);
             const k = stack.findIndex((e) => t.contains(e));
             return stack.slice(0, k < 0 ? stack.length : k).some(seen);
           });
+          t.style.pointerEvents = pe;
           const off = b.left < 0 || b.right > innerWidth || b.top < 60 || b.bottom > innerHeight;
           texts.push({ cls: [...t.classList].pop(), op: +op.toFixed(2), covered, off });
         }
@@ -95,7 +98,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 
   // "Read as a comic": scenes out, comic in, remembered on reload, and back again.
   await page.goto(URL, { waitUntil: 'networkidle' });
-  const toggle = page.locator('[data-story-toggle]');
+  const toggle = page.locator('[data-story-toggle]').first();
   if (!(await toggle.isVisible())) bad(`${w}: "Read as a comic" switch not shown`);
   else {
     await toggle.click();
@@ -113,7 +116,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const cp = await calm.newPage();
   await cp.goto(URL, { waitUntil: 'networkidle' });
   for (const c of await chapterState(cp)) if (c.scenesShown || !c.comicShown) bad(`${w} calm: ${c.id} wrong mode`);
-  if (await cp.locator('[data-story-toggle]').isVisible()) bad(`${w} calm: switch shown`);
+  if (await cp.locator('[data-story-toggle]').first().isVisible()) bad(`${w} calm: switch shown`);
   await cp.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await cp.waitForTimeout(800);
   // Scene-only: an image the page also shows outside the scenes (the world chart on the map) is fetched anyway.
