@@ -10,7 +10,8 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/images/sto
 const byKey = new Map(Object.entries(files).map(([path, m]) => [`${path.includes('/layers/') ? 'layers/' : ''}${path.split('/').pop()!.replace(/\.\w+$/, '')}`, m.default]));
 
 export interface ArtSlot extends ArtSlotSpec {
-  /** The art in place (illustrator's or stand-in); undefined when the slot still shows a storyboard card or a fallback. */
+  /** The art in place (illustrator's or stand-in); undefined when the slot still shows a storyboard card or a fallback,
+   *  or, for an optional depth slot, nothing at all (SceneArt optional renders no element). */
   image?: ImageMetadata;
   width: number;
   height: number;

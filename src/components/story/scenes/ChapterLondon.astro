@@ -8,6 +8,7 @@
 import StoryScene from '../StoryScene.astro';
 import { chapterOf, panelOf, firstSentence, NUMBER_WORDS } from '../../../lib/story-scenes';
 import RouteChart from '../RouteChart.astro';
+import SceneArt from '../SceneArt.astro';
 import { Picture, getImage } from 'astro:assets';
 import { stampSrc } from '../../../lib/stamp';
 import stampTiger from '../../../assets/images/brand/stamp-gold.png';
@@ -143,6 +144,9 @@ const words = chapter.title.split(' ');
       ))}
     </div>
 
+    <!-- Foreground window frame or Soho railing (optional depth plate): appears under the wipe's hold with the sky, drifts fastest,
+         leaves with the shopfront. Nothing renders until its file exists. Under the bubble and captions (later in the stage). -->
+    <SceneArt name="london-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 120vw" class="layer fx fx-late fx-then-out d-fg lo-fg" />
     <div class="layer fx fx-wipe lo-wipe" aria-hidden="true"></div>
     <div class="scene-text">
       {/* Phones: Pundit's line has no speaker on an empty street, so it plays as a narrator caption (the bubble is desktop only). */}
@@ -215,6 +219,8 @@ const words = chapter.title.split(' ');
   .lo-sf { position: absolute; inset: 0; transform-origin: var(--ox) var(--oy); --from: 48%; --to: 58%; --s1: 3; --x1: calc(50cqw - var(--ox)); --y1: calc(46cqh - var(--oy)); --out-from: 58%; --out-to: 59.5%; }
   .lo-sf img { display: block; max-width: none; }
   .lo-wipe { --from: 17.2%; --to: 23.2%; }
+  /* The foreground plate: in with the sky (inside the wipe's hold), drifts --x1 at 1.6x while the shopfront plays, out with it. */
+  .lo-fg { left: -10vw; bottom: var(--floor); width: 120vw; height: auto; max-width: none; --x1: -6vw; --from: 20%; --to: 58%; --out-from: 58%; --out-to: 59.5%; }
   .lo-sky { --from: 19.8%; --to: 20.3%; --o0: 0; left: calc(50cqw - var(--Hs) * 0.8958); top: calc(var(--Ft) - 0.08 * var(--F) - 0.78 * var(--Hs)); width: calc(var(--Hs) * 1.7917); height: var(--Hs); position: absolute; }
   .lo-nb { position: absolute; bottom: calc(100cqh - var(--foot) - 1cqh); height: calc(var(--nW) * 0.4164); overflow: clip; --e: var(--ease-land); --from: 20%; --to: 27%; --o0: 0; }
   .lo-nb img { position: absolute; bottom: 0; width: var(--nW); height: auto; }
@@ -338,6 +344,7 @@ const words = chapter.title.split(' ');
     .story-scenes .lo-sf.fx { animation-timing-function: cubic-bezier(.65, 0, .35, 1), var(--ease-leave); }
     .lo-wipe { --from: calc(3.2 * var(--p)); --to: calc(5.2 * var(--p)); }
     .lo-sky { --from: calc(4.1 * var(--p)); --to: calc(4.3 * var(--p)); }
+    .lo-fg { left: -50vw; width: 200vw; --from: calc(4.2 * var(--p)); --to: calc(13.5 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
     .lo-nb { --from: calc(5 * var(--p)); --to: calc(6 * var(--p)); }
     .lo-front { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
     .lo-pave { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }

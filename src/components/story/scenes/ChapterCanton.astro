@@ -25,11 +25,13 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
     <!-- The opening card is chapter one's title (StoryOpening); the heading stays for the outline and screen readers. -->
     <h2 id={`${chapter.id}-scenes-title`} class="sr-only">{chapter.title}</h2>
     <div class="layer fx sh-sun" aria-hidden="true"></div>
-    <SceneArt name="harbour-hills-far" fallback={mountainsC} widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 112vw" class="layer fx sh-hills sh-mtn-c" />
-    <SceneArt name="harbour-hills-near" fallback={mountainsB} widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 180vw, 108vw" class="layer fx sh-hills sh-mtn-b" />
+    <SceneArt name="harbour-hills-far" fallback={mountainsC} widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 112vw" class="layer fx d-far sh-hills sh-mtn-c" />
+    <SceneArt name="canton-haze" optional widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 112vw" class="layer fx d-far sh-hills sh-mtn-c" />
+    <div class="layer d-haze sh-haze" aria-hidden="true"></div>
+    <SceneArt name="harbour-hills-near" fallback={mountainsB} widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 180vw, 108vw" class="layer fx d-mid sh-hills sh-mtn-b" />
     <SceneArt name="harbour-water" widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer scene-sea" />
     <!-- The junk sails in with Fatt on its foredeck, facing the way it sails; one moving group, so he, his bubble and the horn ride with it. -->
-    <div class="layer fx fx-ease scene-ship sh-ship">
+    <div class="layer fx fx-ease d-near scene-ship sh-ship">
       <SceneArt name="harbour-ship" fallback={ship} widths={[320, 640, 1078]} sizes={shipSizes} class="sh-ship-art" warm />
       <div class="cast cast-flip layer fx fx-ease fx-fade-up sh-fatt">
         <SceneArt name="harbour-fatt" note="Fatt on deck, his wok strapped to his bundle" widths={[400, 700, 1000]} sizes="(max-width: 599px) 26vw, min(12vw, 180px)" class="cast-art fx-rock sh-fatt-art" />
@@ -39,6 +41,8 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
       </div>
       <p class="scene-sfx fx fx-ease fx-pop fx-then-out sh-sfx" aria-hidden="true">Hooonk!</p>
     </div>
+    <!-- Foreground quay posts and rigging (optional depth plate): the fastest plane, nothing renders until its file exists. -->
+    <SceneArt name="canton-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 134vw" class="layer fx d-fg sh-hills sh-fg" />
     <SceneArt name="harbour-compass" fallback={compass} widths={[90]} sizes="110px" class="layer fx fx-ease sh-compass" warm />
     <div class="scene-text">
       <div class="cap-plate fx fx-fade sh-cp" aria-hidden="true">
@@ -85,11 +89,16 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
       conic-gradient(from 40deg, var(--glow), color-mix(in srgb, var(--glow) 70%, #fff), var(--glow), color-mix(in srgb, var(--glow) 80%, var(--color-tiger)), var(--glow));
     box-shadow: inset 0 0 0 3px rgb(255 240 190 / 0.35), 0 0 60px 18px color-mix(in srgb, var(--glow) 40%, transparent);
     --y0: 45%; --y1: -25%; }
-  /* Paper-cut panoramas wider than the screen, so their drift never shows an edge. */
-  .sh-hills { bottom: calc(var(--sea-top) - 4px); height: auto; max-width: none; }
+  /* Paper-cut panoramas wider than the screen, so their drift never shows an edge. Depth: one pan (--x1) for every plane, and
+     the plane class sets its share (far 0.2x = -2.8vw, near hills 0.5x = -7vw, foreground 1.6x = -22.4vw). */
+  .sh-hills { bottom: calc(var(--sea-top) - 4px); height: auto; max-width: none; --x1: -14vw; }
   /* Its faintness is in the animation's values: a moving layer's opacity is the animation's. */
-  .sh-mtn-c { left: -4vw; width: 112vw; --o0: 0.85; --o1: 0.85; --x1: -3vw; }
-  .sh-mtn-b { left: 0; width: 108vw; --x1: -7vw; }
+  .sh-mtn-c { left: -4vw; width: 112vw; --o0: 0.85; --o1: 0.85; }
+  .sh-mtn-b { left: 0; width: 108vw; }
+  /* Air between the far and near hills, down to the far hills' foot. */
+  .sh-haze { bottom: calc(var(--sea-top) - 4px); }
+  /* The foreground frames the edges at the sea's foot, in front of the junk, under the captions. */
+  .sh-fg { left: -6vw; bottom: 0; width: 134vw; z-index: var(--z-prop-front); }
   /* A bigger junk here, so the cast on deck reads. The group is the ship's box (1078 x 821); Fatt stands at the bow, in front
      of the sails, mirrored to face the way it sails. */
   .story-scenes { --ship-w: min(calc(44 * var(--u)), 620px); }
@@ -144,5 +153,6 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
     .ss-compass { top: auto; bottom: calc(var(--sea-top) + 14px); }
     .sh-mtn-c { left: -30vw; width: 170vw; }
     .sh-mtn-b { left: -70vw; width: 180vw; }
+    .sh-fg { left: -40vw; width: 200vw; }
   }
 </style>

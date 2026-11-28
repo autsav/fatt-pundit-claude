@@ -4,6 +4,7 @@
  *  1. the slot's art from the story-art manifest (src/data/story-art.ts; file src/assets/images/story/layers/<name>.webp);
  *  2. the fallback art we already own (a brand cut-out or a photo);
  *  3. a storyboard card with the pencilled note of what will be drawn there.
+ * An `optional` slot (a depth plate waiting for approval) skips 2 and 3: without its file it renders nothing at all.
  * So a scene can be built and approved before its illustration arrives; dropping the file in is enough.
  * Always decorative (alt=""): what the stage shows is said once by StoryScene's sr-only sentence.
  */
@@ -24,38 +25,44 @@ interface Props {
   quality?: number;
   /** A chapter's first backdrop: fetched at once, at high priority. */
   priority?: boolean;
+  /** A depth plate: no fallback, no card; nothing renders until the slot's file exists. */
+  optional?: boolean;
+  /** A larger master of the same picture (an optional slot), served only where `media` matches; the img gets data-master. */
+  master?: { name: string; media: string };
 }
 // rest carries the parent's scope attribute, so the chapter component's styles reach this element.
-const { name, fallback, note, widths = [480, 960, 1600, 2400], sizes, class: cls, warm = false, quality = 72, priority = false, ...rest } = Astro.props;
+const { name, fallback, note, widths = [480, 960, 1600, 2400], sizes, class: cls, warm = false, quality = 72, priority = false, optional = false, master, ...rest } = Astro.props;
 
 // Every slot is listed in the manifest (a name that isn't fails the build: AUDIT B-08).
 const drawn = storyArt(name).image;
-const src = drawn ?? fallback;
+const src = drawn ?? (optional ? undefined : fallback);
+const hide = optional && !drawn;
 
+const srcsetOf = async (m: ImageMetadata, list: number[]) => {
+  const ws = [...new Set([...list.filter((w) => w < m.width), m.width])];
+  const out = await Promise.all(ws.map((w) => getImage({ src: m, width: w, format: 'webp', quality })));
+  return { src: out[out.length - 1].src, srcset: out.map((o, i) => `${o.src} ${ws[i]}w`).join(', ') };
+};
 let img: { src: string; srcset: string; w: number; h: number } | undefined;
-if (src) {
-  const ws = [...new Set([...widths.filter((w) => w < src.width), src.width])];
-  const out = await Promise.all(ws.map((w) => getImage({ src, width: w, format: 'webp', quality })));
-  img = { src: out[out.length - 1].src, srcset: out.map((m, i) => `${m.src} ${ws[i]}w`).join(', '), w: src.width, h: src.height };
-}
+if (src) img = { ...(await srcsetOf(src, widths)), w: src.width, h: src.height };
+const big = master && src ? storyArt(master.name).image : undefined;
+const bigSet = big && (await srcsetOf(big, [big.width])).srcset;
+const attrs = img && {
+  ...rest, class: cls, src: img.src, srcset: img.srcset, sizes, width: img.w, height: img.h, alt: '',
+  loading: priority ? 'eager' : 'lazy', fetchpriority: priority ? 'high' : undefined, 'data-warm': warm ? '' : undefined,
+  decoding: 'async', 'data-art': drawn ? 'drawn' : 'fallback', 'data-master': bigSet ? '' : undefined,
+} as const;
 ---
 
-{img ? (
-  <img
-    {...rest}
-    class={cls}
-    src={img.src}
-    srcset={img.srcset}
-    sizes={sizes}
-    width={img.w}
-    height={img.h}
-    alt=""
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : undefined}
-    data-warm={warm ? '' : undefined}
-    decoding="async"
-    data-art={drawn ? 'drawn' : 'fallback'}
-  />
+{hide ? null : img ? (
+  bigSet ? (
+    <picture>
+      <source media={master!.media} srcset={bigSet} sizes={sizes} type="image/webp" />
+      <img {...attrs} />
+    </picture>
+  ) : (
+    <img {...attrs} />
+  )
 ) : (
   <div {...rest} class:list={[cls, 'scene-card']} aria-hidden="true" data-art="storyboard">
     <p>{note ?? name}</p>

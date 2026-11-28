@@ -27,7 +27,8 @@ const words = STORY_TITLE.split(' ');
   <StoryScene label="The tale begins" sr="A harbour at dawn, with the title of the story on a torn piece of paper." h="200vh" hPhone="190vh" beats={3}>
     <div class="layer op-sky" aria-hidden="true"></div>
     <!-- The approved style frame (docs/STORY-AWARD-PLAN.md B1) as one painted backdrop, slowly pushing in. -->
-    <SceneArt name="opening-harbour" widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer fx op-harbour" priority />
+    <!-- 2560px+ screens get the 3840w master (an optional slot) when it exists; until then the 2688w art everywhere. -->
+    <SceneArt name="opening-harbour" master={{ name: 'opening-master', media: '(min-width: 2560px)' }} widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer fx op-harbour" priority />
     <div class="layer op-wrap" aria-hidden="true">
       <div class="op-stack">
       <div class="op-card fx">
@@ -50,8 +51,10 @@ const words = STORY_TITLE.split(' ');
   /* A slow push-in toward the harbour; will-change keeps the bitmap scaling cheap. */
   .op-harbour { inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 60% 50%; transform-origin: 60% 60%; will-change: transform;
     --s1: 1.14; --y1: -2%; }
-  /* The largest source is 2688w: cap the push-in where the screen needs more pixels than that (no 3840 master yet). */
+  /* The largest source is 2688w: cap the push-in where the screen needs more pixels than that. On 2560px+ screens the 3840w
+     master is served when it exists (SceneArt sets data-master only then), and the push-in may go to 1.12. */
   @media (min-width: 1920px), (min-width: 1200px) and (min-resolution: 1.5dppx) { .op-harbour { --s1: 1.06; } }
+  @media (min-width: 2560px) { .op-harbour[data-master] { --s1: 1.12; } }
 
   /* The title card: torn paper (a static jagged clip), tilted with `rotate` because the animation owns `transform`. */
   .op-wrap { inset: 0; z-index: 3; display: grid; place-content: center; padding: 0 var(--gutter); pointer-events: none; }

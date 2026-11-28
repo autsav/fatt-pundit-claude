@@ -34,9 +34,11 @@ const words = chapter.title.split(' ');
     <div class="layer fx fx-fade fx-then-out ns-sky" aria-hidden="true"></div>
     <!-- Where we are going, as a luggage tag stamped "London to Dubai" (the route map is drawn in the chapters before; no repeat here). -->
     <div class="layer fx fx-pop fx-then-out ns-tag" aria-hidden="true"><span class="ns-tag-to">London <b>&rarr;</b> Dubai</span><span class="ns-tag-sub">Fatt &amp; Pundit, two bags</span></div>
-    <SceneArt name="dubai-skyline" note="Dubai skyline at dusk, a tall spire" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 100vw" class="layer fx fx-fade fx-then-out ns-skyline" />
-    <SceneArt name="dubai-dunes" note="Gold dunes, low buildings, palms" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 100vw" class="layer fx fx-fade fx-then-out ns-dunes" />
-    <div class="cast layer fx fx-fade fx-then-out ns-travellers">
+    <SceneArt name="dubai-skyline" note="Dubai skyline at dusk, a tall spire" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 100vw" class="layer fx fx-fade fx-then-out d-far ns-skyline" />
+    <SceneArt name="dubai-dunes" note="Gold dunes, low buildings, palms" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 170vw, 100vw" class="layer fx fx-fade fx-then-out d-mid ns-dunes" />
+    <!-- Foreground plate framing the skyline (optional depth plate): rises fastest, leaves with Dubai under the wipe; behind the travellers. -->
+    <SceneArt name="nextstop-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 100vw" class="layer fx fx-fade fx-then-out d-fg ns-fg" />
+    <div class="cast layer fx fx-fade fx-then-out d-near ns-travellers">
       <SceneArt name="dubai-travellers" note="Fatt and Pundit with stamped suitcases, looking out" widths={[480, 800, 1200]} sizes="(max-width: 599px) 52vw, min(24vw, 360px)" class="cast-art fx-rock" warm />
       {dubai.bubbles?.slice(0, 1).map((b) => (
         <p aria-hidden="true" class={`bubble scene-bubble tail-${b.tail} fx fx-pop fx-then-out ns-bubble1`}><span class="sr-only">{b.who} says: </span>{b.text}</p>
@@ -98,9 +100,12 @@ const words = chapter.title.split(' ');
   .ns-tag-to { font: 700 clamp(26px, calc(var(--u) * 5), 72px) / 1 var(--font-display, Georgia, serif); text-transform: uppercase; letter-spacing: var(--tracking-title); white-space: nowrap; }
   .ns-tag-to b { color: var(--color-tiger, #e8811f); }
   .ns-tag-sub { font: italic 500 clamp(15px, calc(var(--u) * 1.8), 24px) / 1.2 var(--font-note, Georgia, serif); }
-  /* Paper-cut panoramas, bottom-aligned, full width; the dunes are nearer so they rise a little faster (bigger --y0, same score). */
-  .ns-skyline { left: 0; bottom: calc(var(--floor) + 8vw); width: 100%; height: auto; max-width: none; --y0: 32vh; --from: 22%; --to: 36%; --out-from: 48.6%; --out-to: 49%; }
-  .ns-dunes { left: 0; bottom: var(--floor); width: 100%; height: auto; max-width: none; --y0: 40vh; --from: 22%; --to: 36%; --out-from: 48.6%; --out-to: 49%; }
+  /* Paper-cut panoramas, bottom-aligned, full width, on one score. Depth: one rise (--y0: 40vh) for every plane, and the plane
+     class sets its share (skyline far 0.2x = 8vh, dunes 0.5x = 20vh, foreground 1.6x = 64vh). */
+  .ns-skyline, .ns-dunes, .ns-fg { height: auto; max-width: none; --y0: 40vh; --from: 22%; --to: 36%; --out-from: 48.6%; --out-to: 49%; }
+  .ns-skyline { left: 0; bottom: calc(var(--floor) + 8vw); width: 100%; }
+  .ns-dunes { left: 0; bottom: var(--floor); width: 100%; }
+  .ns-fg { left: 0; bottom: 0; width: 100%; }
   /* The travellers card stays a quiet placeholder; the suitcases slide in beside it, on the same score. */
   /* Fatt and Pundit from behind, on their stamped suitcases (the wok roped on top), sat on the dunes, looking at the skyline. */
   /* In by 32, so their line (in the group, so it shows only as far as they do) holds a full 2 beats before Dubai goes under the wipe. */
@@ -162,7 +167,8 @@ const words = chapter.title.split(' ');
     .ns-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
     .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
     .ns-tag { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(2.5 * var(--p)); --out-to: calc(3 * var(--p)); }
-    .ns-skyline, .ns-dunes { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .ns-skyline, .ns-dunes, .ns-fg { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .ns-fg { left: -50vw; width: 200vw; }
     .ns-skyline { left: -45vw; width: 190vw; bottom: calc(var(--floor) + 14vw); }
     .ns-dunes { left: -35vw; width: 170vw; }
     /* Phones: sat to the right, so the Burj Khalifa behind them stays in view. Sized from --cast-h, so Pundit's head clears the top of the card. */

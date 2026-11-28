@@ -212,6 +212,8 @@
 @property --rock-from { syntax: '*'; inherits: false; }
 @property --rock-to { syntax: '*'; inherits: false; }
 @property --rock-a { syntax: '*'; inherits: false; }
+/* Depth (see "Depth" in the gate below): how far a plane travels, as a multiple of its layer's authored move. */
+@property --depth { syntax: '<number>'; inherits: false; initial-value: 1; }
 .fx-fade-up { --o0: 0; --y0: var(--rise); }
 .fx-pop { --o0: 0; --s0: 0.7; }
 .fx-fade { --o0: 0; }
@@ -297,8 +299,28 @@
     .story-scene .fx.fx-wipe::before { left: 0; transform: rotate(90deg); }
     .story-scene .fx.fx-wipe.fx-dip { background: var(--sky, var(--color-sand)); animation-name: fx-dip; }
     .story-scene .fx.fx-wipe.fx-dip::before, .story-scene .fx.fx-wipe.fx-dip::after { display: none; }
+    /* Depth (spec 2026-11-27 §3). Planes travel at distinct speeds: a plane class multiplies its layer's fx-move translate
+       (--x0/--y0/--x1/--y1) by --depth, .d-far 0.2x, .d-mid 0.5x, .d-near 1x, .d-fg 1.6x. A scene authors ONE move (the same
+       values on each of its planes) and the class sets how far each plane goes. .d-haze is static air between the far and mid
+       planes: the chapter --sky from 0 to 35% alpha, top down, never animated. .d-dolly is the slow push-in on a set group
+       (a plain group, or an .fx-late one) across its holds: scale 1 to 1.04 over --dolly-from/--dolly-to about --dolly-origin (default the set's foot), on `scale`, so it
+       composes with the group's translate and its children's transforms; never on a caption plate. will-change only here,
+       on the two that move every frame. Neither adds a loop: both are scroll-linked. */
+    .story-scene .d-far { --depth: 0.2; }
+    .story-scene .d-mid { --depth: 0.5; }
+    .story-scene .d-near { --depth: 1; }
+    .story-scene .d-fg { --depth: 1.6; will-change: transform; }
+    :where(.story-scene) .d-haze { inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 0%, transparent), color-mix(in srgb, var(--sky) 35%, transparent)); }
+    /* Longhands only: the minifier folds an `animation` shorthand plus animation-timeline into a form Chrome drops. */
+    .story-scene .d-dolly:not(.fx) { transform-origin: var(--dolly-origin, 50% 100%); will-change: transform; animation-name: d-dolly; animation-timing-function: linear; animation-fill-mode: both;
+      animation-timeline: --scene; animation-range: contain var(--dolly-from, 0%) contain var(--dolly-to, 100%); }
+    .story-scene .fx.fx-late.d-dolly { transform-origin: var(--dolly-origin, 50% 100%); will-change: transform; animation-name: fx-move, fx-show, d-dolly; animation-timing-function: var(--ease-land), linear, linear;
+      animation-fill-mode: both, forwards, both;
+      animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain 100%, contain var(--dolly-from, 0%) contain var(--dolly-to, 100%); }
   }
 }
+@keyframes d-dolly { from { scale: 1; } to { scale: 1.04; } }
 @keyframes fx-sway {
   from { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * -1deg); }
   to { rotate: calc(min(var(--rock-a, 0.4) * 1.5, 2) * 1deg); }
@@ -309,13 +331,14 @@
   100% { transform: translateX(calc(100% + var(--edge-h))); }
 }
 @keyframes fx-dip { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 1; } }
+/* The translate is scaled by the layer's --depth (1 unless a plane class says otherwise), so x/y values need a unit (0px, not 0). */
 @keyframes fx-move {
-  from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
-  to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); opacity: var(--o1, 1); }
+  from { transform: translate(calc(var(--x0, 0px) * var(--depth)), calc(var(--y0, 0px) * var(--depth))) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); opacity: var(--o0, 1); }
+  to { transform: translate(calc(var(--x1, 0px) * var(--depth)), calc(var(--y1, 0px) * var(--depth))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); opacity: var(--o1, 1); }
 }
 @keyframes fx-move-t {
-  from { transform: translate(var(--x0, 0), var(--y0, 0)) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); }
-  to { transform: translate(var(--x1, 0), var(--y1, 0)) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
+  from { transform: translate(calc(var(--x0, 0px) * var(--depth)), calc(var(--y0, 0px) * var(--depth))) rotate(var(--r0, 0deg)) scale(var(--s0, 1)); }
+  to { transform: translate(calc(var(--x1, 0px) * var(--depth)), calc(var(--y1, 0px) * var(--depth))) rotate(var(--r1, 0deg)) scale(var(--s1, 1)); }
 }
 @keyframes fx-move-o {
   from { opacity: var(--o0, 1); }

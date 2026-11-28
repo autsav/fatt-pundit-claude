@@ -6,6 +6,8 @@
  * placeholder: true = the art in place is a stand-in waiting for commissioned art.
  * Owner's decision, 25 Nov 2026: keep the tiger art we have (comic panels and character cut-outs) as the
  * final art, so every slot is placeholder: false and nothing is commissioned. No new character art is generated.
+ * optional: true = a depth plate (spec 2026-11-27 §3: foreground, haze, the opening's 3840w master) that the owner approves
+ * one by one; until its file lands the slot renders nothing at all (no fallback, no card), so the scene keeps today's look.
  */
 import { chapters } from './story.ts';
 
@@ -23,6 +25,8 @@ export interface ArtSlotSpec {
   deliver: { width: number; height: number; transparent: boolean; layers: string };
   /** Where the file goes; dropping it in replaces the stand-in, no code change. */
   file: string;
+  /** A depth plate waiting for the owner's approval: shows nothing until its file exists. */
+  optional?: boolean;
 }
 
 const panels: ArtSlotSpec[] = chapters.flatMap((c) =>
@@ -40,7 +44,7 @@ const panels: ArtSlotSpec[] = chapters.flatMap((c) =>
   })),
 );
 
-type L = [id: string, kind: Exclude<SlotKind, 'panel'>, chapter: string, what: string, width: number, height: number, transparent: boolean, placeholder: boolean];
+type L = [id: string, kind: Exclude<SlotKind, 'panel'>, chapter: string, what: string, width: number, height: number, transparent: boolean, placeholder: boolean, optional?: boolean];
 const LAYERS: L[] = [
   ['opening-harbour', 'backdrop', 'Opening', 'The opening backdrop: a paper-cut harbour at dawn', 2688, 1520, false, false],
   ['harbour-hills-far', 'backdrop', 'Guangdong', 'Far hills behind the harbour (parallax, slowest layer)', 2688, 697, true, false],
@@ -73,10 +77,19 @@ const LAYERS: L[] = [
   ['your-table', 'backdrop', 'Next stop', 'A laid table, an empty chair turned to the reader', 1980, 1508, true, false],
   ['table-tigers', 'character', 'Next stop', 'Fatt and Pundit waving the reader in', 1815, 1424, true, false],
   ['table-momos', 'prop', 'Next stop', 'Momos on the table (owner photo cut-out until replaced)', 1200, 900, true, false],
+  // Depth plates (optional): foregrounds frame the stage edges only (centre and top third clear for the cast, bubbles and captions).
+  ['opening-master', 'backdrop', 'Opening', 'The opening harbour at 3840w (the same picture), so the push-in can pass 1.06 on 2560px+ screens', 3840, 2172, false, true, true],
+  ['canton-fg', 'prop', 'Guangdong', 'Foreground quay posts and rigging framing the harbour edges (fastest parallax layer)', 3200, 1440, true, true, true],
+  ['canton-haze', 'backdrop', 'Guangdong', 'Far hills with the haze baked in (sits over the far hills, under the near ones)', 2688, 697, true, true, true],
+  ['tangra-fg', 'prop', 'Tangra', 'Foreground lanterns or a rickshaw wheel framing the lane edges', 3200, 1440, true, true, true],
+  ['tangra-haze', 'backdrop', 'Tangra', 'The far lane with the haze baked in (sits over the far lane, under the near one)', 2688, 1152, true, true, true],
+  ['sn-fg', 'prop', 'Something new', 'Foreground steam and a counter edge framing the wok street', 3200, 1440, true, true, true],
+  ['london-fg', 'prop', 'London', 'Foreground window frame or Soho railing framing the shopfront', 3200, 1440, true, true, true],
+  ['nextstop-fg', 'prop', 'Next stop', 'Foreground plate framing the Dubai skyline', 3200, 1440, true, true, true],
 ];
 
-const layers: ArtSlotSpec[] = LAYERS.map(([id, kind, chapter, what, width, height, transparent, placeholder]) => ({
-  id, kind, chapter, what, alt: '', placeholder,
+const layers: ArtSlotSpec[] = LAYERS.map(([id, kind, chapter, what, width, height, transparent, placeholder, optional]) => ({
+  id, kind, chapter, what, alt: '', placeholder, ...(optional ? { optional } : {}),
   deliver: { width, height, transparent, layers: kind === 'character' ? 'Cut-out figure on transparency; separate arm/prop layer welcome for animation' : transparent ? 'Single layer on transparency' : 'Single flat layer' },
   file: `src/assets/images/story/layers/${id}.webp`,
 }));

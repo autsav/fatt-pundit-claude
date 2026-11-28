@@ -30,12 +30,14 @@ const words = chapter.title.split(' ');
 
 <div class="story-scenes">
   <StoryScene label={chapter.label} sr={firstSentence(tangra.scene)} h="590vh" beats={20}>
-    <SceneArt name="tangra-lane-far" note="Tangra lane, far: shop fronts with signs in Chinese and Bengali" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade tg-far" />
-    <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out tg-near" />
+    <SceneArt name="tangra-lane-far" note="Tangra lane, far: shop fronts with signs in Chinese and Bengali" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade d-far tg-far" />
+    <SceneArt name="tangra-haze" optional widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 154svh, 112vw" class="layer fx fx-ease fx-fade d-far tg-far" />
+    <div class="layer d-haze" aria-hidden="true"></div>
+    <SceneArt name="tangra-lane-near" note="Rickshaws and passers-by in the lane" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 190vw, 108vw" class="layer fx fx-ease fx-fade fx-then-out d-mid tg-near" />
     <!-- The set: stall, sacks, both tigers, steam, hiss and the falling chillies in ONE fixed-aspect box sized by --u,
          so their places on each other are the same at every screen. Tiers, not DOM order: sacks and stall are props
          (z 1), the tigers are cast (z 2) and always in front of them. -->
-    <div class="layer tg-set">
+    <div class="layer d-dolly tg-set">
       <SceneArt name="spice-sacks" note="Sacks of red and green chillies, ginger, garlic, cumin" widths={[800, 1400, 2000, 2688]} sizes="(max-width: 599px) 160vw, 104vw" class="layer fx fx-ease fx-fade z-prop tg-sacks" />
       <SceneArt name="tangra-stall" note="Fatt's roadside stall, wok and flame" widths={[480, 800, 1121]} sizes="(max-width: 599px) 56vw, min(32vw, 440px)" class="layer fx fx-ease fx-fade fx-then-out z-prop tg-stall" />
       <div class="layer fx fx-fade fx-then-out tg-steam" aria-hidden="true">
@@ -68,6 +70,8 @@ const words = chapter.title.split(' ');
         </div>
       ))}
     </div>
+    <!-- Foreground lanterns or a rickshaw wheel (optional depth plate): rises fastest with the lane; nothing renders until its file exists. -->
+    <SceneArt name="tangra-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 120vw" class="layer fx fx-ease fx-fade d-fg tg-fg" />
     <div class="layer fx fx-ease scene-title tg-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -97,19 +101,25 @@ const words = chapter.title.split(' ');
 
   /* Paper-cut panoramas, wider than the screen so the rise never shows an edge; bottom-aligned, height from the aspect.
      The far shop fronts stay up through the market: it is the same street, and the sky above the sacks is never empty. */
-  .tg-far, .tg-near { height: auto; max-width: none; }
-  .tg-far { left: -6vw; width: 112vw; bottom: calc(var(--floor) + 14%); --y0: 30vh; --from: 0%; --to: 14%; }
-  .tg-near { left: -4vw; width: 108vw; bottom: var(--floor); --y0: 40vh; --from: 2%; --to: 16%; --out-from: 74.5%; --out-to: 77.3%; }
+  /* Depth: one rise (--y0: 40vh) for every plane of the lane, and the plane class sets its share (far 0.2x = 8vh, near 0.5x = 20vh,
+     foreground 1.6x = 64vh); the stall, the tigers and the sacks are the near plane and keep their own moves. */
+  .tg-far, .tg-near, .tg-fg { height: auto; max-width: none; --y0: 40vh; }
+  .tg-far { left: -6vw; width: 112vw; bottom: calc(var(--floor) + 14%); --from: 0%; --to: 14%; }
+  .tg-near { left: -4vw; width: 108vw; bottom: var(--floor); --from: 2%; --to: 16%; --out-from: 74.5%; --out-to: 77.3%; }
+  .tg-fg { left: -10vw; width: 120vw; bottom: 0; z-index: var(--z-prop-front); --from: 0%; --to: 14%; }
 
   /* THE SET. One box, 100 --u wide at a fixed 100:46 shape, centred, standing on the floor. Everything inside is placed
      in % of the box (or of --mk-w, its width), so the stall, the tigers and the sacks keep their places at every screen.
      Phones show the middle of a wider box. */
   .tg-set { --mk-w: calc(100 * var(--u)); left: 50%; translate: -50% 0; bottom: var(--floor); width: var(--mk-w); aspect-ratio: 100 / 46; --sx: 0.36; --sw: 0.31; --px: 0.17; --pw: 0.19; --fx: 0.68; --fw: 0.21; --pbx: 55%; }
+  /* The dolly (global.css "Depth") pushes the set in from caption 1's landing to the end. z 1: the dolly makes the set its own
+     stacking context, so it stays in front of the garlands and the title as its cast and props were. */
+  .tg-set { z-index: 1; --dolly-from: 9%; --dolly-to: 100%; }
   .tg-sacks { left: -2%; width: 104%; bottom: 0; height: auto; max-width: none; --y0: 40vh; --from: 75.4%; --to: 82.1%; }
   /* The stall, centre. Wok measured on tangra-stall.webp (1121 x 880): centre x 48% of its width, rim top 37% down, so 63% of the height up = 0.495 x width. */
   .tg-stall { left: calc(var(--sx) * 100%); width: calc(var(--sw) * 100%); bottom: 2%; height: auto; max-width: none; --y0: 45vh; --from: 4%; --to: 18%; --out-from: 74.5%; --out-to: 77.3%; }
   .tg-steam { left: calc((var(--sx) + var(--sw) * 0.482) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.495)); width: 0; height: 0; z-index: 1; --from: 14%; --to: 18%; --out-from: 74.5%; --out-to: 77.3%; }
-  .tg-steam .puff { bottom: 0; translate: -50% 30%; --from: var(--df); --to: var(--dt); --y0: 0; --y1: calc(-30 * var(--u)); --o0: 0.9; --o1: 0; }
+  .tg-steam .puff { bottom: 0; translate: -50% 30%; --from: var(--df); --to: var(--dt); --y0: 0px; --y1: calc(-30 * var(--u)); --o0: 0.9; --o1: 0; }
   /* The hiss, just above the wok, inside the stall box's reach. */
   .tg-sfx { left: calc((var(--sx) + var(--sw) * 0.55) * 100%); bottom: calc(var(--mk-w) * (0.0092 + var(--sw) * 0.75)); --from: 14%; --to: 18%; --out-from: 47.4%; --out-to: 52.3%; rotate: -5deg; }
 
@@ -161,7 +171,8 @@ const words = chapter.title.split(' ');
     /* The far shop fronts: 66svh tall so the top storey clears the caption plate (the image is 2.333 x as wide as tall). */
     .tg-far { height: 66svh; --from: 0%; --to: var(--b); }
     .tg-near { --from: var(--b); --to: calc(2 * var(--b)); --out-from: calc(11 * var(--b)); --out-to: calc(11.5 * var(--b)); }
-    .tg-set { bottom: calc(var(--floor) + var(--ground-y)); --px: 0.292; --fx: 0.49; }
+    .tg-fg { left: -50vw; width: 200vw; --from: 0%; --to: var(--b); }
+    .tg-set { bottom: calc(var(--floor) + var(--ground-y)); --px: 0.292; --fx: 0.49; --dolly-from: calc(1.7 * var(--b)); }
     .tg-stall { --from: calc(1.5 * var(--b)); --to: calc(2.5 * var(--b)); --out-from: calc(11 * var(--b)); --out-to: calc(11.5 * var(--b)); }
     .tg-steam { --from: calc(2.5 * var(--b)); --to: calc(3.5 * var(--b)); --out-from: calc(10.5 * var(--b)); --out-to: calc(11 * var(--b)); }
     .tg-steam .puff { --from: calc(var(--pf) * var(--b)); --to: calc(var(--pt) * var(--b)); }

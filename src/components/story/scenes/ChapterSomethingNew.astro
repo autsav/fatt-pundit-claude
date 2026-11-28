@@ -52,18 +52,20 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
       <SceneArt name="wok-street-night" widths={[800, 1400, 2000, 2688]} sizes="100vw" class="layer sn-backdrop" />
       <div class="layer sn-evening" aria-hidden="true"></div>
       <SceneArt name="wok-queue" note="A long queue of hungry neighbours" widths={[480, 960, 1400]} sizes="(max-width: 599px) 62vw, min(30vw, 440px)" class="layer fx fx-ease fx-puppet sn-queue" warm />
-      <div class="cast layer fx fx-fade sn-pundit">
+      <div class="cast layer fx fx-fade d-near sn-pundit">
         <SceneArt name="wok-pundit" note="Pundit throwing in chillies" widths={[600, 1000, 1600]} sizes="(max-width: 599px) 80vw, 30vw" class="cast-art fx-rock" />
         {pundit && <p aria-hidden="true" class:list={['bubble scene-bubble fx fx-pop fx-then-out sn-bub-pundit', `tail-${pundit.tail}`]}><span class="sr-only">{pundit.who} says: </span>{pundit.text}</p>}
       </div>
-      <div class="cast layer fx fx-fade sn-fatt">
+      <div class="cast layer fx fx-fade d-near sn-fatt">
         <SceneArt name="wok-fatt" note="Fatt tossing a roaring wok" widths={[600, 1000, 1600]} sizes="(max-width: 599px) 80vw, 36vw" class="cast-art fx-rock" />
         {fatt && <p aria-hidden="true" class:list={['bubble scene-bubble fx fx-pop fx-then-out sn-bub-fatt', `tail-${fatt.tail}`]}><span class="sr-only">{fatt.who} says: </span>{fatt.text}</p>}
       </div>
       <p class="scene-sfx fx fx-pop fx-then-out sn-sizzle" aria-hidden="true">Sizzle!</p>
+      <!-- Foreground steam and a counter edge (optional depth plate): rises fastest with the cast, leaves with the wok under the wipe. -->
+      <SceneArt name="sn-fg" optional widths={[1400, 2000, 2800, 3200]} sizes="(max-width: 599px) 200vw, 120vw" class="layer fx fx-fade d-fg sn-fg" />
     </div>
     <div class="layer fx sn-photos">
-      <div class="layer fx fx-fade fx-late sn-steam-set">
+      <div class="layer fx fx-fade fx-late d-dolly sn-steam-set">
         <span class="layer sn-spot" aria-hidden="true"></span>
         <span class="layer sn-table" aria-hidden="true"></span>
         <SceneArt name="momos-plate" fallback={momosPlate} widths={[480, 612]} sizes="(max-width: 599px) 78vw, min(40vw, 560px)" class="layer sn-plate" />
@@ -132,6 +134,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* The wok sits in the flame; it tosses a little with the scroll (10-38) inside a wrapper that fades in. */
   .sn-pundit { left: 64%; bottom: calc(var(--floor) + 19%); translate: -50% 0; width: calc(var(--u) * 30); aspect-ratio: 1922 / 1803; z-index: 2; --x0: 8vw; --from: 4%; --to: 10%; }
   .sn-pundit > .cast-art { --rock-from: 10%; --rock-to: 40%; --rock-a: 1.1; --sway-i: 5; }
+  /* The foreground: the cast's rise (--y0: 10vh) at 1.6x, in with them; edges only, in front of the cast, under the captions. */
+  .sn-fg { left: -10vw; bottom: 0; width: 120vw; height: auto; max-width: none; z-index: var(--z-prop-front); --y0: 10vh; --from: 0%; --to: 8%; }
   .sn-queue { right: calc(var(--gutter) + 64px); bottom: calc(var(--floor) + 30%); width: min(30vw, 440px); aspect-ratio: 2436 / 1063; height: auto; max-width: none; z-index: 1; --x0: 40vw; --from: 6%; --to: 28%; --rock-from: 28%; --rock-to: 40%; --rock-a: 0.5; --sway-i: 6; }
   /* Captions (track 740vh, 1% = 6.4vh, a 22vh reading beat = 3.4%): each holds until the next replaces it in a crossfade of 2%
      (12.8vh, over half a beat): 11-18.5 (2 beats), 20.5-39 (5), over the wipe into 41-62.5 (6), after the dip into 64.5-97 (9). */
@@ -147,7 +151,9 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   /* Momos to banquet, under Caption 2 held in words: a dip to the chapter sky (55.5-61.5, full across 57.6-59.4); the photos go inside it. */
   .sn-dip { --from: 55.5%; --to: 61.5%; }
   .sn-photos { inset: 0; --o0: 1; --o1: 0; --from: 57.7%; --to: 58.3%; }
-  .sn-steam-set { inset: 0; --y0: 12vh; --from: 39.8%; --to: 40.6%; }
+  /* The dolly (global.css "Depth"): the steamers push in slowly across their hold, from landing to the dip. Its origin sits right
+     of the plate, so "Psshh!" (near the right edge at 1440) is not pushed off the stage. */
+  .sn-steam-set { inset: 0; --y0: 12vh; --from: 39.8%; --to: 40.6%; --dolly-from: 40.6%; --dolly-to: 57.7%; --dolly-origin: 80% 100%; }
   .sn-spot { inset: 0; background: radial-gradient(calc(var(--pw) * 0.9) calc(var(--pw) * 0.42) at 50% calc(var(--py) + 2%), rgb(255 240 205 / 0.85), rgb(255 226 170 / 0.35) 55%, transparent 75%),
     radial-gradient(calc(var(--pw) * 0.52) calc(var(--pw) * 0.12) at 50% calc(var(--py) + var(--pw) * 0.3), rgb(44 41 37 / 0.35), transparent 80%), linear-gradient(to bottom, var(--sky), var(--ground)); }
   img.sn-plate { filter: saturate(0.85) contrast(0.95); }
@@ -252,7 +258,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-bub-pundit { --bx: 70%; --by: 8%; --from: calc(3.1 * var(--b)); --to: calc(3.6 * var(--b)); --out-from: calc(5.6 * var(--b)); --out-to: calc(6.1 * var(--b)); }
     .sn-bub-fatt { --bx: 24%; --by: 6%; --from: calc(6.1 * var(--b)); --to: calc(6.6 * var(--b)); --out-from: calc(8.6 * var(--b)); --out-to: calc(9.1 * var(--b)); }
     /* The steamer set replaces the wok inside the wipe's hold (9.44-9.76); the photos leave inside the dip's (13.5-14.1). */
-    .sn-steam-set { --y0: 0px; --from: calc(9.5 * var(--b)); --to: calc(9.7 * var(--b)); }
+    .sn-steam-set { --y0: 0px; --from: calc(9.5 * var(--b)); --to: calc(9.7 * var(--b)); --dolly-from: calc(9.7 * var(--b)); --dolly-to: calc(13.6 * var(--b)); }
+    .sn-fg { left: -50vw; width: 200vw; --from: calc(1.1 * var(--b)); --to: calc(2.1 * var(--b)); }
     .sn-photos { --from: calc(13.6 * var(--b)); --to: calc(14 * var(--b)); }
     .sn-lid { --from: calc(10.6 * var(--b)); --to: calc(12.1 * var(--b)); }
     .sn-puff1 { --from: calc(10.6 * var(--b)); --to: calc(12.6 * var(--b)); --out-from: calc(12.6 * var(--b)); --out-to: calc(13.1 * var(--b)); }
