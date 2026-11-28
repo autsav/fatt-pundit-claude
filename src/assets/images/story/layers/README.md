@@ -41,3 +41,31 @@ trimmed and converted to WebP. No person or character appears in any of them.
 | ../paper-crumpled.webp | tileable crumpled sand paper (title cards, wipes) | texture, no reference image |
 
 The 2K re-render of opening-harbour.webp also used style frame A as its reference.
+
+## Depth plates (spec 2026-11-27 §3; Task 10, 28 Nov 2026)
+Optional slots (src/data/story-art-slots.ts, `optional: true`): each renders nothing until its file is here.
+**Owner approval: pending** (the owner approves each plate before ship).
+
+Foreground plates were generated on Higgsfield with GPT Image 2.6 (`gpt_image_2_6`, quality high, 4k, 21:9,
+`background: transparent`), one attempt each, 3.25 credits each. References for every plate: harbour-hills-far.webp and
+opening-harbour.webp (style frame A), plus the scene's own far layer where named. Output 3840x1648 PNG, resized to
+2688x1154 WebP with alpha (sharp, q76). Every prompt ended with the same style and palette block:
+
+> ...matching the reference images' style exactly: layered matte cut paper, visible shared paper grain, torn deckled
+> edges, a hard offset shadow under each paper layer, flat even light. [subject] Everything else ... is completely empty
+> transparent background. Palette strictly limited to five inks and their tints: warm ink black-brown, tiger orange,
+> muted gold, sand, slate blue-grey. No people, no characters, no animals, no tigers, no text, no letters, no signage,
+> no watermark.
+
+| File | Extra reference | Subject in the prompt | Credits |
+|---|---|---|---|
+| canton-fg.webp | none | "a Chinese harbour quayside seen up close. At the far LEFT edge, two weathered timber mooring posts with coiled rope, cropped by the frame. At the far RIGHT edge, one tall timber post with rigging ropes slanting out of frame and a corner of a furled sail. Along the very BOTTOM edge, a thin strip of dark quay planks." (+ "no boats in the centre") | 3.25 |
+| tangra-fg.webp | tangra-lane-far.webp | "At the far LEFT edge, a large spoked wooden rickshaw wheel, cropped by the bottom-left corner. At the far RIGHT edge, three round paper lanterns hanging on a string from the top-right corner, cropped by the frame. Along the very BOTTOM edge, a thin strip of worn kerb stones." Edited after generation: the rickshaw (left 27%) redrawn at 60% about its foot, kerb refilled from the strip beside it, so it clears tg-bubble1 at 1440. | 3.25 |
+| sn-fg.webp | wok-street-night.webp | "At the far LEFT edge and the far RIGHT edge, tall curling plumes of steam cut from pale sand paper, rising from the bottom corners. Along the very BOTTOM edge, the dark timber edge of a street-food counter, with a stack of small bowls only at the far left end and a ladle only at the far right end." | 3.25 |
+| london-fg.webp | storefront/s1-neighbours.webp | "At the far LEFT edge and the far RIGHT edge, the dark painted timber jamb of a sash window frame, cropped by the frame. Along the very BOTTOM edge, a low black cast-iron railing with spear-head finials running the full width, short and close to the bottom." | 3.25 |
+| nextstop-fg.webp | dubai-skyline.webp | "At the far LEFT edge, the fronds of a date palm reaching in from the top-left corner and its trunk cropped by the frame. At the far RIGHT edge, a smaller cluster of palm fronds and a clay lantern on the ground. Along the very BOTTOM edge, the low rippled lip of a near sand dune." (+ "no buildings") | 3.25 |
+| opening-master.webp | — | Not a new picture: opening-harbour.webp upscaled on Higgsfield (Bytedance Image Upscale, 4k), then resized to 3840x2172 (sharp, q76). Served only at 2560px and up. | 2 |
+| canton-haze.webp | — | No generation: harbour-hills-far.webp with haze baked in locally (sharp), each pixel mixed toward paper #f6efe4 from 8% at the top to 32% at the foot; same size and alpha, so it sits pixel-aligned over the far hills. | 0 |
+| tangra-haze.webp | — | No generation: tangra-lane-far.webp, mixed toward the chapter sky #ecc98a from 4% at the top to 22% at the foot. | 0 |
+
+Total: 18.25 credits, 28 Nov 2026. No person, character or lettering in any plate.

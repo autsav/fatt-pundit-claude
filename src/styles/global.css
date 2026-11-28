@@ -309,7 +309,8 @@
     .story-scene .d-far { --depth: 0.2; }
     .story-scene .d-mid { --depth: 0.5; }
     .story-scene .d-near { --depth: 1; }
-    .story-scene .d-fg { --depth: 1.6; will-change: transform; }
+    /* A foreground plate is a full-stage box at z 3, transparent in the middle: it never takes a tap or a hit test. */
+    .story-scene .d-fg { --depth: 1.6; will-change: transform; pointer-events: none; }
     :where(.story-scene) .d-haze { inset: 0; pointer-events: none;
       background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 0%, transparent), color-mix(in srgb, var(--sky) 35%, transparent)); }
     /* Longhands only: the minifier folds an `animation` shorthand plus animation-timeline into a form Chrome drops. */
