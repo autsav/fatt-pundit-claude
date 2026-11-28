@@ -24,7 +24,7 @@ const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="280vh" hPhone="240vh" beats={13}>
+  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="430vh" hPhone="240vh" beats={13}>
     <div class="layer fx scene-title ns-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -83,8 +83,10 @@ const words = chapter.title.split(' ');
   /* Colour: desert gold. The dusk sky burns from ink down through the glow to gold; the table's stage is warm sand-gold. */
   .story-scenes { --sky: #f1dca5; --ground: #e8c26a; --glow: #e8892b; --tw: min(74vw, 96svh); --tb: calc(var(--floor) + 9%); }
 
-  /* 0-8 the title lifts. 6-20 the luggage tag (London to Dubai) stamps on the dusk sky. 22-48 Dubai at dusk: skyline rises, travellers slide in.
-     46-52 a torn-paper wipe sweeps over; Dubai is gone under it (48.6-49) and 49-51 your table lands as it clears (no cross-fade, so no double exposure). */
+  /* 0-8 the title lifts. 6-20 the luggage tag (London to Dubai) stamps on the dusk sky. 22-48 Dubai at dusk: skyline rises, travellers slide in (24-34).
+     46-52 a torn-paper wipe sweeps over; Dubai is gone under it (48.6-49) and 49-51 your table lands as it clears (no cross-fade, so no double exposure).
+     Reading (track 430vh, 1% = 3.3vh, a 22vh beat = 6.7%): caption 1 holds 12-46 (5 beats), crossfades into caption 2 over the wipe (out 46-49.5,
+     in 47.5-51, above the sheet), which holds 51-96 (6 beats); the travellers' line 30-45, Pundit's 65-80 (2 beats each); exits >= 0.5 beat. */
   .ns-wipe { --from: 46%; --to: 52%; }
   .ns-title { --o1: 0; --y1: -8%; --from: 1%; --to: 8%; }
   .ns-sky { inset: 0; background: linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink) 30%, var(--glow) 80%, var(--ground) 100%);
@@ -101,12 +103,13 @@ const words = chapter.title.split(' ');
   .ns-dunes { left: 0; bottom: var(--floor); width: 100%; height: auto; max-width: none; --y0: 40vh; --from: 22%; --to: 36%; --out-from: 48.6%; --out-to: 49%; }
   /* The travellers card stays a quiet placeholder; the suitcases slide in beside it, on the same score. */
   /* Fatt and Pundit from behind, on their stamped suitcases (the wok roped on top), sat on the dunes, looking at the skyline. */
+  /* In by 34, so their line (in the group, so it shows only as far as they do) holds a full 2 beats before Dubai goes under the wipe. */
   .ns-travellers { right: 14%; bottom: calc(var(--floor) + 3%); width: calc(var(--u) * 24); aspect-ratio: 1554 / 1642;
-    --x0: 24vw; --from: 24%; --to: 38%; --out-from: 48.6%; --out-to: 49%; --rock-from: 38%; --rock-to: 46%; --rock-a: 0.4; --sway-i: 2; }
+    --x0: 24vw; --from: 24%; --to: 34%; --out-from: 48.6%; --out-to: 49%; --rock-from: 34%; --rock-to: 46%; --rock-a: 0.4; --sway-i: 2; }
   /* Captions: in over 3%, each holds until the next replaces it; the last holds to the end. */
-  .ns-cap1 { --from: 9%; --to: 12%; --out-from: 46%; --out-to: 48%; }
+  .ns-cap1 { --from: 9%; --to: 12%; --out-from: 46%; --out-to: 49.5%; }
   /* Over the travellers' heads: a cast bubble, its tail at 62% across and 6% down their box. */
-  .ns-bubble1 { --bx: 62%; --by: 6%; --from: 30%; --to: 33%; --out-from: 44%; --out-to: 46%; }
+  .ns-bubble1 { --bx: 62%; --by: 6%; --from: 27%; --to: 30%; --out-from: 45%; --out-to: 48.5%; }
 
   /* 50-90 your table, on paper again; it holds to the end of the track. */
   /* The table (1980 x 1508, transparent) is the hero, centred and bottom-aligned; --tw is its width, --tb its bottom offset.
@@ -138,19 +141,19 @@ const words = chapter.title.split(' ');
   .ns-puff2 { left: calc(50% - var(--tw) * 0.13); --from: 54%; --to: 66%; }
   .ns-puff3 { left: calc(50% - var(--tw) * 0.10); --from: 58%; --to: 70%; }
   .ns-puff4 { left: calc(50% - var(--tw) * 0.145); --from: 62%; --to: 74%; }
-  .ns-cap2 { --from: 49%; --to: 51%; --out-from: 97%; --out-to: 100%; }
+  .ns-cap2 { --from: 47.5%; --to: 51%; --out-from: 96%; --out-to: 100%; }
   /* The plate: in with the first caption, out with the last. */
-  .ns-cp { --from: 9%; --to: 12%; --out-from: 97%; --out-to: 100%; }
+  .ns-cp { --from: 9%; --to: 12%; --out-from: 96%; --out-to: 100%; }
   /* Fatt and Pundit beside the table, waving the reader in; mirrored so Pundit's open paw points to the empty chair. */
   .ns-tigers { left: calc(50% - var(--tw) * 0.78); bottom: calc(var(--tb) - 2%); width: calc(var(--tw) * 0.6); aspect-ratio: 1815 / 1424; --y0: 30vh; --from: 58%; --to: 66%; --rock-from: 66%; --rock-to: 100%; --rock-a: 0.8; --sway-i: 3; }
-  .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83%; }
+  .ns-bubble2 { --bx: 42%; --by: 8%; --from: 62%; --to: 65%; --out-from: 80%; --out-to: 83.5%; }
   /* The bell as "Your table is ready." lands: below the bubble, right of the photo, clear of the caption (top left). */
   .ns-ding { left: calc(50% - var(--tw) * 0.05); top: 24%; translate: -50% 0; font-size: clamp(28px, calc(var(--u) * 4.5), 64px); rotate: 7deg; --from: 64%; --to: 69%; --out-from: 78%; --out-to: 81%; }
 
   /* PHONES, the beat clock. 13 beats; 1 beat = 1/13 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
-       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds 6, to 7.5). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
-       3-4 travellers (rock 4-7). 4-5 Fatt's bubble (holds 2). 7.5-8.5 Dubai crossfades out, the table + floor come in (2) + caption 2
-       8-9 garlands + tigers (2). 9-10 momos + the Reserved card (2). 10-11 steam + Pundit's bubble (holds 2, to the end). Caption 2 holds to the end, no exit. */
+       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds 5.1, to 6.6). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
+       3-4 travellers (rock 4-7). 4-5 Fatt's bubble (holds 2). 7.5-8.5 Dubai crossfades out, the table + floor come in (2); caption 2 rises 6.6-7.6, across the wipe
+       8-9 garlands + tigers (2). 9-10 momos + the Reserved card (2). 10-11 steam + Pundit's bubble (holds 2, to the end). Caption 2 holds to the end (5.4 beats, then rides out with the sheet), no exit. */
   @media (max-width: 599px) {
     .story-scenes { --p: calc(100% / 13); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
     /* The wipe: 6.5-8.5, holding across 7.34-7.66; Dubai out inside that hold. */
@@ -166,8 +169,9 @@ const words = chapter.title.split(' ');
     .ns-travellers { right: 2%; bottom: calc(var(--floor) + 2%); width: auto; height: calc(var(--cast-h) * 0.9); --x0: 24vw; --from: calc(3 * var(--p)); --to: calc(4 * var(--p));
       --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); --rock-from: calc(4 * var(--p)); --rock-to: calc(7 * var(--p)); }
     .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.5 * var(--p)); }
-    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(7.5 * var(--p)); --out-to: calc(8 * var(--p)); }
-    .ns-cap2 { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    /* Caption 1 hands over to caption 2 across the wipe (6.6-7.6, above the sheet) so caption 2 holds its 6 beats to the end. */
+    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(6.6 * var(--p)); --out-to: calc(7.1 * var(--p)); }
+    .ns-cap2 { --from: calc(6.6 * var(--p)); --to: calc(7.6 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-cp { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-table { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
     .ns-floor { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }

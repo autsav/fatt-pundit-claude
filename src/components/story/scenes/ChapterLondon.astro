@@ -64,7 +64,7 @@ const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="420vh" hPhone="360vh" beats={18}>
+  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="480vh" hPhone="360vh" beats={18}>
     <div class="layer fx scene-title lo-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -301,12 +301,14 @@ const words = chapter.title.split(' ');
   .lo-pr:nth-of-type(1) { --tilt: -1.2deg; } .lo-pr:nth-of-type(2) { --tilt: 0.9deg; } .lo-pr:nth-of-type(3) { --tilt: -0.7deg; } .lo-pr:nth-of-type(4) { --tilt: 1.3deg; }
   .lo-pr { rotate: var(--tilt, 0deg); }
 
-  /* Captions: the Soho one clears for the push (51-53), the Covent Garden one lands in the room (57-59); the last holds to the end of the track. */
-  .lo-cap1 { --from: 20%; --to: 22%; --out-from: 51%; --out-to: 53%; }
-  .lo-cap2 { --from: 57%; --to: 59%; --out-from: 97%; --out-to: 100%; }
+  /* Captions (track 480vh, 1% = 3.8vh, a 22vh reading beat = 5.8%): the Soho one holds 22-63.5 (7 beats) through the push, then
+     crossfades into the Covent Garden one over 63.5-67 as the first print (Maiden Lane) swings in and settles (no empty plate between);
+     the last holds to 96 (4 beats). Every exit >= 0.5 beat. */
+  .lo-cap1 { --from: 20%; --to: 22%; --out-from: 63.5%; --out-to: 67%; }
+  .lo-cap2 { --from: 63.5%; --to: 67%; --out-from: 96%; --out-to: 100%; }
   /* The plate: in with the first caption, out with the last. */
-  .lo-cplate { --from: 20%; --to: 22%; --out-from: 97%; --out-to: 100%; }
-  .lo-bubble { left: var(--gutter); right: auto; top: auto; bottom: calc(var(--floor) + 3%); --from: 30%; --to: 33%; --out-from: 41%; --out-to: 42%; }
+  .lo-cplate { --from: 20%; --to: 22%; --out-from: 96%; --out-to: 100%; }
+  .lo-bubble { left: var(--gutter); right: auto; top: auto; bottom: calc(var(--floor) + 3%); --from: 29%; --to: 32%; --out-from: 44.5%; --out-to: 47.5%; }
   .lo-capB { display: none; }
 
   /* Portrait and square stages: the shopfront a little narrower than the stage with the street at its sides, the prints two by two on two strings. */

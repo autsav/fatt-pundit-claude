@@ -41,7 +41,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(wok.scene)} h="330vh" beats={23}>
+  <StoryScene label={chapter.label} sr={firstSentence(wok.scene)} h="700vh" beats={23}>
     <div class="layer fx fx-ease scene-title sn-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -133,9 +133,10 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   .sn-pundit { left: 64%; bottom: calc(var(--floor) + 19%); translate: -50% 0; width: calc(var(--u) * 30); aspect-ratio: 1922 / 1803; z-index: 2; --x0: 8vw; --from: 4%; --to: 10%; }
   .sn-pundit > .cast-art { --rock-from: 10%; --rock-to: 40%; --rock-a: 1.1; --sway-i: 5; }
   .sn-queue { right: calc(var(--gutter) + 64px); bottom: calc(var(--floor) + 30%); width: min(30vw, 440px); aspect-ratio: 2436 / 1063; height: auto; max-width: none; z-index: 1; --x0: 40vw; --from: 6%; --to: 28%; --rock-from: 28%; --rock-to: 40%; --rock-a: 0.5; --sway-i: 6; }
-  /* Captions: 3% in, each holds until the next replaces it; the last holds to the end of the track. */
-  .sn-cap1-0 { --from: 8%; --to: 11%; --out-from: 26%; --out-to: 29%; }
-  .sn-cap1-1 { --from: 26%; --to: 29%; --out-from: 38%; --out-to: 41%; }
+  /* Captions (track 700vh, 1% = 6vh, a 22vh reading beat = 3.7%): each holds until the next replaces it in a crossfade of 2%
+     (12vh, over half a beat): 11-18.5 (2 beats), 20.5-39 (5), over the wipe into 41-62.5 (6), after the dip into 64.5-97 (9). */
+  .sn-cap1-0 { --from: 8%; --to: 11%; --out-from: 18.5%; --out-to: 20.5%; }
+  .sn-cap1-1 { --from: 18.5%; --to: 20.5%; --out-from: 39%; --out-to: 41%; }
   /* The bubbles are in the cast groups (--bx/--by: where the tail points, % of the speaker's box), so they sit by the speakers at every width. */
   .sn-bub-pundit { --bx: 38%; --by: 14%; --from: 15%; --to: 18%; --out-from: 26%; --out-to: 29%; }
   .sn-bub-fatt { --bx: 62%; --by: 10%; --from: 20%; --to: 23%; --out-from: 34%; --out-to: 37%; }
@@ -160,7 +161,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   .sn-puff4 { margin-left: calc(var(--pw) * -0.05); --from: 50%; --to: 56%; --out-from: 56%; --out-to: 57.5%; }
   /* The hiss, right of the lid, clear of the caption above. */
   .sn-psshh { left: calc(50% + var(--pw) * 0.34); top: calc(var(--py) - var(--pw) * 0.42); rotate: 5deg; --from: 42%; --to: 47%; --out-from: 53%; --out-to: 56%; }
-  .sn-cap2 { --from: 38%; --to: 41%; --out-from: 63%; --out-to: 66%; }
+  .sn-cap2 { --from: 39%; --to: 41%; --out-from: 62.5%; --out-to: 64.5%; }
 
   /* The banquet (58-100). --lip is the table's height from the stage's foot; --cw is the cast art's width, --q a 66th of it: the
      table, dishes and tags are all sized in --q so they keep their proportions with the tigers. The tigers are as big as the space
@@ -213,7 +214,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
   .sn-tag { --from: var(--dfrom); --to: var(--dto); --out-from: var(--dout-from); --out-to: var(--dout-to); position: absolute; left: 50%; bottom: calc(var(--floor) + var(--lip) * 0.3); translate: -50% 0; margin: 0; padding: 0.35em 0.9em; white-space: nowrap; rotate: -2deg;
     font: 700 clamp(13px, calc(var(--u) * 1.5), 22px) / 1.2 var(--font-display, Georgia, serif); letter-spacing: var(--tracking-title); text-transform: uppercase;
     color: var(--color-paper); background: var(--color-ink); box-shadow: 3px 3px 0 var(--color-tiger, #e8811f); }
-  .sn-cap3 { --from: 63%; --to: 66%; --out-from: 97%; --out-to: 100%; }
+  .sn-cap3 { --from: 62.5%; --to: 64.5%; --out-from: 97%; --out-to: 100%; }
   /* The plate: in with the first caption, out with the last. */
   .sn-cp { --from: 8%; --to: 11%; --out-from: 97%; --out-to: 100%; }
 
@@ -223,7 +224,7 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
        title out 0.6 | Fatt 1.1, Pundit 2.1, queue 3.1 | SIZZLE 2.1-4.1 | Pundit's bubble 3.1-6.1, then Fatt's 6.1-9.1 (never together) |
        wok out and steamer in, crossfaded 9.1-10.1 | lid 10.6, puffs 10.6-12.1 | Psshh! 11.1-13.1 | photos out, wall and counter in 13.6-14.6 |
        lanterns, cast 14.1 | dishes 15.1-17.6 | the row slides 17.6-22.6.
-     Captions: 2 | 5 | 4 | 9 (the last holds to the end, 8.9: the 23 beats are full). Ground: the road's front edge is 7svh up in the art. */
+     Captions: 2 | 5 | 4.4 | 8.5 (the last holds to the end and rides out with the sheet: the 23 beats are full). Ground: the road's front edge is 7svh up in the art. */
   @media (max-width: 599px) {
     .story-scenes { --b: calc(100% / 23); --ground-y: 7svh; --pw: 78vw; --py: 60%;
       --lip: clamp(130px, 22svh, 280px); --cw: min(125vw, calc((100svh - var(--floor) - var(--lip) - 220px) / 0.451)); --gap: calc(var(--cw) * 0.4); --dk: calc(var(--cw) * 0.27); --sink: calc(var(--q) * 5.5); }
@@ -260,7 +261,8 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-puff4 { --from: calc(12.1 * var(--b)); --to: calc(14.1 * var(--b)); --out-from: calc(13.6 * var(--b)); --out-to: calc(14.1 * var(--b)); }
     /* "Psshh!" below the plate's right edge: clear of the lid (it lifts up and right), the steam and the caption. */
     .sn-psshh { left: auto; right: 6%; top: calc(var(--py) + var(--pw) * 0.44); rotate: 5deg; --from: calc(11.1 * var(--b)); --to: calc(11.6 * var(--b)); --out-from: calc(12.6 * var(--b)); --out-to: calc(13.1 * var(--b)); }
-    .sn-cap2 { --from: calc(9.1 * var(--b)); --to: calc(9.6 * var(--b)); --out-from: calc(13.6 * var(--b)); --out-to: calc(14.1 * var(--b)); }
+    /* Caption 2 wants 6 beats and the 23 are full: it takes 0.4 of caption 3's ride-out margin (holds 4.4); still short on phones. */
+    .sn-cap2 { --from: calc(9.1 * var(--b)); --to: calc(9.6 * var(--b)); --out-from: calc(14 * var(--b)); --out-to: calc(14.5 * var(--b)); }
     /* The momo plate on a red paper cloth (the banquet's), its edge a wood lip, in the same light. */
     .sn-table { left: 0; right: 0; bottom: 0; top: calc(var(--py) - var(--pw) * 0.4);
       background: radial-gradient(calc(var(--pw) * 0.9) calc(var(--pw) * 0.5) at 50% calc(var(--pw) * 0.4), rgb(255 232 190 / 0.55), transparent 70%), url("../../../assets/images/story/paper-crumpled.webp") 0 0 / 512px 512px, #b3342a;
@@ -275,8 +277,9 @@ const pundit = wok.bubbles?.find((b) => b.who === 'Pundit');
     .sn-dish-drop { --from: calc((15.1 + var(--k, 0) * 0.5) * var(--b)); --to: calc((16.1 + var(--k, 0) * 0.5) * var(--b)); }
     /* Each name sits just under its dish. */
     .sn-tag { bottom: calc(var(--line) - var(--q) * 1.1 - var(--sink) - var(--q) * 5); font-size: 13px; --from: calc(var(--pf) * var(--b)); --to: calc((var(--pf) + 0.5) * var(--b)); --out-from: calc(var(--po) * var(--b)); --out-to: calc((var(--po) + 0.4) * var(--b)); }
-    .sn-cap3 { --from: calc(13.6 * var(--b)); --to: calc(14.1 * var(--b)); --out-from: 101%; --out-to: 102%; }
-    .sn-cp { --from: calc(1.1 * var(--b)); --to: calc(1.6 * var(--b)); --out-from: 101%; --out-to: 102%; }
+    /* The last caption and the plate ride out with the sheet (an exit past the track's end would fade it as the stage scrolls away). */
+    .sn-cap3 { --from: calc(14 * var(--b)); --to: calc(14.5 * var(--b)); --out-from: 150%; --out-to: 160%; }
+    .sn-cp { --from: calc(1.1 * var(--b)); --to: calc(1.6 * var(--b)); --out-from: 150%; --out-to: 160%; }
   }
   /* Portrait tablets: wider than the 16:9 unit, so the tigers fill the width. */
   @media (min-width: 600px) and (max-aspect-ratio: 1 / 1) {
