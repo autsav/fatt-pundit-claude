@@ -105,7 +105,7 @@ const data = branches.map((b) => ({
      dialog in the top layer (keyframes and the pattern in components.css "Dialogs"); a bottom sheet on phones. */
   .book { transform: translateX(100%); transition: transform var(--dur-panel) var(--curve-in); }
   .book[open] { transform: none; animation: fp-in-right var(--dur-panel) var(--curve-panel); }
-  .book::backdrop { background: rgb(26 23 20 / 0.6); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
+  .book::backdrop { background: var(--scrim, rgb(26 23 20 / 0.6)); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
   .book[open]::backdrop { opacity: 1; }
   @starting-style { .book[open]::backdrop { opacity: 0; } }
   @supports (overlay: auto) { .book, .book::backdrop { transition-property: transform, opacity, overlay, display; transition-behavior: allow-discrete; } }
@@ -124,7 +124,7 @@ const data = branches.map((b) => ({
   .book-choices, .book-times { display: flex; flex-wrap: wrap; gap: 8px; }
   .book-chip { position: relative; }
   .book-chip input { position: absolute; opacity: 0; pointer-events: none; }
-  .book-chip span, .book :global(.book-time), .book :global(.book-day) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--color-ink); background: var(--color-paper-light); font: inherit; font-weight: 700; color: var(--color-ink); cursor: pointer; }
+  .book-chip span, .book :global(.book-time), .book :global(.book-day) { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target-min); padding: 0 16px; border: var(--border-control) solid var(--color-ink); background: var(--color-paper-light); font: inherit; font-weight: 700; color: var(--color-ink); cursor: pointer; }
   .book-chip input:checked + span, .book :global(.book-time[aria-checked='true']), .book :global(.book-day[aria-checked='true']) { background: var(--color-ink); color: var(--color-sand); }
   /* Chips and the +/− have weight: a press (one press beat), then the spring settles them; the chosen chip stamps in. */
   .book :global(.book-time), .book :global(.book-day), .book-pm { transition: transform var(--dur-spring) var(--curve-spring); }

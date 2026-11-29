@@ -359,134 +359,138 @@ const ld = {
   import { scrollToEl } from '@/lib/smooth-scroll';
   // One menu at a time, chosen by the address (#vegan), so Back works and links can be shared.
   // Search looks across every menu; diet filters apply to the menu shown (or to all, on request).
-  const layout = document.querySelector<HTMLElement>('[data-menu-layout]')!;
-  const blocks = [...layout.querySelectorAll<HTMLElement>('[data-menu-block]')];
-  const items = [...layout.querySelectorAll<HTMLElement>('[data-dish]')];
-  const links = [...layout.querySelectorAll<HTMLAnchorElement>('[data-menu-link]')];
-  const q = layout.querySelector<HTMLInputElement>('[data-menu-q]')!;
-  const tags = [...layout.querySelectorAll<HTMLInputElement>('[data-menu-tag]')];
-  const count = layout.querySelector<HTMLElement>('[data-menu-count]')!;
-  const empty = layout.querySelector<HTMLElement>('[data-menu-empty]')!;
-  const emptyText = layout.querySelector<HTMLElement>('[data-menu-empty-text]')!;
-  const allBtn = layout.querySelector<HTMLButtonElement>('[data-menu-all]')!;
-  const clearBtn = layout.querySelector<HTMLButtonElement>('[data-menu-clear]')!;
-  const hint = layout.querySelector<HTMLElement>('[data-menu-hint]')!;
-  const hintLink = layout.querySelector<HTMLAnchorElement>('[data-menu-hint-link]')!;
-  const pick = layout.querySelector<HTMLButtonElement>('[data-menu-pick]')!;
-  const nav = layout.querySelector<HTMLElement>('#menu-nav')!;
-  const current = layout.querySelector<HTMLElement>('[data-menu-current]')!;
-  const filterBtn = layout.querySelector<HTMLButtonElement>('[data-menu-filter-btn]')!;
-  const filterPanel = layout.querySelector<HTMLElement>('[data-menu-filter]')!;
-  const filterN = layout.querySelector<HTMLElement>('[data-menu-filter-n]')!;
-  const live = layout.querySelector<HTMLElement>('[data-menu-live]')!;
-  const chips = [...layout.querySelectorAll<HTMLAnchorElement>('[data-chip]')];
-  const NAME = Object.fromEntries(links.map((a) => [a.hash.slice(1), a.textContent ?? '']));
-  const DIET: Record<string, string> = { VG: 'vegan', GF: 'gluten-free', DF: 'dairy-free', H: 'halal' };
-  let everyMenu = false;
-  pick.hidden = false;
+  const root = document.querySelector<HTMLElement>('[data-menu-layout]');
+  if (root) init(root);
+  function init(layout: HTMLElement) {
+    const blocks = [...layout.querySelectorAll<HTMLElement>('[data-menu-block]')];
+    const items = [...layout.querySelectorAll<HTMLElement>('[data-dish]')];
+    const links = [...layout.querySelectorAll<HTMLAnchorElement>('[data-menu-link]')];
+    const q = layout.querySelector<HTMLInputElement>('[data-menu-q]');
+    const tags = [...layout.querySelectorAll<HTMLInputElement>('[data-menu-tag]')];
+    const count = layout.querySelector<HTMLElement>('[data-menu-count]');
+    const empty = layout.querySelector<HTMLElement>('[data-menu-empty]');
+    const emptyText = layout.querySelector<HTMLElement>('[data-menu-empty-text]');
+    const allBtn = layout.querySelector<HTMLButtonElement>('[data-menu-all]');
+    const clearBtn = layout.querySelector<HTMLButtonElement>('[data-menu-clear]');
+    const hint = layout.querySelector<HTMLElement>('[data-menu-hint]');
+    const hintLink = layout.querySelector<HTMLAnchorElement>('[data-menu-hint-link]');
+    const pick = layout.querySelector<HTMLButtonElement>('[data-menu-pick]');
+    const nav = layout.querySelector<HTMLElement>('#menu-nav');
+    const current = layout.querySelector<HTMLElement>('[data-menu-current]');
+    const filterBtn = layout.querySelector<HTMLButtonElement>('[data-menu-filter-btn]');
+    const filterPanel = layout.querySelector<HTMLElement>('[data-menu-filter]');
+    const filterN = layout.querySelector<HTMLElement>('[data-menu-filter-n]');
+    const live = layout.querySelector<HTMLElement>('[data-menu-live]');
+    const chips = [...layout.querySelectorAll<HTMLAnchorElement>('[data-chip]')];
+    if (!q || !count || !empty || !emptyText || !allBtn || !clearBtn || !hint || !hintLink || !pick || !nav || !current || !filterBtn || !filterPanel || !filterN || !live) return; // markup drifted: leave the plain list as it is
+    const NAME = Object.fromEntries(links.map((a) => [a.hash.slice(1), a.textContent ?? '']));
+    const DIET: Record<string, string> = { VG: 'vegan', GF: 'gluten-free', DF: 'dairy-free', H: 'halal' };
+    let everyMenu = false;
+    pick.hidden = false;
 
-  const selected = () => blocks.find((b) => b.id === location.hash.slice(1))?.id ?? blocks[0].id;
-  const run = () => {
-    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const need = tags.filter((t) => t.checked).map((t) => t.value);
-    const all = everyMenu || words.length > 0;
-    const sel = selected();
-    const hit = new Set<string>();
-    let shown = 0;
-    for (const li of items) {
-      const blk = li.closest<HTMLElement>('[data-menu-block]')!;
-      const have = (li.dataset.tags ?? '').split(' ');
-      const ok = (all || blk.id === sel) && need.every((t) => have.includes(t)) && words.every((w) => li.dataset.text!.includes(w));
-      li.hidden = !ok;
-      if (ok) { shown++; hit.add(blk.id); }
-    }
-    for (const sec of layout.querySelectorAll<HTMLElement>('[data-menu-sec]')) sec.hidden = !sec.querySelector('[data-dish]:not([hidden])');
-    for (const c of chips) c.hidden = document.getElementById(c.dataset.chip!)!.hidden;
-    for (const blk of blocks) {
-      blk.classList.toggle('is-sel', !all && blk.id === sel);
-      blk.classList.toggle('is-match', all && hit.has(blk.id));
-      blk.hidden = !hit.has(blk.id);
-    }
-    for (const a of links) a.setAttribute('aria-current', String(!all && a.hash.slice(1) === sel));
-    current.textContent = all ? 'All menus' : NAME[sel];
-    const filtering = words.length > 0 || need.length > 0;
-    const nf = need.length + (words.length ? 1 : 0);
-    filterN.textContent = nf ? ` (${nf})` : '';
-    count.textContent = !filtering ? '' : shown === 0 ? 'No dishes match' : all ? `${shown} dish${shown === 1 ? '' : 'es'} in ${hit.size} menu${hit.size === 1 ? '' : 's'}` : `${shown} dish${shown === 1 ? '' : 'es'}`;
-    empty.hidden = shown > 0;
-    emptyText.textContent = `No dishes match${words.length ? ` "${q.value.trim()}"` : ''}${need.length ? ` with ${need.join(', ')} on` : ''}${all ? '' : ` in the ${NAME[sel]} menu`}.`;
-    allBtn.hidden = all;
-    clearBtn.hidden = !filtering;
-    // A diet filter on a general menu: point to the full dietary menu when this room has one.
-    const diet = need.length === 1 ? DIET[need[0]] : undefined;
-    hint.hidden = !(diet && !all && diet !== sel && NAME[diet]);
-    if (!hint.hidden) { hintLink.href = `#${diet}`; hintLink.textContent = `${NAME[diet!]} menu`; }
-  };
-  const show = (id: string) => {
-    everyMenu = false;
-    if (q.value) q.value = '';
-    history.pushState(null, '', `#${id}`);
-    run();
-    nav.classList.remove('is-open'); pick.setAttribute('aria-expanded', 'false');
-    // Focus follows the menu: the new H2 takes focus and a polite region says what is showing.
-    { const el = document.getElementById(id); if (el) scrollToEl(el, { immediate: true }); }
-    document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
-    live.textContent = `Showing the ${NAME[id] ?? id} menu`;
-  };
-  // Section chips: jump to the section; the one in view is highlighted (a thin band under the sticky bars).
-  layout.addEventListener('click', (e) => {
-    const c = (e.target as Element).closest<HTMLAnchorElement>('[data-chip]');
-    if (!c) return;
-    e.preventDefault();
-    { const el = document.getElementById(c.dataset.chip!); if (el) scrollToEl(el); }
-  });
-  if (chips.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (!en.isIntersecting) continue;
-        const strip = en.target.closest('[data-menu-block]')!.querySelector<HTMLElement>('[data-menu-chips]');
-        if (!strip) continue;
-        for (const c of strip.querySelectorAll<HTMLAnchorElement>('[data-chip]')) {
-          const on = c.dataset.chip === en.target.id;
-          c.setAttribute('aria-current', String(on));
-          if (on) strip.scrollTo({ left: c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2, behavior: 'auto' });
-        }
+    const selected = () => blocks.find((b) => b.id === location.hash.slice(1))?.id ?? blocks[0].id;
+    const run = () => {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const need = tags.filter((t) => t.checked).map((t) => t.value);
+      const all = everyMenu || words.length > 0;
+      const sel = selected();
+      const hit = new Set<string>();
+      let shown = 0;
+      for (const li of items) {
+        const blk = li.closest<HTMLElement>('[data-menu-block]')!;
+        const have = (li.dataset.tags ?? '').split(' ');
+        const ok = (all || blk.id === sel) && need.every((t) => have.includes(t)) && words.every((w) => li.dataset.text!.includes(w));
+        li.hidden = !ok;
+        if (ok) { shown++; hit.add(blk.id); }
       }
-    }, { rootMargin: '-180px 0px -70% 0px' });
-    for (const c of chips) io.observe(document.getElementById(c.dataset.chip!)!);
+      for (const sec of layout.querySelectorAll<HTMLElement>('[data-menu-sec]')) sec.hidden = !sec.querySelector('[data-dish]:not([hidden])');
+      for (const c of chips) c.hidden = document.getElementById(c.dataset.chip!)!.hidden;
+      for (const blk of blocks) {
+        blk.classList.toggle('is-sel', !all && blk.id === sel);
+        blk.classList.toggle('is-match', all && hit.has(blk.id));
+        blk.hidden = !hit.has(blk.id);
+      }
+      for (const a of links) a.setAttribute('aria-current', String(!all && a.hash.slice(1) === sel));
+      current.textContent = all ? 'All menus' : NAME[sel];
+      const filtering = words.length > 0 || need.length > 0;
+      const nf = need.length + (words.length ? 1 : 0);
+      filterN.textContent = nf ? ` (${nf})` : '';
+      count.textContent = !filtering ? '' : shown === 0 ? 'No dishes match' : all ? `${shown} dish${shown === 1 ? '' : 'es'} in ${hit.size} menu${hit.size === 1 ? '' : 's'}` : `${shown} dish${shown === 1 ? '' : 'es'}`;
+      empty.hidden = shown > 0;
+      emptyText.textContent = `No dishes match${words.length ? ` "${q.value.trim()}"` : ''}${need.length ? ` with ${need.join(', ')} on` : ''}${all ? '' : ` in the ${NAME[sel]} menu`}.`;
+      allBtn.hidden = all;
+      clearBtn.hidden = !filtering;
+      // A diet filter on a general menu: point to the full dietary menu when this room has one.
+      const diet = need.length === 1 ? DIET[need[0]] : undefined;
+      hint.hidden = !(diet && !all && diet !== sel && NAME[diet]);
+      if (!hint.hidden) { hintLink.href = `#${diet}`; hintLink.textContent = `${NAME[diet!]} menu`; }
+    };
+    const show = (id: string) => {
+      everyMenu = false;
+      if (q.value) q.value = '';
+      history.pushState(null, '', `#${id}`);
+      run();
+      nav.classList.remove('is-open'); pick.setAttribute('aria-expanded', 'false');
+      // Focus follows the menu: the new H2 takes focus and a polite region says what is showing.
+      { const el = document.getElementById(id); if (el) scrollToEl(el, { immediate: true }); }
+      document.getElementById(`${id}-h`)?.focus({ preventScroll: true });
+      live.textContent = `Showing the ${NAME[id] ?? id} menu`;
+    };
+    // Section chips: jump to the section; the one in view is highlighted (a thin band under the sticky bars).
+    layout.addEventListener('click', (e) => {
+      const c = (e.target as Element).closest<HTMLAnchorElement>('[data-chip]');
+      if (!c) return;
+      e.preventDefault();
+      { const el = document.getElementById(c.dataset.chip!); if (el) scrollToEl(el); }
+    });
+    if (chips.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const strip = en.target.closest('[data-menu-block]')!.querySelector<HTMLElement>('[data-menu-chips]');
+          if (!strip) continue;
+          for (const c of strip.querySelectorAll<HTMLAnchorElement>('[data-chip]')) {
+            const on = c.dataset.chip === en.target.id;
+            c.setAttribute('aria-current', String(on));
+            if (on) strip.scrollTo({ left: c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2, behavior: 'auto' });
+          }
+        }
+      }, { rootMargin: '-180px 0px -70% 0px' });
+      for (const c of chips) io.observe(document.getElementById(c.dataset.chip!)!);
+    }
+    filterBtn.addEventListener('click', () => {
+      const open = !filterPanel.classList.contains('is-open');
+      filterPanel.classList.toggle('is-open', open);
+      filterBtn.setAttribute('aria-expanded', String(open));
+      if (open) q.focus();
+    });
+    layout.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('[data-menu-link], [data-menu-hint-link]');
+      if (!a) return;
+      e.preventDefault();
+      show(a.hash.slice(1));
+    });
+    pick.addEventListener('click', () => {
+      const open = !nav.classList.contains('is-open');
+      nav.classList.toggle('is-open', open);
+      pick.setAttribute('aria-expanded', String(open));
+      if (open) nav.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
+    });
+    nav.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); pick.setAttribute('aria-expanded', 'false'); pick.focus(); } });
+    allBtn.addEventListener('click', () => { everyMenu = true; run(); q.focus(); });
+    clearBtn.addEventListener('click', () => { q.value = ''; tags.forEach((t) => (t.checked = false)); everyMenu = false; run(); q.focus(); });
+    layout.querySelector('[data-pp-tip-x]')?.addEventListener('click', () => {
+      const tip = layout.querySelector<HTMLElement>('[data-pp-tip]');
+      try { localStorage.setItem('fp-pp-tip', '1'); } catch {}
+      if (tip) tip.hidden = true;
+    });
+    // "Once": a guest who has seen the tip on this visit is not shown it again.
+    try { if (layout.querySelector<HTMLElement>('[data-pp-tip]')?.hidden === false) localStorage.setItem('fp-pp-tip', '1'); } catch {}
+    q.addEventListener('input', () => { if (!q.value) everyMenu = false; run(); });
+    tags.forEach((t) => t.addEventListener('change', run));
+    addEventListener('popstate', () => { everyMenu = false; run(); });
+    addEventListener('hashchange', () => { everyMenu = false; run(); });
+    run();
+    if (location.hash) { const el = document.getElementById(selected()); if (el) scrollToEl(el, { immediate: true }); }
   }
-  filterBtn.addEventListener('click', () => {
-    const open = !filterPanel.classList.contains('is-open');
-    filterPanel.classList.toggle('is-open', open);
-    filterBtn.setAttribute('aria-expanded', String(open));
-    if (open) q.focus();
-  });
-  layout.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-menu-link], [data-menu-hint-link]');
-    if (!a) return;
-    e.preventDefault();
-    show(a.hash.slice(1));
-  });
-  pick.addEventListener('click', () => {
-    const open = !nav.classList.contains('is-open');
-    nav.classList.toggle('is-open', open);
-    pick.setAttribute('aria-expanded', String(open));
-    if (open) nav.querySelector<HTMLElement>('[aria-current="true"]')?.focus();
-  });
-  nav.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); pick.setAttribute('aria-expanded', 'false'); pick.focus(); } });
-  allBtn.addEventListener('click', () => { everyMenu = true; run(); q.focus(); });
-  clearBtn.addEventListener('click', () => { q.value = ''; tags.forEach((t) => (t.checked = false)); everyMenu = false; run(); q.focus(); });
-  layout.querySelector('[data-pp-tip-x]')?.addEventListener('click', () => {
-    const tip = layout.querySelector<HTMLElement>('[data-pp-tip]')!;
-    try { localStorage.setItem('fp-pp-tip', '1'); } catch {}
-    tip.hidden = true;
-  });
-  // "Once": a guest who has seen the tip on this visit is not shown it again.
-  try { if (!layout.querySelector<HTMLElement>('[data-pp-tip]')!.hidden) localStorage.setItem('fp-pp-tip', '1'); } catch {}
-  q.addEventListener('input', () => { if (!q.value) everyMenu = false; run(); });
-  tags.forEach((t) => t.addEventListener('change', run));
-  addEventListener('popstate', () => { everyMenu = false; run(); });
-  addEventListener('hashchange', () => { everyMenu = false; run(); });
-  run();
-  if (location.hash) { const el = document.getElementById(selected()); if (el) scrollToEl(el, { immediate: true }); }
 </script>

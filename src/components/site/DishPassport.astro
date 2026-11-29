@@ -40,7 +40,7 @@ const { branch, name } = Astro.props;
      closed dialog in the top layer; the pattern is written up in components.css "Dialogs". */
   .pp-dlg { margin: auto; border: 0; padding: 0; max-width: min(520px, calc(100vw - 24px)); width: 100%; background: transparent; transform: translateY(-16px); transition: transform var(--dur-panel) var(--curve-in); }
   .pp-dlg[open] { transform: none; transition-duration: var(--dur-spring); transition-timing-function: var(--curve-spring); }
-  .pp-dlg::backdrop { background: rgb(26 23 20 / 0.6); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
+  .pp-dlg::backdrop { background: var(--scrim, rgb(26 23 20 / 0.6)); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
   .pp-dlg[open]::backdrop { opacity: 1; }
   @starting-style { .pp-dlg[open] { transform: translateY(-16px); } .pp-dlg[open]::backdrop { opacity: 0; } }
   @supports (overlay: auto) { .pp-dlg, .pp-dlg::backdrop { transition-property: transform, opacity, overlay, display; transition-behavior: allow-discrete; } }

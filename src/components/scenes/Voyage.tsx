@@ -358,8 +358,15 @@ export default function Voyage({ art }: { art: VoyageArt }) {
     apply(progress());
     // One write per frame, whatever the scroll event rate.
     let raf = 0;
+    // Far off screen the page scroll is none of the voyage's business: skip the layout read and the write.
+    let active = false;
+    const near = new IntersectionObserver(([e]) => {
+      active = e.isIntersecting;
+      if (!active) apply(progress()); // settle once at the clamped end (0 or 1)
+    }, { rootMargin: '100% 0px' });
+    if (sectionRef.current) near.observe(sectionRef.current);
     const onScroll = () => {
-      if (raf) return;
+      if (!active || raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
         apply(progress());
@@ -383,6 +390,7 @@ export default function Voyage({ art }: { art: VoyageArt }) {
       if (raf) cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      near.disconnect();
       if (hasIdle) window.cancelIdleCallback(slot);
       else window.clearTimeout(slot);
     };

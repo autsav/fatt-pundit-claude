@@ -26,8 +26,7 @@ export interface FramePlayer {
 const MAX_IN_FLIGHT = 6;
 // Decoded bitmaps are ~5.8 MB each at 1600x900: hold only a window around the shown frame,
 // biased ahead in the scroll direction (plus frame 0, which the handoff needs instantly).
-const AHEAD = 16;
-const BEHIND = 8;
+// Phones and low-memory devices get a smaller window (about 9 bitmaps instead of 25).
 const MAX_DECODING = 4;
 // A 1px AVIF, decoded from bytes (no fetch: CSP connect-src would block a data: URL).
 const AVIF_1PX =
@@ -35,6 +34,11 @@ const AVIF_1PX =
 
 export function createFramePlayer(canvas: HTMLCanvasElement, base = '/doors/v1'): FramePlayer {
   const ctx = canvas.getContext('2d');
+  // Read here, not at module load, so importing this file outside a browser is harmless.
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const low = matchMedia('(pointer: coarse)').matches || (mem !== undefined && mem <= 4);
+  const AHEAD = low ? 6 : 16;
+  const BEHIND = low ? 3 : 8;
   let manifestP: Promise<Manifest> | null = null;
   let extP: Promise<'avif' | 'webp'> | null = null;
 

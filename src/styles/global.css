@@ -30,6 +30,8 @@
   --color-slate-deep: #465460;
   --color-tiger-bright: #f5836a;
   --color-ink-deep: #1a1714;
+  /* The unlit room past the doors (door dims, vignettes, flood): darker than ink-deep. */
+  --color-night: #0d0b09;
   /* Slate lifted to the same hue (like tiger-bright): success text on ink, 7.0:1. */
   --color-slate-bright: #a9b6bf;
   /* Two papers only: card stock (menus, tickets, postcards) and greaseproof (sheets, cards). China, receipts
