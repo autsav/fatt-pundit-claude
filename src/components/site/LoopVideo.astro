@@ -6,13 +6,13 @@
 interface Props {
   src: string;
   poster: string;
-  /** What the photo shows, for screen readers. */
-  label: string;
+  /** What the photo shows, for screen readers. Leave out when an <img> beside it already says it: the video is then hidden from them. */
+  label?: string;
   class?: string;
 }
 const { src, poster, label, class: className } = Astro.props;
 ---
-<video class={className} data-loop muted loop playsinline preload="none" poster={poster} aria-label={label} disablepictureinpicture>
+<video class={className} data-loop muted loop playsinline preload="none" poster={poster} aria-label={label} aria-hidden={label ? undefined : "true"} disablepictureinpicture>
   <source src={src} type="video/mp4" />
 </video>
 

@@ -183,7 +183,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
         {heroImg ? (
           <>
             <img class="arrival-bg" src={heroImg.src} srcset={heroSet} sizes="100vw" alt={heroAlt} width={heroImg.attributes.width} height={heroImg.attributes.height} fetchpriority="high" />
-            {b.id === 'covent-garden' && <LoopVideo src={boothsLoop} poster={heroPoster!} label={heroAlt} class="arrival-bg" />}
+            {b.id === 'covent-garden' && <LoopVideo src={boothsLoop} poster={heroPoster!} class="arrival-bg" />}
             {b.id === 'soho' && <div class="street-sign" aria-hidden="true"><span class="sign-name">Berwick Street</span><span class="sign-code">W1</span><span class="sign-city">City of Westminster</span></div>}
           </>
         ) : (

@@ -24,7 +24,7 @@ const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="450vh" hPhone="240vh" beats={14}>
+  <StoryScene label={chapter.label} sr={firstSentence(dubai.scene)} h="450vh" hPhone="240vh" beats={12}>
     <div class="layer fx scene-title ns-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -155,47 +155,48 @@ const words = chapter.title.split(' ');
   /* The bell as "Your table is ready." lands: below the bubble, right of the photo, clear of the caption (top left). */
   .ns-ding { left: calc(50% - var(--tw) * 0.05); top: 24%; translate: -50% 0; font-size: clamp(28px, calc(var(--u) * 4.5), 64px); rotate: 7deg; --from: 64%; --to: 69%; --out-from: 78%; --out-to: 81%; }
 
-  /* PHONES, the beat clock. 14 beats; 1 beat = 1/14 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
-       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds 5.1, to 6.6). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
-       3-4 travellers (rock 4-7). 4-5 Fatt's bubble (holds 2). 7.5-8.5 Dubai crossfades out, the table + floor come in (2); caption 2 rises 6.6-7.6, across the wipe
-       8-9 garlands + tigers (2). 9-10 momos + the Reserved card (2). 10-11 steam + Pundit's bubble (holds 2, to the end). Caption 2 holds to the end (6.4 beats; beat 13-14 is its reading time), no exit. */
+  /* PHONES, the beat clock. 12 beats; 1 beat = 1/12 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
+       0-1 title lifts, the sky stays. 0.5-1.5 caption 1 (holds to 5.6). 1-2 the tag (out 2.5-3). 2-3 skyline + dunes (2)
+       3-4 travellers (rock 4-6). 4-5 Fatt's bubble (read at the beat-5 rest, out 6-6.5). 6.5-7.5 Dubai crossfades out, the table + floor come in (2); caption 2 rises 5.6-6.6, across the wipe
+       7-8 garlands + tigers (2). 8-9 momos + the Reserved card (2). 9-10 steam + Pundit's bubble (to the end); the puffs rise to 12. Caption 2 holds to the end, no exit.
+       No hold beats: every swipe snaps to a beat (global.css "Swipe steps"), so the reader rests on each one and every swipe moves something. */
   @media (max-width: 599px) {
-    .story-scenes { --p: calc(100% / 14); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
-    /* The wipe: 6.5-8.5, holding across 7.34-7.66; Dubai out inside that hold. */
-    .ns-wipe { --from: calc(6.5 * var(--p)); --to: calc(8.5 * var(--p)); }
+    .story-scenes { --p: calc(100% / 12); --tw: 112vw; --tb: calc(var(--floor) + 6%); }
+    /* The wipe: 5.5-7.5, holding across 6.34-6.66; Dubai out inside that hold. */
+    .ns-wipe { --from: calc(5.5 * var(--p)); --to: calc(7.5 * var(--p)); }
     .ns-title { --from: 0%; --to: calc(1 * var(--p)); }
     .ns-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
-    .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .ns-sky { --from: 0%; --to: calc(1 * var(--p)); --out-from: calc(6.4 * var(--p)); --out-to: calc(6.6 * var(--p)); }
     .ns-tag { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(2.5 * var(--p)); --out-to: calc(3 * var(--p)); }
-    .ns-skyline, .ns-dunes, .ns-fg { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .ns-skyline, .ns-dunes, .ns-fg { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(6.4 * var(--p)); --out-to: calc(6.6 * var(--p)); }
     .ns-fg { left: -50vw; width: 200vw; }
     .ns-skyline { left: -45vw; width: 190vw; bottom: calc(var(--floor) + 14vw); }
     .ns-dunes { left: -35vw; width: 170vw; }
     /* Phones: sat to the right, so the Burj Khalifa behind them stays in view. Sized from --cast-h, so Pundit's head clears the top of the card. */
     .ns-travellers { right: 2%; bottom: calc(var(--floor) + 2%); width: auto; height: calc(var(--cast-h) * 0.9); --x0: 24vw; --from: calc(3 * var(--p)); --to: calc(4 * var(--p));
-      --out-from: calc(7.4 * var(--p)); --out-to: calc(7.6 * var(--p)); }
-    .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.5 * var(--p)); }
+      --out-from: calc(6.4 * var(--p)); --out-to: calc(6.6 * var(--p)); }
+    .ns-bubble1 { --bx: 32%; --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(6 * var(--p)); --out-to: calc(6.5 * var(--p)); }
     /* Caption 1 hands over to caption 2 across the wipe (6.6-7.6, above the sheet) so caption 2 holds its 6 beats to the end. */
-    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(6.6 * var(--p)); --out-to: calc(7.1 * var(--p)); }
-    .ns-cap2 { --from: calc(6.6 * var(--p)); --to: calc(7.6 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .ns-cap1 { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: calc(5.6 * var(--p)); --out-to: calc(6.1 * var(--p)); }
+    .ns-cap2 { --from: calc(5.6 * var(--p)); --to: calc(6.6 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-cp { --from: calc(0.5 * var(--p)); --to: calc(1.5 * var(--p)); --out-from: 150%; --out-to: 160%; }
-    .ns-table { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
-    .ns-floor { --from: calc(7.5 * var(--p)); --to: calc(8.5 * var(--p)); }
-    .ns-garlands { --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
+    .ns-table { --from: calc(6.5 * var(--p)); --to: calc(7.5 * var(--p)); }
+    .ns-floor { --from: calc(6.5 * var(--p)); --to: calc(7.5 * var(--p)); }
+    .ns-garlands { --from: calc(7 * var(--p)); --to: calc(8 * var(--p)); }
     .ns-garland-l { top: 19%; width: 60%; left: -12%; }
     .ns-garland-r { top: 23%; width: 60%; right: -14%; }
     .ns-puff { top: calc(100% - var(--tb) - var(--tw) * 0.5); }
-    .ns-photo { left: calc(50% + var(--tw) * 0.12); --from: calc(9 * var(--p)); --to: calc(10 * var(--p)); z-index: var(--z-cast); }
-    .ns-reserved { --from: calc(9 * var(--p)); --to: calc(10 * var(--p)); }
-    .ns-steam { --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); }
-    .ns-puff1 { --from: calc(10 * var(--p)); --to: calc(12 * var(--p)); }
-    .ns-puff2 { --from: calc(10.5 * var(--p)); --to: calc(12.5 * var(--p)); }
-    .ns-puff3 { --from: calc(11 * var(--p)); --to: calc(13 * var(--p)); }
-    .ns-puff4 { --from: calc(11.5 * var(--p)); --to: calc(13 * var(--p)); }
+    .ns-photo { left: calc(50% + var(--tw) * 0.12); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); z-index: var(--z-cast); }
+    .ns-reserved { --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
+    .ns-steam { --from: calc(9 * var(--p)); --to: calc(10 * var(--p)); }
+    .ns-puff1 { --from: calc(9 * var(--p)); --to: calc(11 * var(--p)); }
+    .ns-puff2 { --from: calc(9.5 * var(--p)); --to: calc(11.5 * var(--p)); }
+    .ns-puff3 { --from: calc(10 * var(--p)); --to: calc(12 * var(--p)); }
+    .ns-puff4 { --from: calc(10.5 * var(--p)); --to: calc(12 * var(--p)); }
     /* Fatt and Pundit stand on the table's own plane (same foot line), in front of it and the plate (z-front over z-cast), sized from --cast-h. */
-    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
+    .ns-tigers { left: -3vw; bottom: var(--tb); width: auto; height: calc(var(--cast-h) * 0.72); z-index: var(--z-prop-front); --from: calc(7 * var(--p)); --to: calc(8 * var(--p)); }
     /* Pundit's bubble: its tail aims at his head, just above it, clear of the plate. */
-    .ns-bubble2 { --bx: 24%; --by: -10%; --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .ns-bubble2 { --bx: 24%; --by: -10%; --from: calc(9 * var(--p)); --to: calc(10 * var(--p)); --out-from: 150%; --out-to: 160%; }
     .ns-ding { display: none; } /* no room on a phone: it would sit on the garland */
   }
 </style>

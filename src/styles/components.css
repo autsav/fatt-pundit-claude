@@ -285,7 +285,7 @@
      hold a closed dialog in the top layer (`overlay`: Chromium), fades out again; the panel below leaves the
      way it came (--curve-in). Elsewhere the close is instant, as it always was. Same pattern on the Book
      drawer, the index sheets, the passport and the lightbox, which are not .fp-dialog. */
-  .fp-dialog::backdrop { background: rgb(26 23 20 / 0.6); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
+  .fp-dialog::backdrop { background: var(--scrim, rgb(26 23 20 / 0.6)); opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); }
   .fp-dialog[open]::backdrop { opacity: 1; }
   @starting-style { .fp-dialog[open]::backdrop { opacity: 0; } }
   @supports (overlay: auto) {

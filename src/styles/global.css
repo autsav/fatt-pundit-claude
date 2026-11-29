@@ -30,6 +30,8 @@
   --color-slate-deep: #465460;
   --color-tiger-bright: #f5836a;
   --color-ink-deep: #1a1714;
+  /* The unlit room past the doors (door dims, vignettes, flood): darker than ink-deep. */
+  --color-night: #0d0b09;
   /* Slate lifted to the same hue (like tiger-bright): success text on ink, 7.0:1. */
   --color-slate-bright: #a9b6bf;
   /* Two papers only: card stock (menus, tickets, postcards) and greaseproof (sheets, cards). China, receipts
@@ -216,6 +218,7 @@
 .fx-pop { --o0: 0; --s0: 0.7; }
 .fx-fade { --o0: 0; }
 .fx-wipe { display: none; }
+.scene-snap { display: none; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     :root.js:not([data-story='comic']) .story-scenes { display: block; }
@@ -317,6 +320,17 @@
     .story-scene .fx.fx-late.d-dolly { transform-origin: var(--dolly-origin, 50% 100%); will-change: transform; animation-name: fx-move, fx-show, d-dolly; animation-timing-function: var(--ease-land), linear, linear;
       animation-fill-mode: both, forwards, both;
       animation-range: contain var(--from, 0%) contain var(--to, 100%), contain var(--from, 0%) contain 100%, contain var(--dolly-from, 0%) contain var(--dolly-to, 100%); }
+    /* Swipe steps (phones): a snap point at every beat (StoryScene .scene-snap), so a swipe glides on to the next
+       beat instead of stopping half-way through one. Proximity, not mandatory: beats sit 30svh apart, inside every
+       browser's snap range, while the page outside the scenes (hero, end, footer) scrolls freely and can't trap.
+       A view timeline measures inside the scroll-padding (html's scroll-padding-top, P), so the contain range is
+       n beats + P long and starts with the track's top P below the screen's: beat b of n sits at b * (beat + P / n)
+       down the track, and snap-align start (also inside P) lands it there. */
+    @media (max-width: 599px) {
+      :root.js:not([data-story='comic']):has(.scene-snap) { scroll-snap-type: y proximity; }
+      .story-scene .scene-snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start;
+        top: calc(var(--b) * (var(--beat) + (var(--header-h, 72px) + 16px) / var(--n))); }
+    }
   }
 }
 @keyframes d-dolly { from { scale: 1; } to { scale: 1.04; } }

@@ -23,7 +23,7 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
   intro="Big tables and set feasts for birthdays, team dinners and celebrations. Tell us the date and how many of you there are, and the restaurant will come back to you with what's possible."
   next={{ label: 'See the rooms', title: 'Two rooms in London.', line: 'Long banquettes at Covent Garden, the bar and the kitchen at Soho.', actions: [...open.map((b) => ({ href: `/${b.id}/`, label: b.shortName }))], photo: tables }}>
   <figure class="pd-photo">
-    <Image src={setTable} alt="A pink booth against a green plaster wall, glasses set for dinner" widths={[480, 800, 1200, 1600]} sizes="(min-width: 1240px) 1160px, 100vw" loading="eager" />
+    <Image src={setTable} alt="A pink booth against a green plaster wall, glasses set for dinner" widths={[480, 800, 1200, 1600]} sizes="(min-width: 1240px) 1160px, 100vw" loading="eager" fetchpriority="high" />
     <figcaption>Covent Garden, set for dinner.</figcaption>
   </figure>
   <!-- Phones and tablets: the form is far down, so one tap takes you there. -->
@@ -265,7 +265,7 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
     // No inbox address from the page: the form service routes by the `restaurant` field (server-side rule).
     send.setAttribute('aria-busy', 'true');
     try {
-      const res = await fetch(form.action, { method: 'POST', body: d, headers: { Accept: 'application/json' } });
+      const res = await fetch(form.action, { method: 'POST', body: d, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error(String(res.status));
       form.hidden = true;
       const call = pick.dataset.phone ? `<p>Need an answer sooner? <a href="tel:${esc(pick.dataset.phone)}">Call ${esc(pick.dataset.phonePretty ?? pick.dataset.phone)}</a>.</p>` : '';

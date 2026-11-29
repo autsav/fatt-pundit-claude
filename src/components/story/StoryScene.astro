@@ -17,6 +17,8 @@ interface Props {
 }
 const { label, sr, h, hPhone, beats } = Astro.props;
 const phone = beats === undefined ? hPhone : `calc(100svh + ${beats} * var(--beat))`;
+// One swipe step per beat on phones (global.css "Swipe steps"): 0, 1, … n, plus the end when n is fractional.
+const snaps = beats === undefined ? [] : [...Array.from({ length: Math.floor(beats) + 1 }, (_, i) => i), ...(beats % 1 ? [beats] : [])];
 ---
 
 <section class="story-scene" aria-label={label} style={`--h:${h}${phone ? `;--h-phone:${phone}` : ''}`}>
@@ -24,6 +26,7 @@ const phone = beats === undefined ? hPhone : `calc(100svh + ${beats} * var(--bea
     <p class="sr-only">{sr}</p>
     <slot />
   </div>
+  {snaps.map((b) => <i class="scene-snap" style={`--b:${b};--n:${beats}`} aria-hidden="true"></i>)}
 </section>
 
 <script>

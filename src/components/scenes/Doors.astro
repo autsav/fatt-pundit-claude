@@ -139,29 +139,29 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   .room { width: 100%; height: 100%; object-fit: cover; transform: translate(-30.4%, 13%) scale(1.7); }
   .dim, .facade, .door-img { position: absolute; }
   /* Night inside until the lamps come on (opacity only: compositor). */
-  .dim { inset: 22% 12% 8% 12%; background: #0d0b09; opacity: 0.78; will-change: opacity; }
+  .dim { inset: 22% 12% 8% 12%; background: var(--color-night); opacity: 0.78; }
   /* The curtain in the doorway. Calm / no-script: warm light on its near edge (the door is open). */
   .curtain-still { position: absolute; left: 16.87%; top: 46.78%; width: 17.38%; height: 42.57%; overflow: hidden; background: #4a0d0a; }
   .curtain-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 190 110 / 0.28), transparent 45%); }
   .curtain-still-img { width: 100%; height: 100%; object-fit: cover; }
   /* Live: the door is shut, so no warm edge; the velvet is dark until the lamps are on. */
-  .curtain-dim { position: absolute; inset: 0; background: #0d0b09; opacity: 0; will-change: opacity; }
+  .curtain-dim { position: absolute; inset: 0; background: var(--color-night); opacity: 0; }
   .doors:global(.is-live) .curtain-still::after { display: none; }
   .facade { inset: 0; width: 100%; height: 100%; }
   /* The street around the front, placed so its painted shopfront sits exactly under ours. */
   .surround { position: absolute; left: -16.37%; top: -102.49%; width: 132.81%; height: 262.51%; max-width: none; }
   /* The door leaf, hinged on the left (the handle is on the right), opening inward, with a painted edge. */
-  .door { position: absolute; left: 16.87%; top: 46.78%; width: 17.38%; height: 42.57%; transform-origin: left center; transform-style: preserve-3d; will-change: transform; }
+  .door { position: absolute; left: 16.87%; top: 46.78%; width: 17.38%; height: 42.57%; transform-origin: left center; transform-style: preserve-3d; }
   .door::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1cqw; transform-origin: right center; transform: rotateY(-90deg); background: linear-gradient(90deg, #3d0f0b, #6e1d15 40%, #4a120d); }
   .door-img { inset: 0; width: 100%; height: 100%; }
   /* Glass reflection (blend baked into the file); fades as the room lights up. */
-  .reflect { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; pointer-events: none; will-change: opacity; }
+  .reflect { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; pointer-events: none; }
   /* A lamp: a warm pool thrown down the fascia from the brass shade; unlit until it flicks on. */
   .lamp { position: absolute; left: var(--x); top: 17%; width: 14cqw; height: 12cqw; translate: -50% 0; background: radial-gradient(55% 60% at 50% 12%, rgb(255 214 140 / 0.8), rgb(255 170 70 / 0.3) 40%, transparent 75%); opacity: 0; pointer-events: none; }
   .lamp.is-on { opacity: 1; animation: lamp-flick 520ms steps(1, end); }
   /* Each lamp throws a soft cone of light down the brick (it lights with its lamp). */
   .lamp::after { content: ''; position: absolute; left: 50%; top: 45%; width: 70%; height: 190%; translate: -50% 0; background: radial-gradient(50% 100% at 50% 0, rgb(255 196 120 / 0.26), transparent 72%); pointer-events: none; }
-  .spill { position: absolute; left: 8%; top: 89.4%; width: 35%; height: 10.6%; background: linear-gradient(rgb(255 206 140 / 0.62), rgb(255 176 90 / 0.22) 55%, transparent); clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%); opacity: 0; pointer-events: none; will-change: opacity; }
+  .spill { position: absolute; left: 8%; top: 89.4%; width: 35%; height: 10.6%; background: linear-gradient(rgb(255 206 140 / 0.62), rgb(255 176 90 / 0.22) 55%, transparent); clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%); opacity: 0; pointer-events: none; }
   .o-route { width: 4px; height: clamp(56px, 12vh, 120px); overflow: visible; }
   .o-route path { fill: none; stroke: var(--color-tiger-deep); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-dashoffset: 0; }
   @keyframes lamp-flick { 0% { opacity: 0.7; } 18% { opacity: 0.1; } 34% { opacity: 0.9; } 46% { opacity: 0.3; } 60%, 100% { opacity: 1; } }
@@ -175,11 +175,11 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   .sign-addr { font-size: max(0.88cqw, 8px); letter-spacing: var(--tracking-title); }
   @media (max-aspect-ratio: 3/4) { .sign-sub { font-size: max(1.6cqw, 10px); } .sign-addr { font-size: max(1.2cqw, 9px); } }
   /* Lit: gilt leaf (a vertical bevel of golds) with a thin dark keyline; the lamps' glow on the fascia. */
-  .sign-lit { text-shadow: none; filter: drop-shadow(0 0 0.35cqw rgb(255 190 90 / 0.45)); will-change: transform; }
+  .sign-lit { text-shadow: none; filter: drop-shadow(0 0 0.35cqw rgb(255 190 90 / 0.45)); }
   .sign-lit .ch :global(svg) { fill: url(#sign-gilt); stroke: rgb(60 22 10 / 0.6); stroke-width: 2px; }
   .sign-lit .sign-sub, .sign-lit .sign-addr { color: #f6f1e8; }
   /* The shine: a pale band wiped across the name once (mask moves; plays one time, in its own layer). */
-  .sign-shine { color: #fff6dc; text-shadow: none; opacity: 0; will-change: transform; -webkit-mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; }
+  .sign-shine { color: #fff6dc; text-shadow: none; opacity: 0; -webkit-mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; }
   .sign-shine.is-on { animation: sign-shine 1400ms var(--curve-out, ease-out) 200ms 1 both; }
   @keyframes sign-shine { from { opacity: 0.85; -webkit-mask-position: 150% 0; mask-position: 150% 0; } to { opacity: 0.85; -webkit-mask-position: -50% 0; mask-position: -50% 0; } }
   .sign-lit [data-ch], .sign-lit [data-sub] { opacity: 0; }
@@ -188,7 +188,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   .house-no { position: absolute; left: 71.6%; top: 50%; translate: -50% 0; font-family: var(--font-display); font-weight: 700; font-size: 2.2cqw; color: #2b2522; }
   /* "Come in.": small tracked capitals over a soft pool of shadow (no box edges). */
   .below { position: absolute; left: 0; right: 0; bottom: 4vh; display: grid; justify-items: center; gap: 2px; padding: 28px 16px 0; isolation: isolate; }
-  .below::before { content: ""; position: absolute; inset: -40px -10% -24px; z-index: -1; background: radial-gradient(closest-side, rgb(13 11 9 / 0.6), transparent); }
+  .below::before { content: ""; position: absolute; inset: -40px -10% -24px; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-night) 60%, transparent), transparent); }
   .come-in { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-title); color: var(--color-gold); font-size: 16px; text-shadow: 0 1px 8px rgb(0 0 0 / 0.8); }
   .skip-story { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; color: rgb(218 199 181 / 0.9); font-size: 14px; text-decoration: none; text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); }
   .skip-story:hover, .skip-story:focus-visible { color: var(--color-gold); text-decoration: underline; text-underline-offset: 4px; }
@@ -202,10 +202,13 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   :global(html .rail.is-on.is-quiet) { opacity: 0.35; }
   :global(html .nav-book.is-quiet) { opacity: 0.6; }
 
+  /* Promote the animated layers only while the scene is near (the script sets .is-near); none needed when calm. */
+  .doors:global(.is-near) .dim, .doors:global(.is-near) .curtain-dim, .doors:global(.is-near) .reflect, .doors:global(.is-near) .spill, .doors:global(.is-near) .vig, .doors:global(.is-near) .flood { will-change: opacity; }
+  .doors:global(.is-near) .door, .doors:global(.is-near) .sign-lit, .doors:global(.is-near) .sign-shine { will-change: transform; }
   /* The edges of your view. */
-  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(closest-corner at 50% 50%, transparent 55%, rgb(13 11 9 / 0.85) 130%); opacity: 0.2; will-change: opacity; }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(closest-corner at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-night) 85%, transparent) 130%); opacity: 0.2; }
   /* The bar light blooms into the story's paper (fully opaque: no room ghost under the words). */
-  .flood { position: absolute; inset: 0; display: none; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 45%, #fbefd8, var(--color-sand) 75%); opacity: 0; pointer-events: none; will-change: opacity; }
+  .flood { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 45%, #fbefd8, var(--color-sand) 75%); opacity: 0; pointer-events: none; }
   .opening { display: grid; justify-items: center; gap: clamp(14px, 2vw, 22px); max-width: min(100%, 1000px); text-align: center; color: var(--color-ink); opacity: 0; contain: paint; }
   .opening p, .opening h2 { margin: 0; }
   /* Chapter 01: the same numbered label (rule above, number, plain words) as the home chapters that follow. */
@@ -256,6 +259,12 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   const inQuad = (t: number) => t * t;
 
   // Decode the front, the curtain and the room shortly before they are needed (the hero's LCP comes first).
+  // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
+  const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
+  const dim = q('[data-dim]'), curtainDim = q('[data-curtain-dim]'), comein = q('[data-comein]');
+  const flood = q('[data-flood]'), shine = q('[data-shine]'), seam = q('[data-seam]');
+  const opening = flood?.querySelector<HTMLElement>('.opening') ?? null;
+  const facadeImg = q<HTMLImageElement>('.facade'), doorImg = q<HTMLImageElement>('.door-img');
   if (section && !calm) {
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -270,15 +279,10 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
     io.observe(section);
   }
 
-  if (section && camera && stage && clip && !calm) {
-    const $ = <T extends HTMLElement>(sel: string) => section.querySelector<T>(sel)!;
+  if (section && camera && stage && clip && dim && curtainDim && comein && flood && opening && shine && seam && facadeImg && doorImg && !calm) {
     const all = (sel: string) => [...section.querySelectorAll<HTMLElement>(sel)];
     const lamps = all('[data-lamp]'), chars = all('[data-ch]'), subs = all('[data-sub]'), plainSubs = all('.sign-sub:not([data-sub]), .sign-addr:not([data-sub])'), reflects = all('[data-reflect]');
-    const dim = $('[data-dim]'), curtainDim = $('[data-curtain-dim]');
     const route = section.querySelector<SVGPathElement>('[data-route]');
-    const comein = $('[data-comein]'), flood = $('[data-flood]');
-    const opening = flood.querySelector<HTMLElement>('.opening')!;
-    const shine = $('[data-shine]'), seam = $('[data-seam]');
     const rail = document.querySelector<HTMLElement>('.rail'), navBook = document.querySelector<HTMLElement>('.nav-book'), header = document.querySelector<HTMLElement>('header.bar');
     section.classList.add('is-live');
 
@@ -329,10 +333,13 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
     let interacted = false, near = false, streetDecoded = false, clipReady = false;
     let want: Cut | null = null, req = 0, poll = 0, backoff = 2000;
     let front: Rect = cam, frame = { w: 1, h: 1 }, count = 1;
+    // Save-Data or a 2G link: never fetch the clip; the scene stays on the lit front (the gated path).
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const thin = !!conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g';
     const dropClip = () => { clipReady = false; clearInterval(poll); section.classList.remove('is-clip-ready', 'is-clip-full'); };
     const load = (retry = false) => {
       const c = cutNow();
-      if (!interacted || !near || c === want) return;
+      if (thin || !interacted || !near || c === want) return;
       if (!retry) backoff = 2000; // a new cut (or a fresh approach) starts the backoff again
       const my = ++req;
       want = c; dropClip(); now();
@@ -366,6 +373,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
     events.forEach((e) => addEventListener(e, first, { passive: true }));
     new IntersectionObserver(([e]) => {
       near = e.isIntersecting;
+      section.classList.toggle('is-near', near); // layers are promoted only while near
       if (near) load();
       else if (want) { req++; want = null; player.free(); dropClip(); }
     }, { rootMargin: '300% 0px' }).observe(section);
@@ -421,7 +429,8 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
       }
 
       // The bar light blooms into the story's paper; the heading is up by .92 and held to the end.
-      show(flood, bloom > 0.001, 'grid'); set(flood, 'opacity', bloom.toFixed(3));
+      // Hidden by opacity only, so the heading stays in the accessibility tree.
+      set(flood, 'opacity', bloom.toFixed(3));
       set(opening, 'opacity', range(real, 0.86, 0.92).toFixed(3));
       // The route line draws down from the opening toward the voyage over the last beat.
       if (route) set(route as unknown as HTMLElement, 'stroke-dashoffset', (1 - range(real, 0.9, 1)).toFixed(3));
@@ -457,7 +466,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
     new ResizeObserver(remeasure).observe(stage);
     new ResizeObserver(() => { secTop = section.getBoundingClientRect().top + scrollY; kick(); }).observe(document.body);
     addEventListener('pageshow', (e) => { if (e.persisted) { measure(); now(); } });
-    Promise.all([$<HTMLImageElement>('.facade'), $<HTMLImageElement>('.door-img')].map((img) => img.decode().catch(() => {})))
+    Promise.all([facadeImg, doorImg].map((img) => img.decode().catch(() => {})))
       .then(() => { streetDecoded = true; now(); });
     now();
     // Reloaded mid-page or arrived by a link: already in or past the scene counts as the first interaction.

@@ -20,6 +20,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { isPaused } from "@/lib/motion-tokens";
 
 /** The order the flaps are printed in. A tile can only flip forward. */
 const CHARSET = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:.-/&!?";
@@ -282,11 +283,15 @@ export default function SplitFlapText({
       return;
     }
     const id = window.setInterval(
-      () => setIndex((i) => (i + 1) % words.length),
+      () => {
+        // WCAG 2.2.2: no auto-advance under Pause motion or reduced motion.
+        if (isPaused() || reduceMotion) return;
+        setIndex((i) => (i + 1) % words.length);
+      },
       interval
     );
     return () => window.clearInterval(id);
-  }, [text, words.length, interval]);
+  }, [text, words.length, interval, reduceMotion]);
 
   const value = clean(text ?? words[index] ?? "");
   const size =

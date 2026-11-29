@@ -65,6 +65,7 @@
     --ring-width: 3px;
     --ring-offset: 3px;
     --disabled-opacity: 0.45;
+    --scrim: rgb(26 23 20 / 0.6); /* modal backdrop: ink-deep at 60% */
 
     /* ---- Elevation: print-like hard offsets only. No blurred shadows (they repaint in scroll scenes). ---- */
     --lift-1: 3px 3px 0 rgb(26 23 20 / 0.35);

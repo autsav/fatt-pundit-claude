@@ -90,12 +90,16 @@ const clampLead = (l: Lenis, dy: number, max: number) => {
 };
 // The home voyage paces the wheel only: touch there stays native (compositor-driven), as docs/MOTION.md
 // promises. Taking a phone's swipe over in JS left the screen trailing the finger and stuttered the scene.
+// Story scenes join it while the page is CSS scroll-snapping (phones): Lenis can't do snap, so driving
+// scrollTo every frame there fights the snap points. The native swipe + snap handle it instead.
 const TOUCH_NATIVE = 'section.voyage';
 let zones: Array<[number, number, boolean]> = [];
 const measureZones = () => {
+  const snapping = getComputedStyle(document.documentElement).scrollSnapType !== 'none';
   zones = [...document.querySelectorAll(PACED)].map((el) => {
     const r = el.getBoundingClientRect();
-    return [r.top + scrollY, r.bottom + scrollY, !el.matches(TOUCH_NATIVE)] as [number, number, boolean];
+    const native = el.matches(TOUCH_NATIVE) || (snapping && !!el.querySelector('.scene-snap'));
+    return [r.top + scrollY, r.bottom + scrollY, !native] as [number, number, boolean];
   });
 };
 const inStory = (y: number, touch = false) => {
