@@ -65,7 +65,7 @@ const words = chapter.title.split(' ');
 ---
 
 <div class="story-scenes">
-  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="490vh" hPhone="360vh" beats={18}>
+  <StoryScene label={chapter.label} sr={`${firstSentence(sohoPanel.scene)} ${firstSentence(garden.scene)}`} h="490vh" hPhone="360vh" beats={10}>
     <div class="layer fx scene-title lo-title">
       <header class="ch-head">
         <p class="ch-no">Chapter {NUMBER_WORDS[index]}</p>
@@ -77,10 +77,10 @@ const words = chapter.title.split(' ');
     <div class="lo-cd"><RouteChart id="london" legs={[{ lane: 'leg2', from: 4, to: 15 }]}
       places={[{ at: 'kolkata', name: 'Calcutta', lands: 5, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 16, side: 'left', sidePhone: 'right' }]}
       focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[19.8, 20.4]} /></div>
-    <!-- Phones: the same chart on the beat clock (N=18): draws 0.5-3.5, London lands 3.5, out 4.1-4.3 as the sky comes in, inside the wipe (3.2-5.2, holding 4.04-4.36). -->
-    <div class="lo-cp"><RouteChart id="london-p" legs={[{ lane: 'leg2', from: 2.78, to: 19.44 }]}
-      places={[{ at: 'kolkata', name: 'Calcutta', lands: 8.33, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 19.44, side: 'left', sidePhone: 'right' }]}
-      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[22.78, 23.89]} /></div>
+    <!-- Phones: the same chart on the beat clock (N=10): draws 1-2 (leg 10-20% of track), Calcutta lands 1, London lands 2, out 2.45-2.55 as the sky comes in, inside the wipe (2-3, holding 2.42-2.58). -->
+    <div class="lo-cp"><RouteChart id="london-p" legs={[{ lane: 'leg2', from: 10, to: 20 }]}
+      places={[{ at: 'kolkata', name: 'Calcutta', lands: 10, side: 'right', sidePhone: 'left' }, { at: 'london', name: 'London', lands: 20, side: 'left', sidePhone: 'right' }]}
+      focus={[568, 683]} zoom={0.791} zoomMaxH={1.266} y={50} zoomPhone={1.226} yPhone={42} focusPhone={[507.5, 646]} out={[24.5, 25.5]} /></div>
 
     <!-- One stage-sized box (a size container, so cq units are the stage's) holds the whole shopfront group, the rain, the room and the prints. -->
     <div class="lo-st" aria-hidden="true">
@@ -328,54 +328,53 @@ const words = chapter.title.split(' ');
     .lo-plate { left: 4%; width: calc(var(--c) * 34); font-size: calc(var(--c) * 2.4); top: calc(var(--c) * 7.5); }
     .lo-bubble { left: 5%; bottom: calc(var(--floor) + 2%); }
   }
-  /* PHONES, the beat clock. 18 beats; 1 beat = 1/18 of the track (--p). Entrance 1 beat, exit 0.5, at most 2 movers start per beat.
-       0-1 title lifts. 0.5-3.5 the chart draws Calcutta to London; out 4-5 as the sky comes in (a crossfade, no cut)
-       4-5 sky; 5-6 neighbours (2); 6-7 pavement + shopfront (2); 7-8 awning + rain (2); 8-9 plate + blade sign (2)
-       9-10 shade lifts + FATT PUNDIT lights (2); 10-11 halo + door (2); 11-12 doorway glow + light wedge (2)
-       12-14 the camera pushes in (ease-in-out), bloom 12.5-13.5, the group is gone under it 13.5-14, the bloom clears 14-15
-       13-14 the room fades in under the light, settling to 17; 14-16 the strings; 15-16 prints 1+2 (2); 16-17 prints 3+4 (2), each tag by +1.6
-       Captions: Pundit's line 1-2 (holds 2 beats), the Soho one 4-5 (holds 7), the Garden one 12-13 (holds 4, to the end, no exit). */
+  /* PHONES, the beat clock. 10 beats; 1 beat = 1/10 of the track (--p): one swipe, one story moment.
+       0->1 title lifts, Calcutta stamps, chart starts drawing; 1->2 the token reaches London (chart out 2.45-2.55)
+       2->3 wipe + sky + caption 1; 3->4 street builds (neighbours, shopfront, pavement, rain)
+       4->5 awning, plate, blade sign, shade lifts + FATT PUNDIT lights starts; 5->6 lights (halo)
+       6->7 door opens, doorway glow + wedge; 7->8 push into the room (bloom, group gone, room fades in, caption 2)
+       8->9 string + prints 1-2; 9->10 prints 3-4 (tags land by +0.4) */
   @media (max-width: 599px) {
-    .story-scenes { --p: calc(100% / 18); }
+    .story-scenes { --p: calc(100% / 10); }
     .lo-cd, .lo-bubble { display: none; }
     .lo-capB { display: block; }
     .lo-st { --F: min(100cqw, 70cqh); --Hp: 10cqh; --sh: 0px; }
     .lo-title { --from: 0%; --to: calc(1 * var(--p)); }
     .lo-title .tl { --out-from: calc(0.1 * var(--p) + var(--i, 0) * 0.1 * var(--p)); --out-to: calc(0.9 * var(--p) + var(--i, 0) * 0.1 * var(--p)); }
-    .lo-sf { --from: calc(12 * var(--p)); --to: calc(14 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
+    .lo-sf { --from: calc(7 * var(--p)); --to: calc(7.8 * var(--p)); --out-from: calc(7.55 * var(--p)); --out-to: calc(7.8 * var(--p)); }
     .story-scenes .lo-sf.fx { animation-timing-function: cubic-bezier(.65, 0, .35, 1), var(--ease-leave); }
-    .lo-wipe { --from: calc(3.2 * var(--p)); --to: calc(5.2 * var(--p)); }
-    .lo-sky { --from: calc(4.1 * var(--p)); --to: calc(4.3 * var(--p)); }
-    .lo-fg { left: -50vw; width: 200vw; --from: calc(4.2 * var(--p)); --to: calc(13.5 * var(--p)); --out-from: calc(13.5 * var(--p)); --out-to: calc(14 * var(--p)); }
-    .lo-nb { --from: calc(5 * var(--p)); --to: calc(6 * var(--p)); }
-    .lo-front { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
-    .lo-pave { --from: calc(6 * var(--p)); --to: calc(7 * var(--p)); }
-    .lo-aw { --from: calc(7 * var(--p)); --to: calc(8 * var(--p)); }
-    .lo-plate { --from: calc(8 * var(--p)); --to: calc(9 * var(--p)); }
-    .lo-arm { --from: calc(8 * var(--p)); --to: calc(8.5 * var(--p)); }
-    .lo-blade { --from: calc(8 * var(--p)); --to: calc(9.5 * var(--p)); }
-    .lo-shade { --from: calc(9 * var(--p)); --to: calc(10 * var(--p)); }
-    .lo-lit { --from: calc((9 + var(--k) * 0.05) * var(--p)); --to: calc(var(--from) + 0.5 * var(--p)); }
-    .lo-lit.lo-flick { --to: calc(var(--from) + 0.65 * var(--p)); }
-    .lo-halo { --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); }
-    .lo-door { --from: calc(10 * var(--p)); --to: calc(11 * var(--p)); }
-    .lo-dglow { --from: calc(11 * var(--p)); --to: calc(12 * var(--p)); }
-    .lo-wedge { --from: calc(11 * var(--p)); --to: calc(12 * var(--p)); }
-    .lo-rain-gate { animation-range: contain calc(7 * var(--p)) contain calc(13.5 * var(--p)); }
-    .lo-rain-wrap { --from: calc(7 * var(--p)); --to: calc(8 * var(--p)); --out-from: calc(13 * var(--p)); --out-to: calc(13.5 * var(--p)); }
-    .lo-bloom { --from: calc(12.5 * var(--p)); --to: calc(13.5 * var(--p)); --out-from: calc(14 * var(--p)); --out-to: calc(15 * var(--p)); }
-    .lo-in-w { --from: calc(13 * var(--p)); --to: calc(14 * var(--p)); }
-    .lo-in-w::after { animation-range: contain calc(13 * var(--p)) contain calc(13.5 * var(--p)); }
-    .lo-in { --s0: 1.12; --s1: 1.04; --from: calc(13 * var(--p)); --to: calc(17 * var(--p)); }
+    .lo-wipe { --from: calc(2 * var(--p)); --to: calc(3 * var(--p)); }
+    .lo-sky { --from: calc(2.45 * var(--p)); --to: calc(2.55 * var(--p)); }
+    .lo-fg { left: -50vw; width: 200vw; --from: calc(2.55 * var(--p)); --to: calc(7.6 * var(--p)); --out-from: calc(7.6 * var(--p)); --out-to: calc(8 * var(--p)); }
+    .lo-nb { --from: calc(3 * var(--p)); --to: calc(3.7 * var(--p)); }
+    .lo-front { --from: calc(3.3 * var(--p)); --to: calc(4 * var(--p)); }
+    .lo-pave { --from: calc(3.3 * var(--p)); --to: calc(4 * var(--p)); }
+    .lo-aw { --from: calc(4 * var(--p)); --to: calc(4.5 * var(--p)); }
+    .lo-plate { --from: calc(4.3 * var(--p)); --to: calc(4.8 * var(--p)); }
+    .lo-arm { --from: calc(4.5 * var(--p)); --to: calc(4.75 * var(--p)); }
+    .lo-blade { --from: calc(4.4 * var(--p)); --to: calc(5 * var(--p)); }
+    .lo-shade { --from: calc(5 * var(--p)); --to: calc(5.8 * var(--p)); }
+    .lo-lit { --from: calc((5.1 + var(--k) * 0.04) * var(--p)); --to: calc(var(--from) + 0.4 * var(--p)); }
+    .lo-lit.lo-flick { --to: calc(var(--from) + 0.5 * var(--p)); }
+    .lo-halo { --from: calc(5.4 * var(--p)); --to: calc(6 * var(--p)); }
+    .lo-door { --from: calc(6 * var(--p)); --to: calc(6.7 * var(--p)); }
+    .lo-dglow { --from: calc(6.3 * var(--p)); --to: calc(7 * var(--p)); }
+    .lo-wedge { --from: calc(6.3 * var(--p)); --to: calc(7 * var(--p)); }
+    .lo-rain-gate { animation-range: contain calc(3.4 * var(--p)) contain calc(7.6 * var(--p)); }
+    .lo-rain-wrap { --from: calc(3.6 * var(--p)); --to: calc(4 * var(--p)); --out-from: calc(7.2 * var(--p)); --out-to: calc(7.6 * var(--p)); }
+    .lo-bloom { --from: calc(7.15 * var(--p)); --to: calc(7.55 * var(--p)); --out-from: calc(7.75 * var(--p)); --out-to: calc(8 * var(--p)); }
+    .lo-in-w { --from: calc(7.4 * var(--p)); --to: calc(7.7 * var(--p)); }
+    .lo-in-w::after { animation-range: contain calc(7.4 * var(--p)) contain calc(7.6 * var(--p)); }
+    .lo-in { --s0: 1.12; --s1: 1.04; --from: calc(7.4 * var(--p)); --to: calc(10 * var(--p)); }
     .story-scenes .lo-in.fx { animation-timing-function: var(--ease-land); }
-    .lo-str { --from: calc(14 * var(--p)); --to: calc(15 * var(--p)); }
-    .lo-str2 { --from: calc(15 * var(--p)); --to: calc(16 * var(--p)); }
-    .lo-slide { --from: calc((14 + var(--rw)) * var(--p)); --to: calc(var(--from) + 1 * var(--p)); }
-    .lo-pend { --from: calc((14 + var(--rw)) * var(--p)); --to: calc(var(--from) + 1.6 * var(--p)); }
-    .lo-tag { --from: calc((15 + var(--rw)) * var(--p)); --to: calc(var(--from) + 0.6 * var(--p)); }
-    .lo-capB { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: calc(4 * var(--p)); --out-to: calc(4.5 * var(--p)); }
-    .lo-cap1 { --from: calc(4 * var(--p)); --to: calc(5 * var(--p)); --out-from: calc(12 * var(--p)); --out-to: calc(12.5 * var(--p)); }
-    .lo-cap2 { --from: calc(12 * var(--p)); --to: calc(13 * var(--p)); --out-from: 150%; --out-to: 160%; }
-    .lo-cplate { --from: calc(1 * var(--p)); --to: calc(2 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .lo-str { --from: calc(8 * var(--p)); --to: calc(8.3 * var(--p)); }
+    .lo-str2 { --from: calc(9 * var(--p)); --to: calc(9.3 * var(--p)); }
+    .lo-slide { --from: calc((7.2 + var(--rw)) * var(--p)); --to: calc(var(--from) + 0.6 * var(--p)); }
+    .lo-pend { --from: calc((7.2 + var(--rw)) * var(--p)); --to: calc(var(--from) + 0.8 * var(--p)); }
+    .lo-tag { --from: calc((7.6 + var(--rw)) * var(--p)); --to: calc(var(--from) + 0.4 * var(--p)); }
+    .lo-capB { --from: calc(1 * var(--p)); --to: calc(1.7 * var(--p)); --out-from: calc(2 * var(--p)); --out-to: calc(2.4 * var(--p)); }
+    .lo-cap1 { --from: calc(2.4 * var(--p)); --to: calc(3 * var(--p)); --out-from: calc(7 * var(--p)); --out-to: calc(7.3 * var(--p)); }
+    .lo-cap2 { --from: calc(7 * var(--p)); --to: calc(8 * var(--p)); --out-from: 150%; --out-to: 160%; }
+    .lo-cplate { --from: calc(1 * var(--p)); --to: calc(1.7 * var(--p)); --out-from: 150%; --out-to: 160%; }
   }
 </style>

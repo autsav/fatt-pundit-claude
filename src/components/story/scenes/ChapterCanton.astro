@@ -52,11 +52,11 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
     </div>
   </StoryScene>
 
-  <StoryScene label="At sea" sr="A night chart of the sea route: a line is drawn from Guangdong in China to Calcutta in India, with a small ship at its head." h="260vh" hPhone="205vh" beats={9}>
-    <!-- Phone score, 9 beats of 11.11%: cap in 0-1 (holds to the end), water out 0-1, route 1-7, Guangdong stamp 1, Calcutta stamp 8, bubble in 3-4, holds 2, out 6-6.5. -->
+  <StoryScene label="At sea" sr="A night chart of the sea route: a line is drawn from Guangdong in China to Calcutta in India, with a small ship at its head." h="260vh" hPhone="205vh" beats={1}>
+    <!-- Phone score, 1 beat: ONE swipe sails Guangdong to Calcutta. Water out and cap in 0-15%, Guangdong stamp 8%, route 10-86%, bubble up over 30-84% (mid-voyage), Calcutta stamp 92%. -->
     <!-- Leg 1 on the night chart, framed above the harbour-water strip: the noodle draws Guangdong to Calcutta. -->
-    <RouteChart id="canton" legs={[{ lane: 'leg1', from: 11.11, to: 77.78 }]}
-      places={[{ at: 'canton', name: 'Guangdong', lands: 11.11, side: 'right', sidePhone: 'left' }, { at: 'kolkata', name: 'Calcutta', lands: 88.89, side: 'left' }]}
+    <RouteChart id="canton" legs={[{ lane: 'leg1', from: 10, to: 86 }]}
+      places={[{ at: 'canton', name: 'Guangdong', lands: 8, side: 'right', sidePhone: 'left' }, { at: 'kolkata', name: 'Calcutta', lands: 92, side: 'left' }]}
       focus={[1000, 855]} zoom={1.7} zoomMaxH={2.72} y={48} zoomPhone={3.97} yPhone={40} focusPhone={[1051, 800]}>
       <!-- The line comes from the token riding the noodle (Pundit and Fatt), so it is never from nobody. -->
       {atSea.bubbles?.slice(0, 1).map((b) => (
@@ -118,8 +118,8 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
   /* The ship's horn, over the stern (the group's top right), as the ship arrives: beat 1-2 in, holds a beat, out over 3-3.5, before the bubble is up. */
   .sh-sfx { right: -34%; top: -16%; rotate: 6deg; --from: 36%; --to: 41%; --out-from: 50%; --out-to: 54%; }
 
-  /* Scene 2, at sea, 9 beats (1 beat = 11.11%): the caption rises over beat 0-1 and stays; the harbour strip fades out 0-1; the noodle draws
-     leg 1 over beats 1-7 (11.11-77.78%) with the small ship at its head; Guangdong's stamp lands at 1, Calcutta's at 8. */
+  /* Scene 2, at sea: the caption rises and stays; the harbour strip fades out; the noodle draws leg 1 over 10-86% with the small ship
+     at its head; Guangdong's stamp lands at 8%, Calcutta's at 92%. Phones play it as ONE beat, so one swipe takes the tiger to Calcutta. */
   /* The chart (RouteChart, leg 1) is the night; the harbour-water strip below it fades out as night falls, so the chart fills the stage. */
   .ss-water { --o0: 1; --o1: 0; --from: 10%; --to: 30%; }
   .ss-compass { right: var(--gutter); top: calc(var(--top) + 8px); width: clamp(56px, 6vw, 96px); height: auto; --r1: 180deg; }
@@ -130,7 +130,7 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
   .ss-bubble { left: 0; top: 0; translate: -32px calc(-100% - max(32px, 3vw) - 8px); max-width: min(60vw, 220px); --from: 29%; --to: 32%; --out-from: 64%; --out-to: 72%; }
 
   @media (max-width: 599px) {
-    /* Phone score in beats (the comments above): scene 1 is 5 beats of 20%, scene 2 is 9 of 11.11%. Wider screens keep their ranges. */
+    /* Phone score in beats (the comments above): scene 1 is 5 beats of 20%, scene 2 is 1 beat. Wider screens keep their ranges. */
     .sh-ship { --from: 0%; --to: 20%; }
     .sh-compass { --from: 40%; --to: 80%; }
     .sh-cap1 { --from: 0%; --to: 20%; --out-from: 80%; --out-to: 90%; }
@@ -139,10 +139,11 @@ const shipSizes = '(max-width: 599px) 92vw, min(44vw, 620px)';
     .sh-fatt { bottom: 18.5%; --from: 20%; --to: 40%; }
     .sh-bubble { --from: 60%; --to: 80%; --out-from: 80%; --out-to: 90%; }
     .sh-sfx { --from: 20%; --to: 40%; --out-from: 60%; --out-to: 70%; }
-    .ss-water { --from: 0%; --to: 11.11%; }
-    .ss-cap { --from: 0%; --to: 11.11%; }
-    .ss-cp { --from: 0%; --to: 11.11%; }
-    .ss-bubble { --from: 33.33%; --to: 44.44%; --out-from: 66.67%; --out-to: 72.22%; }
+    .ss-water { --from: 0%; --to: 15%; }
+    .ss-cap { --from: 0%; --to: 15%; }
+    .ss-cp { --from: 0%; --to: 15%; }
+    /* Pops mid-voyage and goes before Calcutta's stamp lands where it sits (above the token). */
+    .ss-bubble { --from: 30%; --to: 38%; --out-from: 76%; --out-to: 84%; }
     /* Phones: the horn rides above the sails, clear of Fatt's bubble (the bubble sits over the bow, left). */
     .sh-sfx { right: 2%; top: -38%; }
     /* Phones: the compass moves to the right edge, above the water, clear of the bow and Fatt (left of the ship). */
