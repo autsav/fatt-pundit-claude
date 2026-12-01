@@ -54,4 +54,37 @@ const snaps = beats === undefined ? [] : [...Array.from({ length: Math.floor(bea
     );
     scenes.forEach((s) => warm.observe(s));
   }
+
+  // Hand-overs (phones, while the page snaps to beats): between one stage's last beat and the next stage's first
+  // there is about a screen of scroll with no snap point, so a swipe could come to rest with two stages half on
+  // screen. When the scroll settles in one, finish the hand-over the way the reader was going.
+  if (scenes.length) {
+    const root = document.documentElement;
+    let lastY = scrollY, dir = 1, touching = false;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    // Without scrollend, a finger lifted after a still pause sends no scroll event, so arm the settle here too.
+    const lift = () => { touching = false; if (!('onscrollend' in window)) { clearTimeout(idle); idle = setTimeout(settle, 160); } };
+    addEventListener('touchend', lift, { passive: true });
+    addEventListener('touchcancel', lift, { passive: true });
+    const settle = () => {
+      if (touching || getComputedStyle(root).scrollSnapType === 'none') return;
+      const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const last = scenes[scenes.length - 1].getBoundingClientRect();
+      // Every beat, then the point where the last stage has gone and the page below has the screen.
+      const stops = [...document.querySelectorAll('.scene-snap')].map((e) => e.getBoundingClientRect().top).concat(last.bottom).map((t) => t + scrollY - pad);
+      const y = scrollY;
+      const a = Math.max(...stops.filter((s) => s <= y + 1));
+      const b = Math.min(...stops.filter((s) => s >= y - 1));
+      // Outside the stages, on a stop, or between two beats (the browser's own snap handles those): leave it.
+      if (!isFinite(a) || !isFinite(b) || b - a < innerHeight * 0.6 || y - a < 2 || b - y < 2) return;
+      scrollTo({ top: dir > 0 ? b : a, behavior: 'smooth' });
+    };
+    addEventListener('scroll', () => {
+      // Sub-pixel settling (Lenis syncing to the native scroll) must not flip the reader's direction.
+      if (Math.abs(scrollY - lastY) > 2) { dir = Math.sign(scrollY - lastY); lastY = scrollY; }
+      if (!('onscrollend' in window)) { clearTimeout(idle); idle = setTimeout(settle, 160); }
+    }, { passive: true });
+    addEventListener('scrollend', settle);
+  }
 </script>
