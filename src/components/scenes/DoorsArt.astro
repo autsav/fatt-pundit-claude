@@ -1,0 +1,212 @@
+---
+// The drawn front of 6 Maiden Lane, Covent Garden: a screenprint poster at night (flat colour, gold
+// keylines, amber glass, flat lamp light). Traced from src/assets/images/covent-garden/front/facade-g.webp,
+// in its own units (the photo scaled to 1000 × 754: the front spans x 78–937, y 28–692).
+// One drawing, two framings: wide (2.4:1, the street runs off both sides) and tall (portrait phones:
+// the upper floor and roofline above, cobbles below). Both carry the same hooks for the scene script:
+// .art-fill (flat shapes), .art-line (gold keylines, pathLength 1), .art-light (lamps and cones),
+// [data-front], [data-doorway], [data-leaf]. Shown at rest here (lines drawn, colour in, lights on).
+// Scene-local shades (set on .doors in Doors.astro): --door-red-dark (panels), --door-glass (lit glass).
+// Design: tasks/2026-12-02-door-drawn-design.md.
+type Box = [number, number, number, number];
+const box = ([x, y, width, height]: Box) => ({ x, y, width, height });
+
+// Framings, in drawing units: [x, y, w, h]. Doors.astro sizes the camera to the same boxes.
+const views = [
+  { key: 'wide', vb: [-512.5, -20, 2040, 850] },
+  { key: 'tall', vb: [30, -770, 955, 1910] },
+] as const;
+
+const lamps = [340, 509, 681];
+// Shopfront glazing (amber), traced.
+const transoms: Box[] = [[172, 256, 166, 82], [360, 256, 142, 82], [517, 256, 142, 82], [703, 256, 142, 82]];
+const windows: Box[] = [[360, 352, 142, 240], [517, 352, 142, 240]];
+const risers: Box[] = [[360, 600, 142, 82], [517, 600, 142, 82]];
+// The two first-floor sashes (six over six): left lit, right dark.
+const sashes = [{ x: 252, lit: true }, { x: 598, lit: false }];
+const sashBars = (x: number) => `M${x + 50} -292h4v318h-4ZM${x + 104} -292h4v318h-4ZM${x + 8} -215h144v4H${x + 8}ZM${x + 8} -55h144v4H${x + 8}Z`;
+// Neighbours: dark doors and shop windows either side, upper windows above.
+const nDoors: Box[] = [[-48, 262, 112, 430], [-610, 262, 112, 430], [966, 262, 112, 430], [1530, 262, 112, 430]];
+const nShops: Box[] = [[-430, 220, 300, 380], [1120, 220, 300, 380]];
+const nUpper: Box[] = [[-330, -300, 160, 334], [-760, -300, 160, 334], [1180, -300, 160, 334], [1610, -300, 160, 334]];
+// Inside the windows, one shade darker than the glass: pendant lamps, a back bar, a table and two chairs each.
+const pendants = [398, 464, 555, 621];
+const tables = [431, 588];
+---
+{views.map(({ key, vb }) => (
+  <svg class={`art art-${key}`} viewBox={vb.join(' ')} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id={`${key}-brick`} width="52" height="18" patternUnits="userSpaceOnUse">
+        <path d="M0 0H52V1.6H0ZM0 9H52V10.6H0ZM0 0H1.6V9H0ZM26 9H27.6V18H26Z" class="mortar" />
+      </pattern>
+      <pattern id={`${key}-cobble`} width="68" height="40" patternUnits="userSpaceOnUse">
+        <path d="M2 2h30v16H2ZM36 2h30v16H36ZM-15 22h30v16h-30ZM19 22h30v16H19ZM53 22h30v16H53Z" class="cobble" />
+      </pattern>
+      <pattern id={`${key}-dentil`} width="14" height="10" patternUnits="userSpaceOnUse">
+        <rect width="7" height="10" class="dk" />
+      </pattern>
+    </defs>
+
+    <g class="art-fill">
+      <!-- Night sky, the three rooflines, brick, the street. -->
+      <rect x="-3000" y="-3000" width="7000" height="6000" class="sky" />
+      <rect x="-3000" y="-380" width="3062" height="1072" class="brick" />
+      <rect x="954" y="-520" width="3046" height="1212" class="brick" />
+      <rect x="60" y="-440" width="896" height="1132" class="brick" />
+      <rect x="-3000" y="-520" width="7000" height="1212" fill={`url(#${key}-brick)`} />
+      <rect x="-3000" y="-3000" width="3062" height="2620" class="sky" />
+      <rect x="62" y="-3000" width="892" height="2560" class="sky" />
+      <rect x="954" y="-3000" width="3046" height="2480" class="sky" />
+      <path d="M150 -440V-530h90v90ZM760 -440V-530h90v90Z" class="brick" />
+      <path d="M160 -548h18v18h-18ZM192 -552h18v22h-18ZM222 -546h12v16h-12ZM772 -550h18v20h-18ZM804 -546h14v16h-14ZM830 -552h12v22h-12Z" class="soot" />
+      <path d="M56 -452h904v14H56ZM-3000 -392h3064v12H-3000ZM950 -532h3050v12H950Z" class="soot" />
+      <rect x="944" y="-520" width="14" height="1212" class="soot" />
+      <rect x="-3000" y="692" width="7000" height="3000" class="street" />
+      <rect x="-3000" y="700" width="7000" height="3000" fill={`url(#${key}-cobble)`} />
+
+      <!-- The neighbours (dark, plain: the front is the only lit thing on the lane). -->
+      {nUpper.map((b) => <rect {...box(b)} class="nb-glass" />)}
+      {nShops.map(([x, y, w, h]) => <><rect x={x - 12} y={y - 12} width={w + 24} height={h + 104} class="nb-frame" /><rect {...box([x, y, w, h])} class="nb-glass" /><rect x={x + w / 2 - 4} y={y} width="8" height={h} class="nb-frame" /></>)}
+      {nDoors.map(([x, y, w, h]) => <><rect x={x - 10} y={y - 150} width={w + 20} height={h + 150} class="nb-frame" /><rect x={x} y={y - 140} width={w} height="126" class="nb-glass" /><rect {...box([x, y, w, h])} class="nb-door" /><rect x={x + 14} y={y + 18} width={w - 28} height="170" class="nb-frame" /><rect x={x + 14} y={y + 212} width={w - 28} height="190" class="nb-frame" /></>)}
+
+      <!-- First floor: two sash windows on stone sills. -->
+      {sashes.map(({ x, lit }) => <><rect x={x - 8} y="-322" width="176" height="22" class="stone" /><rect x={x} y="-300" width="160" height="334" class="sash" /><rect x={x + 8} y="-292" width="144" height="318" class={lit ? 'gl' : 'nb-glass'} /><path d={sashBars(x)} class="sash-bar" /><rect x={x + 4} y="-138" width="152" height="10" class="sash" /><rect x={x - 14} y="34" width="188" height="13" class="stone" /></>)}
+
+      <g data-front>
+        <!-- Cornice: lead flashing, moulding, dentils; scroll consoles over the pilasters. -->
+        <rect x="120" y="55" width="775" height="15" class="slate" />
+        <rect x="125" y="70" width="765" height="622" class="red" />
+        <rect x="128" y="96" width="759" height="12" fill={`url(#${key}-dentil)`} />
+        <path d="M80 74V50Q80 28 102 28Q125 28 125 50V74ZM890 74V50Q890 28 912 28Q935 28 935 50V74Z" class="red" />
+        <path d="M78 72h50v40H78ZM887 72h50v40h-50Z" class="red" />
+        <!-- Pilasters with plinths. -->
+        <path d="M86 110h44v462H86ZM885 110h44v462h-44Z" class="red" />
+        <path d="M82 570h52v122H82ZM881 570h52v122h-52Z" class="red" />
+        <!-- The projecting sign bracket (blank), the keypad and the entry phone. -->
+        <rect x="92" y="122" width="26" height="80" class="stone" />
+        <rect x="133" y="467" width="22" height="34" class="slate" />
+        <rect x="860" y="428" width="25" height="50" class="slate" />
+        <path d="M865 448h15v4h-15ZM865 456h15v4h-15ZM865 464h15v4h-15Z" class="soot" />
+
+        <!-- Glass: transom row, the two windows with the room inside, stall risers. -->
+        {transoms.map((b) => <rect {...box(b)} class="gl" />)}
+        {windows.map((b) => <rect {...box(b)} class="gl" />)}
+        <g class="inside">
+          {pendants.map((x) => <path d={`M${x - 1} 352h2v34h-2ZM${x - 14} 398q14-14 28 0Z`} />)}
+          <path d="M366 430h130v5H366ZM523 430h130v5H523ZM366 462h130v5H366ZM523 462h130v5H523Z" />
+          <path d="M374 416h6v14h-6ZM388 412h6v18h-6ZM404 418h6v12h-6ZM448 414h6v16h-6ZM470 410h6v20h-6ZM536 414h6v16h-6ZM560 418h6v12h-6ZM600 412h6v18h-6ZM626 416h6v14h-6ZM642 410h6v20h-6ZM380 448h8v14h-8ZM470 446h8v16h-8ZM544 448h8v14h-8ZM618 446h8v16h-8Z" />
+          {tables.map((x) => <path d={`M${x - 34} 522h68v6h-68ZM${x - 3} 528h6v64h-6ZM${x - 16} 586h32v6h-32ZM${x - 58} 532v60h4v-28h18v28h4v-36h-22v-24ZM${x + 58} 532v60h-4v-28h-18v28h-4v-36h22v-24Z`} />)}
+        </g>
+        {risers.map(([x, y, w, h]) => <><rect {...box([x, y, w, h])} class="dk" /><rect x={x + 14} y={y + 14} width={w - 28} height={h - 28} class="red" /></>)}
+
+        <!-- The doorway behind the left leaf: warm light from the room. -->
+        <rect x="170" y="354" width="170" height="330" class="gl" data-doorway />
+
+        <!-- The red door: tall light, letterbox, knobs, number 6, the stone step. -->
+        <rect x="698" y="352" width="157" height="306" class="red" />
+        <rect x="748" y="372" width="90" height="120" class="dk" />
+        <rect x="748" y="566" width="90" height="76" class="dk" />
+        <rect x="700" y="362" width="34" height="180" class="gl" />
+        <rect x="750" y="518" width="59" height="24" class="au" />
+        <rect x="756" y="526" width="47" height="8" class="soot" />
+        <circle cx="709" cy="552" r="4.5" class="au" />
+        <circle cx="709" cy="566" r="4.5" class="au" />
+        <text x="793" y="448" text-anchor="middle" class="house-no">6</text>
+        <rect x="698" y="658" width="157" height="34" class="stone" />
+
+        <!-- Brass goosenecks: the shades. -->
+        {lamps.map((x) => <path d={`M${x - 10} 112Q${x} 104 ${x + 10} 112L${x + 34} 132Q${x} 140 ${x - 34} 132Z`} class="au" />)}
+      </g>
+      {/* Warm light thrown on the cobbles by the windows (flat, semi-opaque). */}
+      <path d="M357 692H662L700 760H322Z" class="spill" />
+    </g>
+
+    <g class="art-line">
+      <path pathLength="1" d="M120 55H895M120 70H895M125 84H890M128 110H887" />
+      <path pathLength="1" d="M80 74V50Q80 28 102 28Q125 28 125 50V74M890 74V50Q890 28 912 28Q935 28 935 50V74" />
+      <path pathLength="1" d="M93 50a9 9 0 1 1 18 0M903 50a9 9 0 1 1 18 0" />
+      <rect pathLength="1" x="78" y="72" width="50" height="40" />
+      <rect pathLength="1" x="887" y="72" width="50" height="40" />
+      <rect pathLength="1" x="86" y="110" width="44" height="462" />
+      <rect pathLength="1" x="885" y="110" width="44" height="462" />
+      <rect pathLength="1" x="82" y="570" width="52" height="122" />
+      <rect pathLength="1" x="881" y="570" width="52" height="122" />
+      <rect pathLength="1" x="143" y="116" width="729" height="122" />
+      <rect pathLength="1" x="155" y="248" width="710" height="444" />
+      <path pathLength="1" d="M155 346H690M690 348H865M350 248V692M509 248V600M690 248V692M862 248V692" />
+      {transoms.map((b) => <rect pathLength="1" {...box(b)} />)}
+      {windows.map((b) => <rect pathLength="1" {...box(b)} />)}
+      {risers.map(([x, y, w, h]) => <rect pathLength="1" x={x + 14} y={y + 14} width={w - 28} height={h - 28} />)}
+      <rect pathLength="1" x="168" y="352" width="174" height="334" />
+      <rect pathLength="1" x="698" y="352" width="157" height="306" />
+      <rect pathLength="1" x="700" y="362" width="34" height="180" />
+      <rect pathLength="1" x="748" y="372" width="90" height="120" />
+      <rect pathLength="1" x="748" y="566" width="90" height="76" />
+      <rect pathLength="1" x="750" y="518" width="59" height="24" />
+      <rect pathLength="1" x="92" y="122" width="26" height="80" />
+      <path pathLength="1" d="M118 136H130M118 188H130" />
+      {lamps.map((x) => <path pathLength="1" d={`M${x - 5} 86h10v8h-10ZM${x} 94Q${x + 12} 96 ${x + 10} 102Q${x + 8} 108 ${x} 107M${x - 10} 112Q${x} 104 ${x + 10} 112L${x + 34} 132Q${x} 140 ${x - 34} 132Z`} />)}
+      {sashes.map(({ x }) => <rect pathLength="1" x={x} y="-300" width="160" height="334" />)}
+      <path pathLength="1" d="M56 -440H960" />
+      <path pathLength="1" d="M-3000 692H4000" />
+    </g>
+
+    <!-- The left door leaf (hinged on the left; glazed, the velvet curtain behind the glass). -->
+    <g data-leaf>
+      <g class="art-fill">
+        <rect x="170" y="354" width="170" height="330" class="red" />
+        <rect x="184" y="368" width="142" height="236" class="gl" />
+        <path d="M184 380h142v224H184Z" class="velvet" />
+        <path d="M202 380h4v224h-4ZM226 380h4v224h-4ZM250 380h4v224h-4ZM274 380h4v224h-4ZM298 380h4v224h-4Z" class="fold" />
+        <rect x="184" y="616" width="142" height="52" class="dk" />
+        <rect x="170" y="672" width="170" height="12" class="au" />
+        <rect x="318" y="470" width="8" height="64" class="au" />
+      </g>
+      <g class="art-line">
+        <rect pathLength="1" x="170" y="354" width="170" height="330" />
+        <rect pathLength="1" x="184" y="368" width="142" height="236" />
+        <rect pathLength="1" x="184" y="616" width="142" height="52" />
+      </g>
+    </g>
+
+    <g class="art-light">
+      {lamps.map((x) => <path d={`M${x - 32} 134L${x - 110} 245H${x + 110}L${x + 32} 134Z`} class="cone" />)}
+      {lamps.map((x) => <circle cx={x} cy="133" r="8" class="bulb" />)}
+    </g>
+  </svg>
+))}
+
+<style>
+  .art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .art-tall { display: none; }
+  @media (max-aspect-ratio: 3/4) { .art-wide { display: none; } .art-tall { display: block; } }
+  /* Flat colour (no gradients, no blur). */
+  .sky { fill: var(--color-slate-deep); }
+  .street { fill: var(--color-ink-deep); }
+  .brick { fill: var(--color-ink); }
+  .mortar { fill: var(--color-ink-deep); }
+  .cobble { fill: var(--color-slate-deep); opacity: 0.5; }
+  .soot { fill: var(--color-ink-deep); }
+  .slate { fill: var(--color-slate); }
+  .stone { fill: var(--color-sand); }
+  .red { fill: var(--color-tiger-deep); }
+  .dk { fill: var(--door-red-dark); }
+  .gl { fill: var(--door-glass); }
+  .au { fill: var(--color-gold); }
+  .sash { fill: var(--color-paper); }
+  .sash-bar { fill: var(--color-paper); }
+  .nb-frame { fill: var(--color-ink-deep); }
+  .nb-glass { fill: var(--color-slate-deep); }
+  .nb-door { fill: var(--color-slate-deep); }
+  .inside { fill: var(--door-red-dark); opacity: 0.32; }
+  .velvet { fill: var(--door-red-dark); opacity: 0.85; }
+  .fold { fill: var(--color-tiger-deep); }
+  .house-no { fill: var(--color-gold); font-family: var(--font-display); font-weight: 700; font-size: 46px; }
+  .spill { fill: var(--door-glass); opacity: 0.14; }
+  /* Keylines: gold, drawn (dashoffset 0 is the finished state; the arrival animates it from 1). */
+  .art-line { fill: none; stroke: var(--color-gold); stroke-width: 2.5; stroke-linejoin: round; }
+  .art-line > * { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .cone { fill: var(--door-glass); opacity: 0.2; }
+  .bulb { fill: var(--color-paper); }
+  [data-leaf] { transform-box: fill-box; transform-origin: left center; }
+</style>
