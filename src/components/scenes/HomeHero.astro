@@ -60,7 +60,8 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
       const r = actions.getBoundingClientRect();
       const next = actions.closest('.slide')?.nextElementSibling as HTMLElement | null;
       const cover = next ? layoutTop(next) - scrollY : Infinity;
-      const gone = !wide.matches || r.bottom <= headerH || r.top >= cover;
+      // Below the fold (short desktop windows) counts as out too, as the old observer did.
+      const gone = !wide.matches || r.bottom <= headerH || r.top >= Math.min(cover, innerHeight);
       document.documentElement.dataset.heroBook = gone ? 'out' : 'in';
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(set); };

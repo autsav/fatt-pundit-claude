@@ -209,7 +209,8 @@ export function initSmoothScroll(): void {
   document.addEventListener('focusin', (e) => {
     const el = e.target as HTMLElement | null;
     const slide = el?.closest?.('.slide') as HTMLElement | null;
-    if (!el || !slide || jumping) return;
+    // Keyboard focus only: a mouse press focuses links/buttons too, and scrolling under the pointer loses the click.
+    if (!el || !slide || jumping || !el.matches(':focus-visible')) return;
     const t = getComputedStyle(slide).translate;
     if (!t || t === 'none') return;
     const sTop = layoutTop(slide);
