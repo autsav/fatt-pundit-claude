@@ -87,6 +87,13 @@ test('no-JS: finished front with lines visible', async ({ browser }) => {
   expect(lines.every(Boolean)).toBe(true);
   expect(fills.length).toBeGreaterThan(0);
   expect(fills.every((o) => o === '1')).toBe(true);
+  const { height, content, leaf } = await page.evaluate(() => {
+    const s = document.querySelector('[data-doors]')!;
+    const art = [...document.querySelectorAll('[data-doors] .art')].find((el) => getComputedStyle(el).display !== 'none')!;
+    return { height: s.getBoundingClientRect().height, content: [...s.children].reduce((n, c) => n + c.getBoundingClientRect().height, 0), leaf: getComputedStyle(art.querySelector('[data-leaf]')!).transform };
+  });
+  expect(Math.abs(height - content)).toBeLessThanOrEqual(1);
+  expect(leaf).not.toBe('none');
   await ctx.close();
 });
 
@@ -106,4 +113,58 @@ test('calm: static open door, no pin', async ({ browser }) => {
   });
   expect(leaf).not.toBe('none');
   await ctx.close();
+});
+
+test('motion paused: static open door, no pin, no arrival', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('fp-motion', 'paused'); } catch {} });
+  await page.goto('/');
+  const { height, content, leaf, cls } = await doors(page).evaluate((s) => {
+    const art = [...s.querySelectorAll('.art')].find((el) => getComputedStyle(el).display !== 'none')!;
+    return { height: s.getBoundingClientRect().height, content: [...s.children].reduce((n, c) => n + c.getBoundingClientRect().height, 0), leaf: getComputedStyle(art.querySelector('[data-leaf]')!).transform, cls: s.className };
+  });
+  expect(Math.abs(height - content)).toBeLessThanOrEqual(1);
+  expect(leaf).not.toBe('none');
+  expect(cls).not.toMatch(/will-draw|is-drawing/);
+});
+
+const finished = async (page: Page) => {
+  await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 300 });
+  await expect(doors(page)).not.toHaveClass(/will-draw|is-drawing/);
+  const fill = await page.locator('[data-doors] .art-fill').first().evaluate((el) => { const s = getComputedStyle(el); return { o: s.opacity, tr: s.translate, tf: s.transform }; });
+  expect(fill.o).toBe('1');
+  expect(['none', '0px']).toContain(fill.tr === 'none' ? 'none' : fill.tr.split(' ')[0]);
+  expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(fill.tf);
+};
+
+test('arrival plays once', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const w = window as unknown as { __drawing: number };
+    w.__drawing = 0;
+    const el = document.querySelector('[data-doors]')!;
+    let had = false;
+    new MutationObserver(() => { const h = el.classList.contains('is-drawing'); if (h && !had) w.__drawing++; had = h; }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  await go(page, 0);
+  await expect(doors(page)).toHaveClass(/is-drawing/);
+  await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 4000 });
+  await page.locator('#tables').scrollIntoViewIfNeeded();
+  await go(page, 0);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __drawing: number }).__drawing)).toBe(1);
+});
+
+test('fast scroll lands on the finished front', async ({ page }) => {
+  await page.goto('/');
+  await go(page, 0.3);
+  await finished(page);
+});
+
+test('interrupted arrival ends registered', async ({ page }) => {
+  await page.goto('/');
+  await go(page, 0);
+  await expect(doors(page)).toHaveClass(/is-drawing/);
+  await page.waitForTimeout(1000);
+  await go(page, 0.12);
+  await finished(page);
 });

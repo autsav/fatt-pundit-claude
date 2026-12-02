@@ -108,6 +108,10 @@ const name = 'Fatt Pundit';
   /* Phones: keep the line under the front clear of the fixed dock. */
   @media (max-width: 640px) { .doors { --bar: var(--header-h, 64px); } .below { bottom: calc(68px + env(safe-area-inset-bottom)); } }
   @media (min-width: 641px) and (max-height: 700px) { .doors { --bar: var(--header-h, 58px); } }
+  /* The sign lights with the lamps on arrival (the drawing's own parts are in DoorsArt). */
+  .doors:global(.will-draw) .sign { opacity: 0; }
+  .doors:global(.is-drawing) .sign { animation: sign-on 0.6s linear 2.4s both; }
+  @keyframes sign-on { 0% { opacity: 0; } 35% { opacity: 0.6; } 60% { opacity: 0.2; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
     /* Calm: no pin; the finished front with the door open; the story opening simply follows. */
     .doors { height: auto; }
@@ -120,6 +124,15 @@ const name = 'Fatt Pundit';
     .opening { opacity: 1; }
     .o-cue { display: none; }
   }
+  /* Paused motion (footer toggle) is calm too: the same static front. */
+  :global(html[data-motion='paused']) .doors { height: auto; }
+  :global(html[data-motion='paused']) .stage { position: relative; top: 0; height: auto; display: block; place-items: normal; container-type: normal; }
+  :global(html[data-motion='paused']) .camera { position: relative; left: 0; top: 0; translate: none; width: 100%; height: auto; overflow: hidden; }
+  :global(html[data-motion='paused']) .camera :global([data-leaf]) { transform: var(--leaf-open); }
+  :global(html[data-motion='paused']) .below { position: relative; bottom: 0; padding-block: 16px; }
+  :global(html[data-motion='paused']) .flood { position: relative; display: grid; opacity: 1; padding-block: 64px; }
+  :global(html[data-motion='paused']) .opening { opacity: 1; }
+  :global(html[data-motion='paused']) .o-cue { display: none; }
 </style>
 
 <script>
@@ -129,9 +142,11 @@ const name = 'Fatt Pundit';
   const section = document.querySelector<HTMLElement>('[data-doors]');
   const stage = section?.querySelector<HTMLElement>('.stage');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const calm = reduce.matches;
-  // Switching reduced motion live: start again in the right mode rather than unpick inline styles.
+  const paused = () => document.documentElement.dataset.motion === 'paused';
+  const calm = reduce.matches || paused();
+  // Switching reduced motion or the footer's Pause motion live: start again in the right mode rather than unpick inline styles.
   reduce.addEventListener('change', () => location.reload());
+  addEventListener('fp:motion', () => { if ((reduce.matches || paused()) !== calm) location.reload(); });
 
   // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
   const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
@@ -160,11 +175,30 @@ const name = 'Fatt Pundit';
     };
     measure();
 
+    // The arrival, once per page load: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt).
+    // Past the first beat (or interrupted) the front simply stands finished.
+    let drawn = false, io: IntersectionObserver | null = null;
+    const finish = () => {
+      if (drawn) return;
+      drawn = true; io?.disconnect();
+      section.classList.remove('will-draw', 'is-drawing'); section.classList.add('is-drawn');
+    };
+    section.classList.add('will-draw');
+    io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || drawn) return;
+      io?.disconnect();
+      section.classList.add('is-drawing');
+      section.addEventListener('animationend', (a) => { if (a.animationName.includes('light-on')) finish(); });
+      setTimeout(finish, 3600); // ponytail: backstop if animationend never fires (hidden framing, tab switch)
+    }, { threshold: 0.4 });
+    io.observe(stage);
+
     new IntersectionObserver(([e]) => section.classList.toggle('is-near', e.isIntersecting), { rootMargin: '300% 0px' }).observe(section);
 
     // Beat sheet in pinned progress t (0 = stage pins, 1 = section ends): src/lib/door-beats.ts.
     // The camera and the door leaf follow in a later step; for now the light and the story opening.
     const render = (t: number) => {
+      if (t > 0.1) finish();
       const b = doorBeats(t);
       const pinned = t > 0 && t < 1;
       rail?.classList.toggle('is-quiet', pinned); navBook?.classList.toggle('is-quiet', pinned);
