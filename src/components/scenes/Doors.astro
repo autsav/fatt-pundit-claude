@@ -41,6 +41,10 @@ const name = 'Fatt Pundit';
     </div>
   </div>
 </section>
+<script is:inline>
+  // Before first paint: the arrival's hidden state, so the finished front never flashes (no script = finished front).
+  (function () { var h = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || h.dataset.motion === 'paused') return; var d = document.querySelector('[data-doors]'); if (d) d.classList.add('will-draw'); })();
+</script>
 
 <noscript>
   <!-- No script: the calm version (no pin, the finished front with the door open, the story opening below). -->
@@ -143,29 +147,28 @@ const name = 'Fatt Pundit';
   const stage = section?.querySelector<HTMLElement>('.stage');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const paused = () => document.documentElement.dataset.motion === 'paused';
-  const calm = reduce.matches || paused();
-  // Switching reduced motion or the footer's Pause motion live: start again in the right mode rather than unpick inline styles.
+  const isCalm = () => reduce.matches || paused();
+  // Switching OS reduced motion live: start again in the right mode. The footer's Pause motion switches in place (below).
   reduce.addEventListener('change', () => location.reload());
-  addEventListener('fp:motion', () => { if ((reduce.matches || paused()) !== calm) location.reload(); });
 
   // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
   const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
   const comein = q('[data-comein]'), flood = q('[data-flood]');
   const opening = flood?.querySelector<HTMLElement>('.opening') ?? null;
 
-  if (section && stage && comein && flood && opening && !calm) {
+  if (section && stage && comein && flood && opening) {
     const route = section.querySelector<SVGPathElement>('[data-route]');
     const rail = document.querySelector<HTMLElement>('.rail'), navBook = document.querySelector<HTMLElement>('.nav-book'), header = document.querySelector<HTMLElement>('header.bar');
 
     // Inline style writes only when the value changes (most beats sit still most of the time).
-    const memo = new WeakMap<HTMLElement, Record<string, string>>();
+    let memo = new WeakMap<HTMLElement, Record<string, string>>();
     const set = (el: HTMLElement, prop: string, v: string) => {
       let m = memo.get(el); if (!m) memo.set(el, (m = {}));
       if (m[prop] !== v) { m[prop] = v; el.style.setProperty(prop, v); }
     };
 
     // Layout, read on resize only (never inside a frame).
-    let bar = 72, len = 1, secTop = 0;
+    let bar = 72, len = 1, secTop = 0, active = false, cur = -1, raf = 0;
     const measure = () => {
       // The sticky top follows the real header (zoom-safe), not a guessed height.
       if (header) section.style.setProperty('--bar', `${Math.round(header.getBoundingClientRect().height)}px`);
@@ -173,7 +176,6 @@ const name = 'Fatt Pundit';
       secTop = layoutTop(section);
       len = Math.max(1, section.offsetHeight - stage.offsetHeight);
     };
-    measure();
 
     // The arrival, once per page load: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt).
     // Past the first beat (or interrupted) the front simply stands finished.
@@ -183,7 +185,7 @@ const name = 'Fatt Pundit';
       drawn = true; io?.disconnect();
       section.classList.remove('will-draw', 'is-drawing'); section.classList.add('is-drawn');
     };
-    section.classList.add('will-draw');
+    if (!isCalm()) section.classList.add('will-draw'); else drawn = true;
     io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting || drawn) return;
       io?.disconnect();
@@ -198,6 +200,7 @@ const name = 'Fatt Pundit';
     // Beat sheet in pinned progress t (0 = stage pins, 1 = section ends): src/lib/door-beats.ts.
     // The camera and the door leaf follow in a later step; for now the light and the story opening.
     const render = (t: number) => {
+      if (!active) return;
       if (t > 0.1) finish();
       const b = doorBeats(t);
       const pinned = t > 0 && t < 1;
@@ -213,10 +216,10 @@ const name = 'Fatt Pundit';
 
     // One rAF per scroll event batches the writes. Smoothing of wheel notches is global (smooth-scroll.ts),
     // so the scene just follows the scroll position 1:1.
-    let cur = -1, raf = 0;
     const read = () => clamp((scrollY + bar - secTop) / len);
     const tick = () => { raf = 0; render(cur); };
     const kick = () => {
+      if (!active) return;
       const n = read();
       if (n === cur && !raf) return; // outside the scene or nothing changed: no work
       cur = n;
@@ -228,6 +231,7 @@ const name = 'Fatt Pundit';
     // Touch screens ignore the small height changes of the URL bar showing and hiding.
     let lastW = innerWidth, lastH = innerHeight;
     const remeasure = () => {
+      if (!active) return;
       const coarse = matchMedia('(pointer: coarse)').matches;
       if (coarse && innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return;
       lastW = innerWidth; lastH = innerHeight;
@@ -237,8 +241,39 @@ const name = 'Fatt Pundit';
       now();
     };
     new ResizeObserver(remeasure).observe(stage);
-    new ResizeObserver(() => { secTop = layoutTop(section); kick(); }).observe(document.body);
-    addEventListener('pageshow', (e) => { if (e.persisted) { measure(); now(); } });
-    now();
+    new ResizeObserver(() => { if (!active) return; secTop = layoutTop(section); kick(); }).observe(document.body);
+    addEventListener('pageshow', (e) => { if (e.persisted && active) { measure(); now(); } });
+
+    // Live <-> paused in place: the pin comes and goes, so keep the same content in view.
+    const jump = (y: number) => { const l = window.__lenis; if (l) l.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' }); };
+    // The footer's Pause motion button: note what is mid-viewport just before the switch (capture phase: the button's own handler flips the mode).
+    let anchor: Element | null = null, anchorTop = 0;
+    document.addEventListener('click', (e) => {
+      if (!(e.target as Element | null)?.closest?.('[data-motion-toggle]')) return;
+      anchor = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+    }, true);
+    const keepPlace = () => {
+      const a = anchor; anchor = null;
+      if (!a || !a.isConnected) return;
+      if (section.contains(a)) jump(layoutTop(section) - (parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || bar)); // the scene itself: show it from its top
+      else jump(scrollY + a.getBoundingClientRect().top - anchorTop); // anything else: the same content stays put
+    };
+    const enter = () => { active = true; measure(); cur = read(); render(cur); };
+    const leave = () => {
+      active = false; if (raf) cancelAnimationFrame(raf); raf = 0; cur = -1;
+      finish();
+      for (const el of [comein, flood, opening, route as unknown as HTMLElement | null]) el?.removeAttribute('style');
+      memo = new WeakMap();
+      rail?.classList.remove('is-quiet'); navBook?.classList.remove('is-quiet');
+    };
+    addEventListener('fp:motion', () => {
+      const calm = isCalm();
+      if (calm === !active) return;
+      if (calm) leave(); else enter();
+      // After the layout settles and the smooth-scroll module has swapped its engine.
+      requestAnimationFrame(() => requestAnimationFrame(keepPlace));
+    });
+    if (!isCalm()) enter();
   }
 </script>

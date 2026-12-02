@@ -168,3 +168,59 @@ test('interrupted arrival ends registered', async ({ page }) => {
   await go(page, 0.12);
   await finished(page);
 });
+
+const toggle = (page: Page) => page.locator('[data-motion-toggle]').evaluate((b) => (b as HTMLButtonElement).click());
+const pinned = (page: Page) => doors(page).evaluate((s) => Math.abs(s.getBoundingClientRect().height - [...s.children].reduce((n, c) => n + c.getBoundingClientRect().height, 0)) > 1);
+
+test('Pause motion toggles the scene in place, no reload', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await page.evaluate(() => { (window as unknown as { __marker: number }).__marker = 1; });
+  await go(page, 0.3);
+  expect(await pinned(page)).toBe(true);
+  await toggle(page);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __marker?: number }).__marker)).toBe(1);
+  expect(await pinned(page)).toBe(false);
+  // The doors are still what is in view.
+  const inView = await doors(page).evaluate((s) => { const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+  expect(inView).toBe(true);
+  await toggle(page);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __marker?: number }).__marker)).toBe(1);
+  expect(await pinned(page)).toBe(true);
+  await expect(doors(page)).not.toHaveClass(/will-draw|is-drawing/);
+  const inView2 = await doors(page).evaluate((s) => { const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+  expect(inView2).toBe(true);
+});
+
+test('Pause motion with the doors above keeps the footer in place', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the arrival gate holds touch scroll in this harness');
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await page.evaluate(() => { (window as unknown as { __marker: number }).__marker = 1; });
+  await page.evaluate(() => {
+    const y = document.querySelector('[data-motion-toggle]')!.getBoundingClientRect().top + scrollY - innerHeight / 2;
+    const l = (window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }).__lenis;
+    if (l) l.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' });
+  });
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(5000);
+  const y = () => page.locator('[data-motion-toggle]').evaluate((b) => b.getBoundingClientRect().top);
+  const before = await y();
+  await toggle(page);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => (window as unknown as { __marker?: number }).__marker)).toBe(1);
+  await expect.poll(async () => Math.abs((await y()) - before), { timeout: 3000 }).toBeLessThanOrEqual(2);
+});
+
+test('no flash: hidden state is in place before first paint when not calm', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const f = document.querySelector('[data-doors] .art-fill');
+      (window as unknown as { __op: string }).__op = f ? getComputedStyle(f).opacity : 'none';
+    });
+  });
+  await page.goto('/');
+  expect(await page.evaluate(() => (window as unknown as { __op: string }).__op)).toBe('0');
+});
