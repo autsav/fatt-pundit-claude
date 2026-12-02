@@ -43,17 +43,30 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
 <script>
   import { animate } from 'animejs';
   import { EASE, MS } from '@/lib/motion-tokens';
+  import { layoutTop } from '@/lib/layout-top';
 
   // One Book in view: the header's Book steps aside while the hero's Book is on screen, and comes
   // back (stamped in) once the guest scrolls past it.
   const actions = document.querySelector<HTMLElement>('.hero-actions');
   const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 72;
-  if (actions && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      ([e]) => { document.documentElement.dataset.heroBook = e.isIntersecting ? 'in' : 'out'; },
-      { rootMargin: `-${headerH}px 0px 0px 0px` },
-    );
-    io.observe(actions);
+  // Not an IntersectionObserver: while Doors covers the held hero its painted box stays on screen, so an
+  // observer would call the hero's Book visible when it is covered. The cover line is the incoming
+  // wrapper's layout top (never transformed); the Book is out once it is at or below that line.
+  if (actions) {
+    const wide = matchMedia('(min-width: 640px)');
+    let raf = 0;
+    const set = () => {
+      raf = 0;
+      const r = actions.getBoundingClientRect();
+      const next = actions.closest('.slide')?.nextElementSibling as HTMLElement | null;
+      const cover = next ? layoutTop(next) - scrollY : Infinity;
+      const gone = !wide.matches || r.bottom <= headerH || r.top >= cover;
+      document.documentElement.dataset.heroBook = gone ? 'out' : 'in';
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(set); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    set();
   } else document.documentElement.dataset.heroBook = 'out';
 
   // The room behind the glass drifts a few pixels with the mouse (desktop, motion on, not paused): depth.

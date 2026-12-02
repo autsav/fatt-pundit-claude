@@ -36,11 +36,12 @@ async function coverAt(page: Page, out: string, inc: string, frac: number) {
     const i = document.querySelector(inc as string)!.closest('.slide') as HTMLElement;
     const h = Math.min(o.offsetHeight, innerHeight);
     // Re-aim until it sticks: islands hydrate as they come near, and the page may reset scroll just after load.
-    for (let n = 0; n < 10; n++) {
+    let ok = 0; // converged on two passes in a row, so a late reset can't slip past
+    for (let n = 0; n < 20 && ok < 2; n++) {
       window.scrollTo({ top: top(i) - (frac as number) * h, behavior: 'instant' });
       await frame();
-      await new Promise((r) => setTimeout(r, 100));
-      if (Math.abs(top(i) - scrollY - (frac as number) * h) <= 0.5) break;
+      await new Promise((r) => setTimeout(r, 300));
+      ok = Math.abs(top(i) - scrollY - (frac as number) * h) <= 0.5 ? ok + 1 : 0;
     }
     return { outTop: o.getBoundingClientRect().top, incTop: top(i) - scrollY, h };
   }, [out, inc, frac] as const);
@@ -51,6 +52,8 @@ async function holdsStill(page: Page) {
   for (let k = 0; k < JOINS.length - 1; k++) {
     const a = await coverAt(page, JOINS[k], JOINS[k + 1], 0.6);
     const b = await coverAt(page, JOINS[k], JOINS[k + 1], 0.3);
+    expect(Math.abs(a.incTop - 0.6 * a.h), `${JOINS[k + 1]} scroll converged at 0.6`).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.incTop - 0.3 * b.h), `${JOINS[k + 1]} scroll converged at 0.3`).toBeLessThanOrEqual(1);
     expect(Math.abs(a.outTop - b.outTop), `${JOINS[k]} drifts while ${JOINS[k + 1]} covers it`).toBeLessThanOrEqual(1);
   }
 }
@@ -159,3 +162,43 @@ for (const id of ['bar', 'tables']) {
     expect(Math.abs(off)).toBeLessThanOrEqual(2);
   });
 }
+
+test('hero Book: header Book returns once Doors covers the hero Book', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'phones: the dock holds Book');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.heroBook)).toBe('in');
+  const c = await coverAt(page, '#top', '.doors', 0.3);
+  expect(Math.abs(c.incTop - 0.3 * c.h)).toBeLessThanOrEqual(1);
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.heroBook)).toBe('out');
+  await expect(page.locator('.bar .nav-book')).toBeVisible();
+});
+
+test('focus in a covered section scrolls it into view', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop viewport run');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.waitForTimeout(1500); // the page may reset scroll just after load
+  const c = await coverAt(page, '#menu', '#bar', 0.4);
+  expect(Math.abs(c.incTop - 0.4 * c.h)).toBeLessThanOrEqual(1);
+  const link = page.locator('#menu a, #menu button').last();
+  await link.focus();
+  await expect.poll(async () => page.evaluate(async () => { const a = scrollY; await new Promise((r) => setTimeout(r, 300)); return Math.abs(scrollY - a); }), { timeout: 10_000 }).toBe(0);
+  const seen = await link.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return !!hit && !!hit.closest('#menu');
+  });
+  expect(seen).toBe(true);
+});
+
+test('chapter rail and zones read layout positions: reload with a section held', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the rail shows on wide screens only');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const c = await coverAt(page, '#menu', '#bar', 0.6);
+  expect(Math.abs(c.incTop - 0.6 * c.h)).toBeLessThanOrEqual(1);
+  await page.reload();
+  await page.waitForLoadState('load');
+  await expect(page.locator('.rail a[href="#menu"]')).toHaveAttribute('aria-current', 'step', { timeout: 10_000 });
+});

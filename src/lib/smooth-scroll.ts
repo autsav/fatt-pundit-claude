@@ -21,6 +21,7 @@ const allowed = () => !rm().matches;
 const paused = () => document.documentElement.dataset.motion === 'paused';
 let locks = 0;
 let started = false;
+let jumping = false;
 
 // ponytail: header offset is read once at init; re-init on resize if the bar ever changes height.
 const headerOffset = () => -((document.querySelector('.bar')?.getBoundingClientRect().height ?? 0) + 16);
@@ -98,9 +99,9 @@ let zones: Array<[number, number, boolean]> = [];
 const measureZones = () => {
   const snapping = getComputedStyle(document.documentElement).scrollSnapType !== 'none';
   zones = [...document.querySelectorAll(PACED)].map((el) => {
-    const r = el.getBoundingClientRect();
+    const top = layoutTop(el as HTMLElement);
     const native = el.matches(TOUCH_NATIVE) || (snapping && !!el.querySelector('.scene-snap'));
-    return [r.top + scrollY, r.bottom + scrollY, !native] as [number, number, boolean];
+    return [top, top + (el as HTMLElement).offsetHeight, !native] as [number, number, boolean];
   });
 };
 const inStory = (y: number, touch = false) => {
@@ -198,7 +199,22 @@ export function initSmoothScroll(): void {
     history.pushState(null, '', a.hash);
     // preventDefault skipped native hash navigation's focus step: do it, so Tab continues from the target.
     if (!el.matches('a[href],button,input,select,textarea,summary,[tabindex]')) el.tabIndex = -1;
+    jumping = true; // the jump above already scrolls to it; the focusin guard below must not fight it
     el.focus({ preventScroll: true });
+    jumping = false;
+  });
+  // Focus must not land unseen in a held (covered) section (WCAG 2.4.11). A held section's painted position is
+  // fixed at where it sat when its exit began, so scrolling "to" the element (even by layout) cannot uncover
+  // it: scroll back to centre it, but no further than the start of the section's exit (where it is not held).
+  document.addEventListener('focusin', (e) => {
+    const el = e.target as HTMLElement | null;
+    const slide = el?.closest?.('.slide') as HTMLElement | null;
+    if (!el || !slide || jumping) return;
+    const t = getComputedStyle(slide).translate;
+    if (!t || t === 'none') return;
+    const sTop = layoutTop(slide);
+    const exitStart = slide.offsetHeight >= innerHeight ? sTop + slide.offsetHeight - innerHeight : sTop;
+    scrollToEl(Math.max(0, Math.min(layoutTop(el) + el.offsetHeight / 2 - innerHeight / 2, exitStart)));
   });
   // Where the stories are on the page (re-measured when anything above them changes size).
   measureZones();
@@ -219,7 +235,7 @@ const scrollMargin = (el: Element) => parseFloat(getComputedStyle(el).scrollMarg
 
 export function scrollToEl(target: Target, opts: Opts = {}): void {
   const el = typeof target === 'string' ? document.querySelector(target) : target;
-  if (!el) return;
+  if (el == null) return;
   const l = window.__lenis;
   let top = (opts.offset ?? 0) + (el instanceof Element ? layoutTop(el as HTMLElement) - scrollMargin(el) : (el as number));
   // Native scrollIntoView honoured the root scroll-padding; keep that when Lenis is off.
