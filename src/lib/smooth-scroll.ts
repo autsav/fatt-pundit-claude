@@ -196,6 +196,9 @@ export function initSmoothScroll(): void {
     // Lenis (not paused) cleared the measured bar + 16 and ignored scroll-margin; native cleared scroll-padding + margin.
     scrollToEl(el, window.__lenis && !paused() ? { offset: headerOffset() + scrollMargin(el) } : {});
     history.pushState(null, '', a.hash);
+    // preventDefault skipped native hash navigation's focus step: do it, so Tab continues from the target.
+    if (!el.matches('a[href],button,input,select,textarea,summary,[tabindex]')) el.tabIndex = -1;
+    el.focus({ preventScroll: true });
   });
   // Where the stories are on the page (re-measured when anything above them changes size).
   measureZones();
