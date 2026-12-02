@@ -177,7 +177,7 @@ const orgLd = {
     <!-- The full tale of Fatt & Pundit lives on its own page -->
     <div class="bg-ink story-more"><a class="fp-btn" href="/our-story/">Read the whole story</a></div>
 
-    <!-- 4.5 · Twelve plates from the pass (melts into the menu book) -->
+    <!-- 4.5 · Twelve plates from the pass -->
     <ThePlates />
 
 
@@ -243,7 +243,7 @@ const orgLd = {
 </script>
 
 <style>
-  /* Stays ink: the plates follow on ink, and their foot melts into the sand menu (ThePlates.astro). */
+  /* Stays ink: the plates follow on ink, and they end in a hard cut to the sand menu. */
   .story-more { position: relative; display: flex; justify-content: center; padding: clamp(28px, 5vw, 56px) 20px 0; }
   p { margin: 0; }
 
@@ -254,20 +254,12 @@ const orgLd = {
   .room-words { display: grid; gap: var(--space-7); align-content: start; }
   #room { position: relative; background-image: none; }
   #room > .wrap { position: relative; z-index: 1; }
-  /* The halftone dots fade in over the first 15% of the section, and ink melts into the sand above them. */
-  #room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px;
-    -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%); }
-  #room::before { content: ''; position: absolute; inset: 0 0 auto; height: 112px; z-index: 0; pointer-events: none; background: linear-gradient(#171513, transparent); }
+  /* Halftone dots over the sand. */
+  #room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px; }
 
-  /* Soft bands in place of hard ink/sand cuts: story to menu, menu to bar. */
-  :global(#menu)::after { content: ''; position: absolute; inset-inline: 0; height: 112px; pointer-events: none; bottom: 0; background: linear-gradient(rgb(23 21 19 / 0), rgb(23 21 19 / 0.12) 30%, rgb(23 21 19 / 0.5) 62%, rgb(23 21 19 / 0.85) 85%, #171513); }
   :global(#menu) { padding-top: calc(var(--section-pad) + 48px); padding-bottom: calc(var(--section-pad) + 48px); }
   /* The postcard's Tangra circle sits behind the words. */
   :global(.voyage-card svg.z-10) { z-index: -1; }
-  /* The passes end in a band of gold melting into the footer's own ink (--color-ink, not a darker one, so no
-     step where the footer starts). Eased in and out (no line where it starts or ends), mixed in oklab: a dusk, not a muddy straight ramp. */
-  #tables { --melt: clamp(140px, 16vw, 220px); position: relative; padding-bottom: calc(var(--section-pad) + var(--melt)); }
-  #tables::after { content: ''; position: absolute; inset: auto 0 0; height: var(--melt); pointer-events: none; background: linear-gradient(var(--color-gold), color-mix(in oklab, var(--color-gold) 97%, var(--color-ink)) 10%, color-mix(in oklab, var(--color-gold) 86%, var(--color-ink)) 25%, color-mix(in oklab, var(--color-gold) 60%, var(--color-ink)) 42%, color-mix(in oklab, var(--color-gold) 32%, var(--color-ink)) 60%, color-mix(in oklab, var(--color-gold) 12%, var(--color-ink)) 78%, color-mix(in oklab, var(--color-gold) 3%, var(--color-ink)) 92%, var(--color-ink)); }
   .room-head { display: grid; gap: var(--space-4); }
   @media (min-width: 1024px) {
     #room > .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--grid-gutter); align-items: start; }

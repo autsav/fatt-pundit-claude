@@ -29,8 +29,6 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
     <!-- Direction C scene 2: the shelf lamps breathe (a warm pool over the top of the room). -->
     <span class="hero-lamps" aria-hidden="true"></span>
   </div>
-  <!-- ...and the glass mists over as you leave the window for the street. -->
-  <span class="hero-mist" aria-hidden="true"></span>
   <div class="hero-words">
     <p class="hero-kicker">Hakka cooking from Calcutta's Chinatown</p>
     <h1 id="hero-title" class="hero-title" data-hero-title><span class="sr-only">Fatt Pundit</span><Namemark class="hero-mark hero-mark--line" /><Namemark variant="stack" class="hero-mark hero-mark--stack" /></h1>
@@ -114,7 +112,7 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
 <style>
   .hero { position: relative; display: grid; grid-template-rows: 1fr auto; place-items: center; min-height: calc(100svh - var(--header-h, 72px)); overflow: hidden; background: var(--color-ink); color: var(--color-sand); }
   /* The glass dissolves into the street below over its last 20svh (no flat edge). */
-  .hero-glass { position: absolute; inset: 0; transition: translate 900ms var(--curve-out); -webkit-mask-image: linear-gradient(#000 calc(100% - 20svh), transparent); mask-image: linear-gradient(#000 calc(100% - 20svh), transparent); }
+  .hero-glass { position: absolute; inset: 0; transition: translate 900ms var(--curve-out); }
 
   /* The words float on the glass: they let drags through to it, only their links take pointers. */
   .hero-words { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-5); width: 100%; max-width: 64rem; padding: var(--space-8) var(--space-5); text-align: center; pointer-events: none; }
