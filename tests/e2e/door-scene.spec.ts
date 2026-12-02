@@ -195,7 +195,7 @@ test('Pause motion toggles the scene in place, no reload', async ({ page }) => {
 });
 
 test('Pause motion with the doors above keeps the footer in place', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'the arrival gate holds touch scroll in this harness');
+  test.skip(isMobile, 'the story touch gate (smooth-scroll.ts) holds touch scroll in this harness');
   await page.goto('/');
   await page.mouse.wheel(0, 100);
   await page.evaluate(() => { (window as unknown as { __marker: number }).__marker = 1; });
@@ -223,6 +223,14 @@ test('no flash: hidden state is in place before first paint when not calm', asyn
   });
   await page.goto('/');
   expect(await page.evaluate(() => (window as unknown as { __op: string }).__op)).toBe('0');
+});
+
+test('scene script never loads: the inline backstop shows the finished front', async ({ page }) => {
+  await page.route(/\/_astro\/.*\.js(\?|$)/, (route) => route.abort());
+  await page.goto('/', { waitUntil: 'load' });
+  const d = page.locator('[data-doors]');
+  await expect(d).not.toHaveClass(/will-draw/);
+  expect(await d.locator('.art-fill').first().evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
 });
 
 // The walk in: boxes of the visible drawing's doorway and leaf, the stage, and the live transforms.

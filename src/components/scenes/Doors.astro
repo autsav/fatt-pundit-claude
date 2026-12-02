@@ -43,7 +43,9 @@ const name = 'Fatt Pundit';
 </section>
 <script is:inline>
   // Before first paint: the arrival's hidden state, so the finished front never flashes (no script = finished front).
-  (function () { var h = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || h.dataset.motion === 'paused') return; var d = document.querySelector('[data-doors]'); if (d) d.classList.add('will-draw'); })();
+  (function () { var h = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || h.dataset.motion === 'paused') return; var d = document.querySelector('[data-doors]'); if (!d) return; d.classList.add('will-draw');
+    // Backstop: if the scene script never ran (failed to load), show the finished front instead of a hidden one.
+    addEventListener('load', function () { if (!d.hasAttribute('data-armed')) d.classList.remove('will-draw'); }); })();
 </script>
 
 <noscript>
@@ -151,7 +153,8 @@ const name = 'Fatt Pundit';
   // Switching OS reduced motion live: start again in the right mode. The footer's Pause motion switches in place (below).
   reduce.addEventListener('change', () => location.reload());
 
-  // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
+  // The elements the live scene needs; if any is missing the scene stays static (no throw) and, never armed, the
+  // inline backstop shows the finished front on load.
   const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
   const comein = q('[data-comein]'), flood = q('[data-flood]'), camera = q('[data-camera]');
   const opening = flood?.querySelector<HTMLElement>('.opening') ?? null;
@@ -293,5 +296,7 @@ const name = 'Fatt Pundit';
       requestAnimationFrame(() => requestAnimationFrame(keepPlace));
     });
     if (!isCalm()) enter();
+    // Last: only a fully set-up scene tells the inline backstop it owns the arrival (any throw above leaves it unarmed).
+    section.setAttribute('data-armed', '');
   }
 </script>
