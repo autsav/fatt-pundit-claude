@@ -62,7 +62,7 @@ const name = 'Fatt Pundit';
   /* The pinned walk is a fixed scroll budget in px (--len): enough per beat on a short phone
      flick and not endless on a tall desktop. Scene-local shades: darker red for panels, lit amber glass. */
   .doors { position: relative; --bar: var(--header-h, 72px); --len: clamp(2600px, 300svh, 3400px); height: calc(100svh - var(--bar) + var(--len)); background: var(--color-ink);
-    --door-red-dark: #6f2414; --door-glass: #f6c47a; --leaf-open: scaleX(0.16) skewY(8deg); }
+    --door-red-dark: #6f2414; --door-glass: #f6c47a; --leaf-open: scaleX(0.12) skewY(-8deg); }
   @media (pointer: coarse) { .doors { --len: clamp(2800px, 380svh, 3600px); } }
   /* The stage is the street: anything the drawing doesn't reach is night street, never a crop of the front. */
   .stage { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); overflow: hidden; display: grid; place-items: center; container-type: size; background: var(--color-ink-deep); }
