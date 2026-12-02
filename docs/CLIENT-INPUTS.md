@@ -16,8 +16,7 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 4 | Gift vouchers: provider and link, or "we don't sell them online" | Footer link and the old `/soho/monetary-voucher/` URL (both hidden or redirected until then) | H |
 | 5 | Which form-to-email service to use for the Dubai waiting list, and who owns the account (groups need none: no private dining, enquiries go by email or phone) | Dubai list form (until then the page offers Instagram) | M |
 | 41 | The form service's domain once chosen (#5), for the security policy | `vercel.json` / `_headers` `connect-src` | M |
-| 6 | Covent Garden booking system: SevenRooms or ResDiary? (old home page linked ResDiary, old reserve page used SevenRooms) | Book drawer deep links | L |
-| 7 | Check our pre-filled booking links work with OpenTable and SevenRooms (date, time, party size) | Book drawer | L |
+| 7 | Check our pre-filled booking links work on OpenTable for both rooms (date, time, party size). Covent Garden's OpenTable page (rid 258864) said "Not available on OpenTable" on 26 Nov 2026: switch online booking on | Book drawer | H |
 | 8 | Update the Google Business Profile "Reserve" link and the Instagram bio to `/book/?branch=…` after launch | Old reserve links and new booking desk | M |
 | 9 | Search Console access, to find any other old URLs still in Google | Redirect plan | M |
 | 40 | Confirm online party limits: Soho online up to 7 (8+ set menu, inferred), Covent Garden online up to 4 and call for 5–7 (from its old note) | `branches.json` `groups`; drawer, Index, booking desk | H |
@@ -94,6 +93,7 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 ## Answered
 | Date | Answer | Used in |
 | --- | --- | --- |
+| 26 Nov 2026 | Both rooms take bookings through OpenTable (was #6: SevenRooms or ResDiary?). Covent Garden is rid 258864 | `branches.json` booking, book drawer and desk deep links, privacy and accessibility pages |
 | 25 Nov 2026 | Gold or foil versions of the logo are allowed on the web where they look good (as on the menus, cards, bill holder and aprons, guidelines p.23–41) | Gold stamp kept (voyage, menu book, branch pages, story); footer namemark in gold foil; the orange straight-title stamp (not in the pack) replaced by the gold stamp in the favicon, arrival board, our-story and the London chapter |
 | 25 Nov 2026 | The wordmark is always the approved namemark artwork, exactly as in the guidelines (p.8), never typed text | `Namemark.astro` + `namemark-line/stack.svg` (traced from the B3 PDF): header, home hero, footer, menu book, receipt, boarding passes, Covent Garden door sign |
 | 25 Nov 2026 | Type strictly per the guidelines (p.20–21): American Typewriter Bold / Semi Bold / Regular and Lora Medium Italic only; tracking 100 for titles and subtitles, 50 for copy and notes | AT Light dropped; section headlines are Semi Bold (600, shows Bold until the licensed Semi Bold file arrives, see #31); `--tracking-copy` 0.05em; system sans on the door sign removed. Leading kept at web values for readability (WCAG) |

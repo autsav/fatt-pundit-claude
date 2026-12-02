@@ -262,8 +262,6 @@ const orgLd = {
   /* Soft bands in place of hard ink/sand cuts: story to menu, menu to bar. */
   :global(#menu)::after { content: ''; position: absolute; inset-inline: 0; height: 112px; pointer-events: none; bottom: 0; background: linear-gradient(rgb(23 21 19 / 0), rgb(23 21 19 / 0.12) 30%, rgb(23 21 19 / 0.5) 62%, rgb(23 21 19 / 0.85) 85%, #171513); }
   :global(#menu) { padding-top: calc(var(--section-pad) + 48px); padding-bottom: calc(var(--section-pad) + 48px); }
-  /* Doors' sand melts into the voyage's ink. */
-  :global(.voyage)::before { content: ''; position: absolute; inset: 0 0 auto; height: 25svh; z-index: 5; pointer-events: none; background: linear-gradient(var(--color-sand), transparent); }
   /* The postcard's Tangra circle sits behind the words. */
   :global(.voyage-card svg.z-10) { z-index: -1; }
   /* The passes end in a band of gold melting into the footer's own ink (--color-ink, not a darker one, so no

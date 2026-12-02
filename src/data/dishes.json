@@ -86,7 +86,6 @@
     "tags": [
       "V",
       "VG",
-      "GF",
       "DF",
       "H"
     ],
@@ -120,7 +119,6 @@
     "signature": true,
     "tags": [
       "V",
-      "GF",
       "H"
     ],
     "kind": "food"
@@ -152,7 +150,6 @@
     "tags": [
       "V",
       "VG",
-      "GF",
       "DF",
       "H"
     ],
@@ -268,7 +265,6 @@
       "GBP": 15.5
     },
     "tags": [
-      "GF",
       "DF"
     ],
     "kind": "food"
@@ -444,7 +440,6 @@
     },
     "tags": [
       "V",
-      "VG",
       "GF",
       "DF",
       "H"

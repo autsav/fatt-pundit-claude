@@ -35,11 +35,31 @@ Group and deposit rules (online limit, set menu from, deposit, refund hours) and
   - Buy: ITC American Typewriter web licence (Regular + Bold) from Monotype / MyFonts, convert to woff2 with the same file names. Semi Bold (guidelines p.20) if the client wants subtitles exactly to spec.
   - Not bought by launch day? Build with `FONT_BACKUP=1` (set it in the host's build settings). The whole site switches to Kameron (SIL Open Font Licence, free for web) in one go; layout checked at 360–1440 px with no overflow. Remove the variable once the licensed files are in.
 - [ ] Client confirms the draft wording marked in italics on Allergens, Privacy, Booking terms, Accessibility
-- [ ] Test one real booking hand-off each: OpenTable (Soho) and SevenRooms (Covent Garden) open with party, date and time filled in
+- [ ] Test one real booking hand-off each: OpenTable Soho (rid 171789) and Covent Garden (rid 258864) open with party, date and time filled in. On 26 Nov 2026 the Covent Garden OpenTable page said "Not available on OpenTable": the client must switch online booking on before launch
 - [ ] Real photos replace upscaled ones; Soho photos added
 - [ ] `node scripts/make-og.mjs` after any name or address change (share cards in `public/og/`)
 - [ ] Set `PUBLIC_LAUNCH=true`, deploy, submit `/sitemap.xml` in Google Search Console
 - [ ] Phone check on one iPhone and one mid-range Android
+- [ ] Node is pinned (`.nvmrc`, `package.json` engines `>=22.23.4`) and GitHub CI runs `npm run verify` on every PR. Keep `FONT_BACKUP=1` set in the host until the licensed font files are in.
+
+## Cutover day
+
+Pick a Tuesday or Wednesday morning. Never before weekend service.
+
+- [ ] Two days before: lower the DNS TTL to 300 seconds.
+- [ ] Change only the website records (apex and `www`) to Vercel. Do not move nameservers or touch MX/SPF/DKIM records, or the restaurant's email can stop.
+- [ ] Set `PUBLIC_LAUNCH=true` and `PUBLIC_PLAUSIBLE_DOMAIN` in the host, then deploy.
+- [ ] Check `https://fattpundit.co.uk` and `https://www.fattpundit.co.uk` both load the new site. Spot-check 10 old URLs from `docs/redirects.csv`: each should return 301 to a live page.
+- [ ] Submit `/sitemap.xml` in Google Search Console. Update the Google Business Profile Reserve and Menu links and the Instagram bio to `/book/?branch=...`.
+- [ ] Keep the old host running for 2 weeks. Roll back (point DNS back) if a booking link fails or 404s spike.
+- [ ] For 2 weeks, read the Vercel 404 logs daily. Add a redirect for each real old URL.
+
+## If a booking link breaks
+
+1. Remove the room's `booking.widgetId` in `src/data/branches.json`.
+2. Run `npm run build`.
+
+The Book buttons then open the plain booking page (`booking.url`) and the phone number shows as before.
 
 ## Keeping it fast
 

@@ -204,9 +204,6 @@
         "title": "Sides",
         "items": [
           {
-            "dish": "sweet-potato-fries"
-          },
-          {
             "dish": "stir-fry-broccoli"
           }
         ]
@@ -375,19 +372,10 @@
         "title": "Veg",
         "items": [
           {
-            "dish": "popcorn-cauliflower"
-          },
-          {
             "dish": "crispy-okra-salt-n-pepper"
           },
           {
-            "dish": "hakka-chilly-paneer-lettuce-cups"
-          },
-          {
             "dish": "crackling-spinach"
-          },
-          {
-            "dish": "bombay-chilli-mock-chicken"
           }
         ]
       },
@@ -407,9 +395,6 @@
         "items": [
           {
             "dish": "kolkata-chilli-duck"
-          },
-          {
-            "dish": "shredded-chilly-venison"
           },
           {
             "dish": "lamb-chops-black-bean-dust"

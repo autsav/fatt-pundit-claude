@@ -171,9 +171,9 @@
     "phone": "+442078368883",
     "email": "reservations.coventgarden@fattpundit.co.uk",
     "booking": {
-      "provider": "sevenrooms",
-      "url": "https://www.sevenrooms.com/reservations/fattpunditcoventgarden",
-      "widgetId": "fattpunditcoventgarden"
+      "provider": "opentable",
+      "url": "https://www.opentable.com/r/fatt-pundit-covent-garden-london-2",
+      "widgetId": "258864"
     },
     "hours": {
       "mon": [],
