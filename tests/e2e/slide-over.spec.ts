@@ -138,3 +138,24 @@ test('rail jump lands under the header from mid-exit', async ({ page }, info) =>
   });
   expect(Math.abs(off)).toBeLessThanOrEqual(2);
 });
+
+// Cold deep links: after islands hydrate and lazy pictures load, the target still sits under the header.
+for (const id of ['bar', 'tables']) {
+  test(`cold deep link /#${id} lands under the header`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    // Islands in view hydrate (Astro drops their `ssr` flag) and the pictures in view load; then a beat for the
+    // ones that hydrate a screen early (rootMargin 100%) above the target.
+    await page.waitForFunction(() => {
+      const inView = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; };
+      // An island is display: contents; measure what it renders.
+      return [...document.querySelectorAll('astro-island[ssr]')].every((i) => !inView(i.firstElementChild ?? i))
+        && [...document.images].filter(inView).every((i) => i.complete);
+    }, null, { timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const off = await page.evaluate((id) => {
+      let y = 0; for (let e: HTMLElement | null = document.getElementById(id); e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      return (y - scrollY) - (document.querySelector('.bar')!.getBoundingClientRect().height + 16);
+    }, id);
+    expect(Math.abs(off)).toBeLessThanOrEqual(2);
+  });
+}

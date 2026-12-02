@@ -279,13 +279,16 @@ const orgLd = {
     @media (prefers-reduced-motion: no-preference) {
       /* Inset 0px, not auto: auto is html's scroll-padding-top (header + 16px) and would end the hold early.
          Longhands, not the animation shorthand: the CSS minifier folds the timeline into it and drops the rule.
-         No scroll anchor inside a held section: Chrome measures anchors with the hold's translate, so a reload
-         restored the page short by that much (door-scene "resumes at current t"). */
-      :global(html:not([data-motion='paused']) .slide:has(+ .slide)) { overflow-anchor: none; view-timeline: --slide block; view-timeline-inset: 0px; animation-name: slide-hold; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --slide; animation-range: exit; }
-      :global(html:not([data-motion='paused']) .slide:has(+ .slide)::after) { animation-name: slide-dim; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --slide; animation-range: exit; }
+         No scroll anchor in the doors scene: Chrome picked one in its pinned stage and a reload mid-scene restored
+         the page 641px short (door-scene "resumes at current t"). */
+      :global(html:not([data-motion='paused']) .slide:has(> .doors)) { overflow-anchor: none; }
+      :global(html:not([data-motion='paused']) .slide:has(+ .slide)) { view-timeline: --slide block; view-timeline-inset: 0px; animation-name: slide-hold; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
+      :global(html:not([data-motion='paused']) .slide:has(+ .slide)::after) { animation-name: slide-dim; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
     }
   }
-  @keyframes slide-hold { to { translate: 0 min(100%, 100dvh); } }
+  /* No scroll anchor in a section while it is held: Chrome measures anchors with the translate and shifted the
+     page (a cold /#tables landed 109px off). Outside the exit range anchoring is untouched. */
+  @keyframes slide-hold { from { overflow-anchor: none; } to { overflow-anchor: none; translate: 0 min(100%, 100dvh); } }
   @keyframes slide-dim { to { opacity: 0.4; } }
   /* Tables → footer: the crisp edge only, no hold. The -1px keeps the page length unchanged by the border. */
   :global(.foot) { position: relative; z-index: 9; margin-top: -1px; border-top: 1px solid var(--color-gold); box-shadow: 0 -18px 36px rgb(0 0 0 / 0.35); }
