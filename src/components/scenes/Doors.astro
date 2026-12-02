@@ -153,11 +153,12 @@ const name = 'Fatt Pundit';
 
   // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
   const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
-  const comein = q('[data-comein]'), flood = q('[data-flood]');
+  const comein = q('[data-comein]'), flood = q('[data-flood]'), camera = q('[data-camera]');
   const opening = flood?.querySelector<HTMLElement>('.opening') ?? null;
 
-  if (section && stage && comein && flood && opening) {
+  if (section && stage && comein && flood && opening && camera) {
     const route = section.querySelector<SVGPathElement>('[data-route]');
+    const leaves = [...section.querySelectorAll<SVGGElement>('[data-leaf]')] as unknown as HTMLElement[];
     const rail = document.querySelector<HTMLElement>('.rail'), navBook = document.querySelector<HTMLElement>('.nav-book'), header = document.querySelector<HTMLElement>('header.bar');
 
     // Inline style writes only when the value changes (most beats sit still most of the time).
@@ -169,12 +170,22 @@ const name = 'Fatt Pundit';
 
     // Layout, read on resize only (never inside a frame).
     let bar = 72, len = 1, secTop = 0, active = false, cur = -1, raf = 0;
+    // The doorway in camera px from the camera's centre (= the stage's centre), and the stage size.
+    let door = { x: 0, y: 0, w: 1, h: 1 }, stW = 1, stH = 1;
     const measure = () => {
       // The sticky top follows the real header (zoom-safe), not a guessed height.
       if (header) section.style.setProperty('--bar', `${Math.round(header.getBoundingClientRect().height)}px`);
       bar = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || 72;
       secTop = layoutTop(section);
       len = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      // From the drawing's own units and the camera's layout size, so the camera's transform never skews it.
+      const art = [...camera.querySelectorAll<SVGSVGElement>('.art')].find((a) => a.getClientRects().length);
+      const d = art?.querySelector<SVGGraphicsElement>('[data-doorway]');
+      if (art && d) {
+        const vb = art.viewBox.baseVal, k = Math.min(camera.offsetWidth / vb.width, camera.offsetHeight / vb.height), r = d.getBBox();
+        door = { x: (r.x + r.width / 2 - vb.x - vb.width / 2) * k, y: (r.y + r.height / 2 - vb.y - vb.height / 2) * k, w: r.width * k, h: r.height * k };
+      }
+      stW = stage.clientWidth; stH = stage.clientHeight;
     };
 
     // The arrival, once per page load: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt).
@@ -198,13 +209,20 @@ const name = 'Fatt Pundit';
     new IntersectionObserver(([e]) => section.classList.toggle('is-near', e.isIntersecting), { rootMargin: '300% 0px' }).observe(section);
 
     // Beat sheet in pinned progress t (0 = stage pins, 1 = section ends): src/lib/door-beats.ts.
-    // The camera and the door leaf follow in a later step; for now the light and the story opening.
     const render = (t: number) => {
       if (!active) return;
       if (t > 0.1) finish();
       const b = doorBeats(t);
       const pinned = t > 0 && t < 1;
       rail?.classList.toggle('is-quiet', pinned); navBook?.classList.toggle('is-quiet', pinned);
+      // Camera: in on the left door (doorway 60% of the stage high, centred), then through it until it
+      // covers the stage. Scale is interpolated geometrically so the zoom feels even.
+      const sA = (0.6 * stH) / door.h, sC = 1.15 * Math.max(stW / door.w, stH / door.h);
+      const s = Math.pow(sA, b.approach) * Math.pow(sC / sA, b.pass);
+      set(camera, 'transform', `translate(${(-b.approach * s * door.x).toFixed(2)}px, ${(-b.approach * s * door.y).toFixed(2)}px) scale(${s.toFixed(4)})`);
+      // The leaf swings open on its hinge (left): narrowing toward it, a slight skew for perspective.
+      const lf = `scaleX(${(1 - 0.88 * b.leaf).toFixed(4)}) skewY(${(-8 * b.leaf).toFixed(3)}deg)`;
+      for (const l of leaves) set(l, 'transform', lf);
       const below = 1 - range(t, 0.04, 0.1);
       set(comein, 'opacity', below.toFixed(3)); set(comein, 'visibility', below > 0.02 ? 'visible' : 'hidden');
       // Hidden by opacity only, so the heading stays in the accessibility tree.
@@ -263,7 +281,7 @@ const name = 'Fatt Pundit';
     const leave = () => {
       active = false; if (raf) cancelAnimationFrame(raf); raf = 0; cur = -1;
       finish();
-      for (const el of [comein, flood, opening, route as unknown as HTMLElement | null]) el?.removeAttribute('style');
+      for (const el of [comein, flood, opening, camera, ...leaves, route as unknown as HTMLElement | null]) el?.removeAttribute('style');
       memo = new WeakMap();
       rail?.classList.remove('is-quiet'); navBook?.classList.remove('is-quiet');
     };

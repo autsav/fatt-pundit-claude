@@ -224,3 +224,76 @@ test('no flash: hidden state is in place before first paint when not calm', asyn
   await page.goto('/');
   expect(await page.evaluate(() => (window as unknown as { __op: string }).__op)).toBe('0');
 });
+
+// The walk in: boxes of the visible drawing's doorway and leaf, the stage, and the live transforms.
+const scene = (page: Page) => page.evaluate(() => {
+  const box = (el: Element) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+  const art = [...document.querySelectorAll('[data-doors] .art')].find((el) => getComputedStyle(el).display !== 'none')!;
+  const leaf = art.querySelector('[data-leaf]')!, cam = document.querySelector('[data-camera]')!;
+  return {
+    door: box(art.querySelector('[data-doorway]')!), leaf: box(leaf), stage: box(document.querySelector('[data-doors] .stage')!),
+    leafTf: getComputedStyle(leaf).transform, camTf: getComputedStyle(cam).transform,
+    flood: Number(getComputedStyle(document.querySelector('[data-doors] .flood')!).opacity),
+  };
+});
+const centred = (s: Awaited<ReturnType<typeof scene>>) => {
+  expect(Math.abs((s.door.l + s.door.r) / 2 - (s.stage.l + s.stage.r) / 2)).toBeLessThanOrEqual(0.04 * s.stage.w);
+  expect(Math.abs((s.door.t + s.door.b) / 2 - (s.stage.t + s.stage.b) / 2)).toBeLessThanOrEqual(0.04 * s.stage.h);
+};
+
+test('door opens by 0.7', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await go(page, 0.2);
+  expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain((await scene(page)).leafTf);
+  await go(page, 0.7);
+  const s = await scene(page);
+  expect(s.leaf.w).toBeLessThanOrEqual(0.2 * s.door.w);
+});
+
+test('camera arrives at the door', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await go(page, 0.55);
+  const s = await scene(page);
+  centred(s);
+  expect(s.door.h / s.stage.h).toBeGreaterThanOrEqual(0.55);
+  expect(s.door.h / s.stage.h).toBeLessThanOrEqual(0.65);
+});
+
+test('through the door', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await go(page, 0.85);
+  const s = await scene(page);
+  expect(s.door.l).toBeLessThanOrEqual(s.stage.l);
+  expect(s.door.t).toBeLessThanOrEqual(s.stage.t);
+  expect(s.door.r).toBeGreaterThanOrEqual(s.stage.r);
+  expect(s.door.b).toBeGreaterThanOrEqual(s.stage.b);
+  expect(s.flood).toBeGreaterThanOrEqual(0.99);
+});
+
+test('reverses exactly', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await go(page, 0.6);
+  const down = await scene(page);
+  expect(down.camTf).not.toBe('none');
+  await go(page, 1);
+  await go(page, 0.6);
+  const up = await scene(page);
+  expect(up.leafTf).toBe(down.leafTf);
+  expect(up.camTf).toBe(down.camTf);
+});
+
+test('rotation keeps the door centred', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await go(page, 0.55);
+  centred(await scene(page));
+  await page.setViewportSize({ width: 800, height: 1280 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await go(page, 0.55);
+  centred(await scene(page));
+});
