@@ -63,6 +63,19 @@ The journey's bar scene names The Scholar and the Priest, which is only on the P
 7. **Allergen line**: live site also says "Anti-foaming agent E900" on pre-theatre menus. Add to every menu?
 8. **Dubai**: menu, AED prices, alcohol and halal status: all unknown.
 9. **Covent Garden booking system**: the old home page links to ResDiary (widget 28683), but the Covent Garden
-   "Reserve a table" page embeds SevenRooms (venue `fattpunditcoventgarden`). The data uses SevenRooms. Which is live?
+   "Reserve a table" page embeds SevenRooms (venue `fattpunditcoventgarden`). **Answered 26 Nov 2026: both rooms use OpenTable** (Covent Garden rid 258864).
 10. **Vouchers and click & collect**: the old pages show no voucher or pickup provider, only Deliveroo/Uber Eats links.
     What do guests actually use to buy vouchers and order pickup?
+
+## Diet tags removed for food safety (launch audit)
+
+A wrong diet mark is a safety risk; a missing mark is safe. Tags below were removed on a clear contradiction with the
+dish text, and the dish was taken off the matching diet-specific menu. **Client: confirm each, or restore the tag and menu entry if the dish is in fact safe.**
+
+| Dish id | Tag removed | Reason | Also removed from menu | Correct? |
+| --- | --- | --- | --- | --- |
+| hakka-chilly-paneer-lettuce-cups | GF | description names "soy sauce" | gluten-free | |
+| bombay-chilli-mock-chicken | GF | "mock chicken" (wheat gluten / seitan) | gluten-free | |
+| shredded-chilly-venison | GF | "mantou bread" (wheat) | gluten-free | |
+| sweet-potato-fries | VG | "Szechuan mayo dip" (mayonnaise contains egg) | vegan | |
+| popcorn-cauliflower | GF | "soya garlic dip" (soy sauce usually contains wheat); likely battered | gluten-free | |

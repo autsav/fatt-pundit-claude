@@ -62,7 +62,7 @@ const TYPE = [
   ['fp-h4', '--step-h4', '19 to 22', 'AT Bold (rows, tag titles)', 'Kid goat momo'],
   ['fp-spoken', '--step-spoken', '20 to 30', 'Lora Medium Italic: one per section', 'Pull up a chair, the kitchen is still open.'],
   ['fp-body', '--step-body', '17 to 19', 'AT Regular, 1.55, 0.05em', 'Hakka families sailed from Guangdong to Calcutta and cooked what they found there. £9.50 · 22:30'],
-  ['fp-small', '--step-small', '15 to 16', 'Labels, hints, secondary UI', 'Opens SevenRooms in a new tab with your choices filled in.'],
+  ['fp-small', '--step-small', '15 to 16', 'Labels, hints, secondary UI', 'Opens OpenTable in a new tab with your choices filled in.'],
   ['fp-fine', '--step-fine', '14', 'Captions, legal', 'Fig. 1 · The dining room at Covent Garden.'],
   ['fp-caps', '--step-tag', '12 to 13', 'AT Bold caps, 0.16em: objects only', 'Gate WC2 · Flight 2019'],
 ] as const;
@@ -397,7 +397,7 @@ const STATES = [['Default', ''], ['Hover', 'hover'], ['Focus', 'focus'], ['Activ
           <fieldset class="fp-fieldset"><legend class="fp-legend">How many</legend><div class="fp-stepper"><button type="button" aria-label="One fewer guest">−</button><output>2</output><button type="button" aria-label="One more guest">+</button></div></fieldset>
           <fieldset class="fp-fieldset"><legend class="fp-legend">Time</legend><div class="fp-choices">{['6pm', '6.30pm', '7pm', '7.30pm', '8pm'].map((t, i) => <label class="fp-choice"><input type="radio" name="dt" checked={i === 2} /><span>{t}</span></label>)}</div></fieldset>
           <button class="fp-btn fp-btn--primary fp-btn--block" type="button" data-dialog-close>Find a table</button>
-          <p class="fp-fine">Demo: the real drawer opens SevenRooms with these filled in.</p>
+          <p class="fp-fine">Demo: the real drawer opens OpenTable with these filled in.</p>
         </div>
       </dialog>
       <dialog class="fp-dialog fp-dialog--center" id="dlg-center" aria-labelledby="dlg-center-t">

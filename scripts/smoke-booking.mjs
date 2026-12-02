@@ -24,9 +24,9 @@ const { chromium } = await import(isAbsolute(PW) ? pathToFileURL(PW).href : PW);
 // page, branch to pick in the drawer (null = leave the default), expected booking link
 const CASES = [
   ['/', 'soho', /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?.*covers=2/],
-  ['/', 'covent-garden', /^https:\/\/www\.sevenrooms\.com\/explore\/[^/]+\/reservations\/create\/search\/\?.*party_size=2/],
+  ['/', 'covent-garden', /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?rid=258864&.*covers=2/],
   ['/soho/', null, /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?.*covers=2/],
-  ['/covent-garden/', null, /^https:\/\/www\.sevenrooms\.com\/explore\/[^/]+\/reservations\/create\/search\/\?.*party_size=2/],
+  ['/covent-garden/', null, /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?rid=258864&.*covers=2/],
 ];
 const VIEWS = [['phone', { width: 390, height: 844, isMobile: true, hasTouch: true }], ['desktop', { width: 1440, height: 900 }]];
 

@@ -20,7 +20,7 @@ test('/book/ desk: each room resolves its own nearest time', async ({ page }) =>
   const fit = (id: string) => page.locator(`#book-${id} [data-desk-fit]`);
   await expect(fit('covent-garden')).toHaveText(/7\.15pm/);
   await expect(fit('soho')).toHaveText(/7pm/);
-  await expect(page.locator('#book-covent-garden [data-desk-go]')).toHaveAttribute('href', /start_time=19%3A15|start_time=19:15/);
+  await expect(page.locator('#book-covent-garden [data-desk-go]')).toHaveAttribute('href', /rid=258864.*datetime=\d{4}-\d\d-\d\dT19(%3A|:)15/);
 });
 
 // Brief §6: both rooms × 2/4/7/8 guests × today and a future day, through the Book drawer.
@@ -54,8 +54,8 @@ for (const room of Object.keys(RULES) as (keyof typeof RULES)[]) {
         await times.first().click();
         await dlg.locator('[data-book-go]').click();
         const url = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened.at(-1) ?? '');
-        expect(url).toContain(room === 'Soho' ? 'opentable' : 'sevenrooms');
-        expect(url).toContain(room === 'Soho' ? `covers=${size}` : `party_size=${size}`);
+        expect(url).toContain(`rid=${room === 'Soho' ? '171789' : '258864'}`);
+        expect(url).toContain(`covers=${size}`);
       });
     }
   }

@@ -39,3 +39,25 @@ The main session plans, delegates and reviews. It does not do the work.
 6. Never delegate a one-line change you already have open; just make it.
 7. Before committing src/ changes, run reviewer once on the diff. Fix real
    gaps; ignore the rest.
+
+## Superpowers skills (plugin, loaded every session)
+These rules override the skills' defaults. Use a skill only for the task
+size it fits; small fixes skip straight to the edit.
+- New feature, section or redesign → `superpowers:brainstorming`, then
+  `superpowers:writing-plans`. Save specs and plans under `tasks/`
+  (`tasks/YYYY-MM-DD-<topic>-design.md`, `tasks/YYYY-MM-DD-<topic>-plan.md`),
+  not `docs/superpowers/`.
+- Executing a plan → `superpowers:subagent-driven-development`, but the
+  implementer is our own agent (editor / builder per step above) and the
+  per-task check is runner, not a generic subagent.
+- Bug or failing check → `superpowers:systematic-debugging` before any fix.
+- Logic with a vitest test (hours, data, utils) →
+  `superpowers:test-driven-development`. Visual/CSS/motion work: no TDD,
+  verify in the browser preview instead.
+- Before claiming done → `superpowers:verification-before-completion`; the
+  verification command is `npm run verify`.
+- Code review → `superpowers:requesting-code-review` dispatches our
+  `reviewer` agent on the diff (rule 7), not the plugin's reviewer.
+- Branch done → `superpowers:finishing-a-development-branch`.
+- Skip `superpowers:using-git-worktrees`: sessions already run in
+  `.claude/worktrees/`.
