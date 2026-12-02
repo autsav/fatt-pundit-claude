@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('fp-arrived', '1'); } catch {} });
@@ -21,4 +21,120 @@ test('no fade bands at home section joins', async ({ page }) => {
     };
   });
   expect(fades).toEqual({ mist: 0, heroAfter: 'none', glassMask: 'none', platesAfter: 'none', menuAfter: 'none', barBefore: 'none', roomBefore: 'none', roomMask: 'none', tablesAfter: 'none' });
+});
+
+// Slide-over: each home section slides up over the last, which holds still and dims.
+const JOINS = ['#top', '.doors', '#story', '#plates', '#menu', '#bar', '#room', '#tables'];
+
+// Scroll (instant) so the incoming wrapper's layout top sits at `frac` × h below the viewport top, where
+// h = min(outgoing wrapper height, viewport). Layout top = offsetTop chain (transforms ignored), as layoutTop().
+async function coverAt(page: Page, out: string, inc: string, frac: number) {
+  return page.evaluate(async ([out, inc, frac]) => {
+    const top = (el: HTMLElement) => { let y = 0; for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop; return y; };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const o = document.querySelector(out as string)!.closest('.slide') as HTMLElement;
+    const i = document.querySelector(inc as string)!.closest('.slide') as HTMLElement;
+    const h = Math.min(o.offsetHeight, innerHeight);
+    // Re-aim until it sticks: islands hydrate as they come near, and the page may reset scroll just after load.
+    for (let n = 0; n < 10; n++) {
+      window.scrollTo({ top: top(i) - (frac as number) * h, behavior: 'instant' });
+      await frame();
+      await new Promise((r) => setTimeout(r, 100));
+      if (Math.abs(top(i) - scrollY - (frac as number) * h) <= 0.5) break;
+    }
+    return { outTop: o.getBoundingClientRect().top, incTop: top(i) - scrollY, h };
+  }, [out, inc, frac] as const);
+}
+
+async function holdsStill(page: Page) {
+  await page.goto('/');
+  for (let k = 0; k < JOINS.length - 1; k++) {
+    const a = await coverAt(page, JOINS[k], JOINS[k + 1], 0.6);
+    const b = await coverAt(page, JOINS[k], JOINS[k + 1], 0.3);
+    expect(Math.abs(a.outTop - b.outTop), `${JOINS[k]} drifts while ${JOINS[k + 1]} covers it`).toBeLessThanOrEqual(1);
+  }
+}
+
+test('held section stays still while the next covers it (desktop)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop viewport run');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await holdsStill(page);
+});
+
+test.describe('phone 375×812', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test('held section stays still while the next covers it (phone)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone', 'phone emulation run');
+    await holdsStill(page);
+  });
+});
+
+test('covered section takes no clicks', async ({ page }) => {
+  await page.goto('/');
+  for (let k = 0; k < JOINS.length - 1; k++) {
+    const { incTop } = await coverAt(page, JOINS[k], JOINS[k + 1], 0.3);
+    const hit = await page.evaluate(([inc, y]) => {
+      const el = document.elementFromPoint(innerWidth / 2, y as number);
+      return el?.closest('.slide') === document.querySelector(inc as string)!.closest('.slide');
+    }, [JOINS[k + 1], incTop + 20] as const);
+    expect(hit, `click at the top of ${JOINS[k + 1]} lands on it`).toBe(true);
+  }
+});
+
+const gold = (page: Page) => page.evaluate(() => {
+  const p = document.createElement('i'); p.style.color = 'var(--color-gold)'; document.body.append(p);
+  const c = getComputedStyle(p).color; p.remove(); return c;
+});
+
+test('tables is not held over the footer', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#tables')!.closest('.slide')!).animationName)).toBe('none');
+});
+
+test('footer has the crisp edge', async ({ page }) => {
+  await page.goto('/');
+  const g = await gold(page);
+  const f = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('footer')!); return { c: s.borderTopColor, w: s.borderTopWidth }; });
+  expect(f).toEqual({ c: g, w: '1px' });
+});
+
+test('incoming edge is gold', async ({ page }) => {
+  await page.goto('/');
+  const g = await gold(page);
+  const edges = await page.evaluate(() => [...document.querySelectorAll('.slide')].slice(1).map((s) => { const b = getComputedStyle(s, '::before'); return { h: b.height, c: b.backgroundColor }; }));
+  expect(edges.length).toBe(JOINS.length - 1);
+  for (const e of edges) expect(e).toEqual({ h: '1px', c: g });
+});
+
+const hardCuts = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.slide')].map((s) => { const c = getComputedStyle(s); return [c.animationName, c.translate]; }));
+
+test('reduced motion: hard cuts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const cuts = await hardCuts(page);
+  expect(cuts.length).toBe(JOINS.length);
+  for (const c of cuts) expect(c).toEqual(['none', 'none']);
+});
+
+test('motion paused: hard cuts', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.dataset.motion = 'paused'; });
+  const cuts = await hardCuts(page);
+  expect(cuts.length).toBe(JOINS.length);
+  for (const c of cuts) expect(c).toEqual(['none', 'none']);
+});
+
+test('rail jump lands under the header from mid-exit', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the rail shows on wide screens only');
+  await page.goto('/');
+  await coverAt(page, '#menu', '#bar', 0.3);
+  await page.locator('.rail a[href="#menu"]').click();
+  // Settled: scrollY unchanged across 300ms.
+  await expect.poll(async () => page.evaluate(async () => { const a = scrollY; await new Promise((r) => setTimeout(r, 300)); return Math.abs(scrollY - a); }), { timeout: 10_000 }).toBe(0);
+  const off = await page.evaluate(() => {
+    const el = document.querySelector('#menu') as HTMLElement;
+    let y = 0; for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+    return (y - scrollY) - (document.querySelector('.bar')!.getBoundingClientRect().height + 16);
+  });
+  expect(Math.abs(off)).toBeLessThanOrEqual(2);
 });
