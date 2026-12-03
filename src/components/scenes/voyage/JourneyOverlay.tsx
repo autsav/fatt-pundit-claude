@@ -113,7 +113,7 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
             <div className="voyage-dish flex flex-col items-start gap-2">
               <p className="m-0 font-label text-[11px] font-bold uppercase tracking-title text-tiger-deep">On the menu</p>
               <p className="m-0 font-note text-[clamp(17px,1.8vw,24px)] font-medium italic leading-tight tracking-copy">Kolkata chilly chicken</p>
-              <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm">Book a table</a>
+              {s.book && <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm">Book a table</a>}
             </div>
           ) : (
             <>

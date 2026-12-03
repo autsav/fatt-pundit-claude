@@ -467,40 +467,7 @@
 
 /* Something new landing in place (a pill's next line, the lightbox photo): transform and opacity only. */
 @keyframes fp-pill-in { from { transform: translateY(calc(var(--rise) / 2)); opacity: 0; } to { transform: none; opacity: 1; } }
-.voyage-paper { background: radial-gradient(rgb(44 41 37 / 0.07) 1px, transparent 1.2px) 0 0 / 7px 7px, radial-gradient(120% 90% at 30% 40%, rgb(255 255 255 / 0.18), transparent 60%); }
 @keyframes fp-pulse { 50% { transform: scale(1.7); opacity: 0.45; } }
-.voyage-pulse { transform-box: fill-box; transform-origin: center; animation: fp-pulse 1.6s ease-in-out infinite; }
-.voyage-place { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: 34px; fill: var(--color-ink); paint-order: stroke; stroke: #fff; stroke-width: 8px; }
-.voyage-stamp { opacity: 0; transform: scale(2.2) rotate(-10deg); transition: opacity var(--dur-fast) var(--curve-out), transform var(--dur-spring) var(--curve-spring); }
-.voyage-stamp.is-in { opacity: 1; transform: none; }
-
-/* Voyage, "follow the ship" (home scene 3). --u = map units per screen pixel, set by the camera. */
-/* The chart's own layer only while the scene is pinned (Voyage.tsx sets data-pinned on the section). */
-.voyage[data-pinned] .voyage-sea { will-change: transform; }
-.voyage-ink { --u: 1; }
-.voyage-course { fill: none; stroke: var(--color-gold); stroke-opacity: 0.75; stroke-linecap: round; stroke-width: calc(var(--u) * 3px); stroke-dasharray: calc(var(--u) * 0.1px) calc(var(--u) * 10px); }
-.voyage-sailed { fill: none; stroke: var(--color-tiger); stroke-linecap: round; stroke-linejoin: round; stroke-width: calc(var(--u) * 5px); }
-.voyage-sailed-next { stroke: var(--color-gold); }
-.voyage-mk { transform: scale(var(--u)); }
-.voyage-ring { fill: none; stroke: var(--color-sand); stroke-opacity: 0.55; stroke-width: 2.5; }
-.voyage-dot { fill: var(--color-sand); opacity: 0.6; }
-.voyage-port.is-reached .voyage-ring { stroke: var(--color-tiger); stroke-opacity: 1; }
-.voyage-port.is-reached .voyage-dot { fill: var(--color-tiger); opacity: 1; }
-.voyage-port.is-here .voyage-ring { transform-box: fill-box; transform-origin: center; animation: voyage-ping 1.8s ease-out 3; }
-/* A reached port is stamped onto the chart: a press with weight (Direction C S6). */
-@media (prefers-reduced-motion: no-preference) {
-  .voyage-port.is-reached .voyage-dot { transform-box: fill-box; transform-origin: center; animation: voyage-stamp var(--dur-spring) var(--curve-stamp) both; }
-}
-@keyframes voyage-stamp { from { transform: scale(2.2); opacity: 0.3; } to { transform: none; opacity: 1; } }
-@keyframes voyage-ping { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
-.voyage-name { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: 22px; fill: var(--color-sand); paint-order: stroke; stroke: var(--color-ink); stroke-width: 6px; stroke-linejoin: round; }
-.voyage-port.is-reached .voyage-name { fill: var(--color-paper-light); }
-.voyage-compass { opacity: 0.9; }
-/* The ship moves every frame: no filters on it (a hard offset shadow, the hull masked from the art's alpha). */
-.voyage-badge-shadow { fill: rgb(0 0 0 / 0.45); }
-.voyage-badge { fill: var(--color-tiger); stroke: var(--color-sand); stroke-width: 3; }
-.voyage-hull { fill: var(--color-sand); }
-.voyage-vignette { background: radial-gradient(130% 100% at 55% 45%, transparent 50%, rgb(20 18 16 / 0.6)); }
 
 .voyage-ticket { box-shadow: var(--shadow-photo);
   -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
@@ -510,8 +477,6 @@
 .voyage-hole.is-here { color: var(--color-tiger-deep); }
 .voyage-hole.is-here .voyage-punch { background: var(--color-tiger); border-color: var(--color-tiger); }
 .voyage-hole:focus-visible { outline: 2px solid var(--fp-ring); outline-offset: 2px; }
-.voyage-sea-note { opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 4px 14px; background: rgb(44 41 37 / 0.88); border: 1px solid rgb(203 160 82 / 0.5); }
-.voyage-sea-note.is-on { opacity: 1; }
 
 /* Postcards arrive tilted and settle with a little weight (Direction C S6): the spring on transform only. */
 .voyage-card { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-height: 46%; opacity: 0; transform: translateY(var(--rise)); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
@@ -793,7 +758,7 @@ html:has(.hero) { background: var(--color-ink); }
    Scoped to the registered loops, not `*`: pausing everything would also freeze the booking drawer's entrance
    (off-screen) and the story's scroll scenes. Register each new infinite loop here and in
    docs/qa/phase8-motion/check.mjs KNOWN_LOOPS; tests/e2e/motion.spec.ts fails if one is missed. */
-html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
+html[data-motion='paused'] :is(.animate-ping, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
 html[data-motion='paused'] .story-scene .fx.fx-puppet { animation-play-state: running, paused; }
 html[data-motion='paused'] .story-scene .fx.fx-puppet.fx-then-out { animation-play-state: running, running, paused; }
 

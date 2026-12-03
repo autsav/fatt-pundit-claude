@@ -44,6 +44,12 @@ test('globe paints and each stop shows its postcard', async ({ page }) => {
     const px = await canvas(page).evaluate((c: HTMLCanvasElement) => [...c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data]);
     const sky = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-ink-deep').trim());
     expect(`#${px.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`, `${name}: centre pixel is not the sky`).not.toBe(sky.toLowerCase());
+    // The port sits on land (and wears its marker): its pixel must not be the sea.
+    const port = (await page.locator('#story .voyage-journey').getAttribute('data-port'))?.split(' ').map(Number);
+    expect(port?.length, `${name}: the page exposes the port position`).toBe(2);
+    const sea = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-slate-deep').trim());
+    const pp = await canvas(page).evaluate((c: HTMLCanvasElement, [x, y]) => { const k = c.width / c.clientWidth; return [...c.getContext('2d')!.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data]; }, port as number[]);
+    expect(`#${pp.slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('')}`, `${name}: port pixel is not the sea`).not.toBe(sea.toLowerCase());
   }
 });
 

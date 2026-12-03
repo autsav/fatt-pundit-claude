@@ -10,7 +10,7 @@ export interface JourneyState {
   stop: StopId | null;
   leg: 0 | 1 | 2 | null;
   f: number; // 0..1 within the current segment
-  camera: { lon: number; lat: number; zoom: 'near' | 'mid' | 'far' | 'whole'; z: number };
+  camera: { lon: number; lat: number; z: number };
   ship: LL | null;
   year: string;
   gathered: Item[];
@@ -55,7 +55,6 @@ function along(lane: LL[], t: number): LL {
   return lane[0];
 }
 
-const zoomOf = (z: number): 'near' | 'mid' | 'far' => (z > 0.7 ? 'near' : z > 0.4 ? 'mid' : 'far');
 
 export function journey(p: number, legs: LL[][]): JourneyState {
   p = clamp(p);
@@ -70,7 +69,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
   if (inSeg('intro')) {
     const f = seg('intro');
     const [lon, lat] = ports[0];
-    return { ...base, phase: 'intro', stop: null, f, camera: { lon, lat, zoom: 'far', z: 0.3 + 0.7 * ease(f) }, year: 'Setting sail', gathered: [] };
+    return { ...base, phase: 'intro', stop: null, f, camera: { lon, lat, z: 0.3 + 0.7 * ease(f) }, year: 'Setting sail', gathered: [] };
   }
 
   for (let i = 0; i < 4; i++) {
@@ -84,7 +83,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
     const year = ['Setting sail', f < 0.5 ? '1770s' : 'Early 1900s', f < 0.5 ? '2019' : '2021', 'Opening soon'][i];
     const scene = ['packing', f < 0.5 ? 'spice' : 'wok', f < 0.5 ? 'soho' : 'covent-garden', 'dubai'][i];
     return {
-      ...base, phase: 'hold', stop: id, f, camera: { lon, lat, zoom: 'near', z: 1 }, year, gathered, scene,
+      ...base, phase: 'hold', stop: id, f, camera: { lon, lat, z: 1 }, year, gathered, scene,
       // From London on the bundle is the dish (Dubai gathers nothing new).
       dish: (i === 2 && f >= 0.2) || i === 3, book: (i === 2 && f >= 0.2) || i === 3, boarding: i === 3,
     };
@@ -96,7 +95,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
     const ship = along(legs[i], ease(f));
     const z = 1 - 0.8 * Math.sin(Math.PI * f); // dips to 0.2 mid-sail, 1 at both ports
     return {
-      ...base, phase: 'sail', stop: null, leg: i as 0 | 1 | 2, f, ship, camera: { lon: ship[0], lat: ship[1], zoom: zoomOf(z), z },
+      ...base, phase: 'sail', stop: null, leg: i as 0 | 1 | 2, f, ship, camera: { lon: ship[0], lat: ship[1], z },
       year: ['Setting sail', 'Early 1900s', '2021'][i], gathered: i === 0 ? GUANGDONG_ITEMS : ALL_ITEMS, dish: i === 2, book: i === 2,
     };
   }
@@ -104,7 +103,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
   const f = seg('outro');
   const [lon, lat] = ports[3];
   return {
-    ...base, phase: 'outro', stop: null, f, camera: { lon: lon + (60 - lon) * ease(f), lat: lat + (25 - lat) * ease(f), zoom: 'whole', z: 1 - ease(f) },
+    ...base, phase: 'outro', stop: null, f, camera: { lon: lon + (60 - lon) * ease(f), lat: lat + (25 - lat) * ease(f), z: 1 - ease(f) },
     year: 'Today', gathered: ALL_ITEMS, scene: 'table', dish: true, book: true,
   };
 }

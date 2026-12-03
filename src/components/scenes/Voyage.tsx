@@ -172,8 +172,8 @@ export default function Voyage({ art }: { art: VoyageArt }) {
       if (dead || !land110) return;
       const data: GlobeData = { land110, land50: null, route: ROUTE, shipImg: ship };
       globe = createGlobe(canvas, data, { lowEnd: (navigator.hardwareConcurrency || 8) <= 4 });
-      land50.then((j) => void (data.land50 = j));
-    });
+      if (globe) land50.then((j) => void (data.land50 = j)).catch(() => {});
+    }).catch(() => {}); // no canvas or data: the postcards and overlay carry on
     const io = new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
       start();
