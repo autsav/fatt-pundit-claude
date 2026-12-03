@@ -157,6 +157,16 @@ test.describe('pinned pass', () => {
     await onPass(page, 3);
   });
 
+  test('the menus button is not clickable before the service', async ({ page }) => {
+    await open(page);
+    await goStep(page, 3);
+    await expect.poll(() => course(page)).toBe('3');
+    const btn = page.locator('#plates').getByRole('link', { name: 'Open the menus' });
+    expect(await btn.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe('none');
+    const hit = await btn.evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el; });
+    expect(hit).toBe(false);
+  });
+
   test('deep link sets the course', async ({ page }) => {
     await page.goto('/#plates-wok');
     await expect.poll(() => course(page)).toBe('3');
@@ -186,8 +196,8 @@ test.describe('pinned pass', () => {
       const s = await p.evaluate((el) => { const c = getComputedStyle(el); const k = getComputedStyle(el.closest('.pass-course')!); return [c.visibility, c.opacity, k.opacity, k.clipPath]; });
       expect(s).toEqual(['visible', '1', '1', 'none']);
     }
-    // Links go back to the course blocks.
-    for (const id of COURSE_IDS) expect(await page.locator(`#plates-${id}`).getAttribute('class')).toContain('pass-course');
+    // Links go back to each course's first card (the course li has no box on narrow screens).
+    for (const id of COURSE_IDS) expect(await page.locator(`#plates-${id}`).getAttribute('class')).toContain('course-anchor');
   });
 
   test('numbers beside the photo with no script, wide', async ({ browser }) => {
@@ -212,4 +222,29 @@ test('short screens do not pin', async ({ page }, info) => {
     await expect(n).toBeVisible();
     expect(await inView(page, n)).toBe(true);
   }
+});
+
+// Unpinned, a ticket link lands on the course: narrow on its first card (brought to the strip's start), wide-short on the block.
+test('narrow ticket link lands on the course card', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  const line = page.locator('#plates .ticket-line').nth(6);
+  await line.scrollIntoViewIfNeeded();
+  await line.click();
+  await expect.poll(() => inView(page, page.locator('#plate-06')), { timeout: 10_000 }).toBe(true);
+  expect(await page.evaluate(() => location.hash)).toBe('#plates-wok');
+});
+
+test('short-screen ticket link lands on the course block', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop viewport run');
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  const line = page.locator('#plates .ticket-line').nth(6);
+  await line.scrollIntoViewIfNeeded();
+  await line.click();
+  const name = page.locator('#plates .pass-course[data-course-index="3"] .pass-course-name');
+  await expect.poll(() => inView(page, name), { timeout: 10_000 }).toBe(true);
+  expect((await name.boundingBox())!.y).toBeGreaterThanOrEqual(72); // clear of the header
 });
