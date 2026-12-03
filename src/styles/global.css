@@ -639,7 +639,7 @@ header.bar { view-transition-name: site-header; }
 .room-frame { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 8px; background:
     radial-gradient(circle at center, #f2e9dc 0 3.2px, transparent 3.6px) 0 6px / 16px 14px repeat-x,
     radial-gradient(circle at center, #f2e9dc 0 3.2px, transparent 3.6px) 0 calc(100% - 6px) / 16px 14px repeat-x; }
-.room-edge { font-family: var(--font-label); font-size: 10px; font-weight: 700; letter-spacing: var(--tracking-title); color: var(--color-gold); line-height: 1; }
+.room-edge { font-family: var(--font-label); font-size: 10px; font-weight: 700; letter-spacing: var(--tracking-title); color: var(--color-gold); line-height: 1; background-color: var(--color-ink-deep); /* its own ground, so the sprocket holes never read as it */ }
 .room-edge-n { color: var(--color-sand); }
 .room-shot { display: block; padding: 0; border: 0; background: #000; cursor: zoom-in; aspect-ratio: 3 / 2; overflow: hidden; }
 .room-shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-fast) var(--curve-out); }

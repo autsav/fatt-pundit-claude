@@ -145,7 +145,8 @@
   }
 
   .surface-paper,
-  .fp-postcard {
+  .fp-postcard,
+  .voyage-postcard {
     --fp-bg: var(--color-paper);
     --fp-fg: var(--color-ink);
     --fp-fg-muted: #5b544b;
