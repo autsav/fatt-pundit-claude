@@ -311,7 +311,7 @@ function Ticket({ calm = false, jump }: { calm?: boolean; jump?: (i: number) => 
 /** A postcard from each port: kicker, place in Lora italic, a line or two, and its picture. */
 function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt; store: LiveStore; still?: boolean }) {
   const live = useLive(store, i);
-  const text = 'm-0 text-[clamp(15px,1.4vw,18px)] leading-snug';
+  const text = 'm-0 text-[clamp(14px,min(1.4vw,2.1svh),18px)] leading-snug';
   return (
     <article className="voyage-postcard">
       <header className="flex items-start justify-between gap-3">
@@ -355,11 +355,11 @@ function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt;
         <>
           <div className="flex items-end justify-center gap-6">
             <figure className="m-0 flex flex-col items-center gap-1">
-              <img src={art.stampGold} alt="" className="h-auto w-[clamp(64px,8vw,96px)]" width={431} height={564} loading="lazy" decoding="async" />
+              <img src={art.stampGold} alt="" className="h-auto w-[clamp(52px,min(8vw,11svh),96px)]" width={431} height={564} loading="lazy" decoding="async" />
               <figcaption className="font-note font-medium normal-case italic tracking-copy text-[15px]">Soho, 2019</figcaption>
             </figure>
             <figure className="m-0 flex flex-col items-center gap-1">
-              <img src={art.stampOrange} alt="" className="h-auto w-[clamp(68px,8.5vw,102px)]" width={431} height={564} loading="lazy" decoding="async" />
+              <img src={art.stampOrange} alt="" className="h-auto w-[clamp(56px,min(8.5vw,11.5svh),102px)]" width={431} height={564} loading="lazy" decoding="async" />
               <figcaption className="font-note font-medium normal-case italic tracking-copy text-[15px]">Covent Garden, 2021</figcaption>
             </figure>
           </div>
@@ -381,18 +381,18 @@ function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt;
           <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-ink/20 pt-3">
             <div className="flex flex-col gap-1">
               {live ? (
-                <Suspense fallback={<span className="text-[clamp(18px,2vw,26px)] font-bold tracking-[0.2em]">FATT</span>}>
-                  <SplitFlapText className="text-[clamp(18px,2vw,26px)]" length={4} maxFlips={8} text="FATT" tileClassName="w-[0.86em] bg-ink text-sand" />
+                <Suspense fallback={<span className="text-[clamp(16px,min(2vw,3svh),26px)] font-bold tracking-[0.2em]">FATT</span>}>
+                  <SplitFlapText className="text-[clamp(16px,min(2vw,3svh),26px)]" length={4} maxFlips={8} text="FATT" tileClassName="w-[0.86em] bg-ink text-sand" />
                 </Suspense>
-              ) : <span className="text-[clamp(18px,2vw,26px)] font-bold tracking-[0.2em]">FATT</span>}
+              ) : <span className="text-[clamp(16px,min(2vw,3svh),26px)] font-bold tracking-[0.2em]">FATT</span>}
               <span className="text-[13px]">a common Chinese surname</span>
             </div>
             <div className="flex flex-col gap-1">
               {live ? (
-                <Suspense fallback={<span className="text-[clamp(18px,2vw,26px)] font-bold tracking-[0.2em]">PUNDIT</span>}>
-                  <SplitFlapText className="text-[clamp(18px,2vw,26px)]" length={6} maxFlips={8} text="PUNDIT" tileClassName="w-[0.86em] bg-ink text-sand" />
+                <Suspense fallback={<span className="text-[clamp(16px,min(2vw,3svh),26px)] font-bold tracking-[0.2em]">PUNDIT</span>}>
+                  <SplitFlapText className="text-[clamp(16px,min(2vw,3svh),26px)]" length={6} maxFlips={8} text="PUNDIT" tileClassName="w-[0.86em] bg-ink text-sand" />
                 </Suspense>
-              ) : <span className="text-[clamp(18px,2vw,26px)] font-bold tracking-[0.2em]">PUNDIT</span>}
+              ) : <span className="text-[clamp(16px,min(2vw,3svh),26px)] font-bold tracking-[0.2em]">PUNDIT</span>}
               <span className="text-[13px]">the Indian word for a scholar</span>
             </div>
           </div>

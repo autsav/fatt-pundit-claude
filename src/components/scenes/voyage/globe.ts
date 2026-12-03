@@ -151,13 +151,49 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     H = Math.max(1, r.height);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    // Desktop: the globe sits right of the postcard. Phones: it fills the top, above the postcard sheet.
-    const desk = W >= 1024;
-    const card = desk ? Math.min(460, W * 0.36) : 0;
-    fx = desk ? card + (W - card) / 2 : W / 2;
-    fy = desk ? H * 0.56 : H * 0.34;
-    fit = desk ? Math.min(W - card, H) : Math.min(W, H * 0.6);
     hatch = makeHatch();
+    place();
+    measureAvoid();
+  };
+
+  // Fit the globe to the room the page leaves it: below the ticket, and right of the postcard (desktop,
+  // phone landscape) or above the postcard sheet (phones, tablets). Measured, so CSS owns the layout.
+  // Every postcard is laid out (hidden ones too), so the tallest sets the room: the globe never jumps per port.
+  const place = () => {
+    const stage = canvas.parentElement;
+    if (!stage) return;
+    const ticket = stage.querySelector<HTMLElement>('.voyage-ticket');
+    const cards = [...stage.querySelectorAll<HTMLElement>('.voyage-card')];
+    const card = cards.length ? cards.reduce((a, b) => (b.offsetTop < a.offsetTop ? b : a)) : null;
+    const top = ticket ? ticket.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top + 8 : 0;
+    const side = !!card && card.offsetLeft + card.offsetWidth < W * 0.6;
+    if (side) {
+      const right = card.offsetLeft + card.offsetWidth;
+      fx = right + (W - right) / 2;
+      fy = Math.max(H * 0.56, top + (H - top) / 2);
+      fit = Math.min(W - right, H);
+    } else {
+      const bottom = card ? card.offsetTop : H;
+      fx = W / 2;
+      fy = (top + bottom) / 2;
+      fit = Math.min(W, (bottom - top) * 1.15);
+    }
+  };
+
+  // Boxes the port names must not run under (ticket, intro, year, scene, bundle, postcard), relative to the
+  // canvas. Read when the overlay's beat changes (a timeout, after React commits), never per frame.
+  // Measured again once transitions settle (cards spring in rotated; boxes pop in).
+  let avoid: number[][] = [];
+  let avoidKey = '';
+  let timers: number[] = [];
+  const measureAvoid = () => {
+    if (!canvas.parentElement) return;
+    const r = canvas.getBoundingClientRect();
+    const els = canvas.parentElement.querySelectorAll<HTMLElement>('.voyage-ticket, .voyage-journey > :not(.voyage-scene), .voyage-scene.is-open, .voyage-card.is-on');
+    avoid = [...els].map((e) => {
+      const b = e.getBoundingClientRect();
+      return [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top];
+    }).filter((b) => b[2] > b[0]);
   };
 
   const land = (g: GeoJSON) => {
@@ -319,8 +355,18 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     ctx.stroke();
 
     // Ports: a roundel (tiger-deep once reached) and the name.
-    ctx.font = `italic 500 ${W < 640 ? 15 : 18}px ${font}`;
+    const key = `${s.phase}|${s.stop}|${s.scene}|${s.dish}|${s.gathered.length}`;
+    if (key !== avoidKey) {
+      avoidKey = key;
+      timers.forEach(clearTimeout);
+      timers = [60, 700].map((ms) => window.setTimeout(() => { place(); measureAvoid(); }, ms));
+    }
+    const fs = Math.round(clamp(fit * 0.028, 14, 19));
+    ctx.font = `italic 500 ${fs}px ${font}`;
     ctx.textBaseline = 'middle';
+    // A name goes right of its dot; left if that runs under a box or off screen; not at all if both do.
+    const clear = (x0: number, x1: number, y: number) =>
+      x0 > 8 && x1 < W - 8 && !avoid.some((a) => x0 < a[2] && x1 > a[0] && y - fs * 0.6 < a[3] && y + fs * 0.6 > a[1]);
     STOPS.forEach((id, i) => {
       const ll = route.ports[id];
       const q = geoDistance(ll, centre) < far ? proj(ll) : null;
@@ -332,11 +378,18 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
       ctx.strokeStyle = C.gold;
       ctx.lineWidth = 2;
       ctx.stroke();
+      // Right, then left (not at a held port: its landmark stands there), then under the dot.
+      const tw = ctx.measureText(NAMES[i]).width;
+      const by = q[1] + fs + 6;
+      const spot: [number, number] | null = clear(q[0] + 13, q[0] + 13 + tw, q[1]) ? [q[0] + 13, q[1] + 1]
+        : s.stop !== id && clear(q[0] - 13 - tw, q[0] - 13, q[1]) ? [q[0] - 13 - tw, q[1] + 1]
+        : clear(q[0] - tw / 2, q[0] + tw / 2, by) ? [q[0] - tw / 2, by] : null;
+      if (!spot) return;
       ctx.lineWidth = 5;
       ctx.strokeStyle = C.ink;
-      ctx.strokeText(NAMES[i], q[0] + 13, q[1] + 1);
+      ctx.strokeText(NAMES[i], spot[0], spot[1]);
       ctx.fillStyle = C.sand;
-      ctx.fillText(NAMES[i], q[0] + 13, q[1] + 1);
+      ctx.fillText(NAMES[i], spot[0], spot[1]);
     });
 
     // The current stop's landmark pops up beside its port (in over the first tenth of the hold, out at the end).
@@ -437,6 +490,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     },
     resize,
     destroy() {
+      timers.forEach(clearTimeout);
       canvas.width = canvas.height = 0;
     },
     portScreen(stop) {
