@@ -85,7 +85,8 @@ export function journey(p: number, legs: LL[][]): JourneyState {
     const scene = ['packing', f < 0.5 ? 'spice' : 'wok', f < 0.5 ? 'soho' : 'covent-garden', 'dubai'][i];
     return {
       ...base, phase: 'hold', stop: id, f, camera: { lon, lat, zoom: 'near', z: 1 }, year, gathered, scene,
-      dish: i === 2 && f >= 0.2, book: i === 2 && f >= 0.2, boarding: i === 3,
+      // From London on the bundle is the dish (Dubai gathers nothing new).
+      dish: (i === 2 && f >= 0.2) || i === 3, book: (i === 2 && f >= 0.2) || i === 3, boarding: i === 3,
     };
   }
 
@@ -96,7 +97,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
     const z = 1 - 0.8 * Math.sin(Math.PI * f); // dips to 0.2 mid-sail, 1 at both ports
     return {
       ...base, phase: 'sail', stop: null, leg: i as 0 | 1 | 2, f, ship, camera: { lon: ship[0], lat: ship[1], zoom: zoomOf(z), z },
-      year: ['Setting sail', 'Early 1900s', '2021'][i], gathered: i === 0 ? GUANGDONG_ITEMS : ALL_ITEMS,
+      year: ['Setting sail', 'Early 1900s', '2021'][i], gathered: i === 0 ? GUANGDONG_ITEMS : ALL_ITEMS, dish: i === 2, book: i === 2,
     };
   }
 
@@ -104,6 +105,6 @@ export function journey(p: number, legs: LL[][]): JourneyState {
   const [lon, lat] = ports[3];
   return {
     ...base, phase: 'outro', stop: null, f, camera: { lon: lon + (60 - lon) * ease(f), lat: lat + (25 - lat) * ease(f), zoom: 'whole', z: 1 - ease(f) },
-    year: 'Today', gathered: ALL_ITEMS, scene: 'table',
+    year: 'Today', gathered: ALL_ITEMS, scene: 'table', dish: true, book: true,
   };
 }

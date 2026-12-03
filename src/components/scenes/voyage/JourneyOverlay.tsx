@@ -60,14 +60,15 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
   useLayoutEffect(() => {
     const lis = root.current?.querySelectorAll<HTMLElement>('.voyage-bundle li');
     if (lis) {
-      for (let i = had.current; i < lis.length; i++) {
+      for (let i = had.current; i < Math.min(lis.length, s.gathered.length); i++) {
         const o = portFrom(root.current, lis[i]);
         const from = o ? `translate(${o[0] - 8}px, ${o[1] - 8}px) scale(0.5)` : 'translateY(var(--rise))';
         lis[i].animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
       }
     }
-    had.current = s.dish ? 0 : s.gathered.length;
-  }, [s.gathered.length, s.dish]);
+    // Track what's been shown (not what's on screen): passing through the dish card never replays a fly-in.
+    had.current = s.gathered.length;
+  }, [s.gathered.length]);
 
   // The scene circle opens from the port and closes when the ship sails.
   useLayoutEffect(() => {
@@ -87,14 +88,14 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
   return (
     <div ref={root} className="voyage-journey pointer-events-none absolute inset-0 z-10">
       {s.phase === 'intro' && (
-        <div className="voyage-intro absolute inset-x-3 top-[76px] mx-auto w-fit bg-ink px-5 py-3 text-center text-sand">
+        <div className="voyage-intro absolute inset-x-3 top-[76px] mx-auto w-fit border-2 border-ink bg-ink shadow-[var(--lift-2)] px-5 py-3 text-center text-sand">
           <p className="m-0 font-note text-[clamp(24px,3vw,36px)] font-medium italic leading-tight tracking-copy">From Guangdong to Calcutta</p>
           <p className="m-0 mt-1 font-label text-[12px] font-bold uppercase tracking-title text-gold">Scroll to set sail</p>
         </div>
       )}
 
       {s.phase !== 'intro' && (
-        <p className="voyage-year absolute right-3 top-[76px] m-0 bg-ink px-3 py-1 font-note text-[clamp(18px,2.2vw,30px)] font-medium italic leading-tight tracking-copy text-sand lg:right-10">{s.year}</p>
+        <p className="voyage-year absolute right-3 top-[76px] m-0 border-2 border-ink bg-ink shadow-[var(--lift-2)] px-3 py-1 font-note text-[clamp(18px,2.2vw,30px)] font-medium italic leading-tight tracking-copy text-sand lg:right-10">{s.year}</p>
       )}
 
       <div ref={circle} className={`voyage-scene absolute left-3 top-[76px] aspect-square w-[112px] lg:left-auto lg:right-[112px] lg:top-[150px] lg:w-[clamp(180px,18vw,260px)] ${open ? 'is-open' : ''}`}>
@@ -107,12 +108,12 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
       </div>
 
       {showBundle && (
-        <div className="voyage-bundle pointer-events-auto absolute right-3 top-[122px] max-w-[calc(50%-24px)] bg-sand px-3 py-2 text-ink lg:bottom-10 lg:right-10 lg:top-auto lg:max-w-[300px]">
+        <div className={`voyage-bundle pointer-events-auto absolute right-3 top-[122px] ${s.dish ? 'max-w-[calc(100%-24px)]' : 'max-w-[calc(50%-24px)]'} border-2 border-ink bg-sand px-3 py-2 text-ink shadow-[var(--lift-2)] lg:bottom-10 lg:right-10 lg:top-auto lg:max-w-[300px]`}>
           {s.dish ? (
             <div className="voyage-dish flex flex-col items-start gap-2">
               <p className="m-0 font-label text-[11px] font-bold uppercase tracking-title text-tiger-deep">On the menu</p>
               <p className="m-0 font-note text-[clamp(17px,1.8vw,24px)] font-medium italic leading-tight tracking-copy">Kolkata chilly chicken</p>
-              <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm max-w-full !whitespace-normal !px-3">Book a table</a>
+              <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm">Book a table</a>
             </div>
           ) : (
             <>
