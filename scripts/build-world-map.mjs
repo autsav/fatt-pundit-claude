@@ -4,8 +4,9 @@
 //   src/assets/images/brand/world-land.svg  — coastlines drawn in brand ink on paper (Natural Earth 1:50m, public domain)
 //   src/assets/images/brand/voyage-sea.svg  — the same coast as a night chart (ink sea, gold engraved ripples, sand land)
 //   src/data/world-route.json               — projected route paths + city points, same pixel box as the menu map
-import { readFileSync, writeFileSync } from 'node:fs';
-import { geoGraticule, geoMercator, geoPath } from 'd3-geo';
+//   public/globe/land-50m|110m.json, still-*.svg and src/data/globe-route.json — the home voyage's turning globe (lon/lat)
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { geoGraticule, geoIdentity, geoMercator, geoOrthographic, geoPath, geoStream } from 'd3-geo';
 import { line, curveCatmullRom } from 'd3-shape';
 import { feature } from 'topojson-client';
 
@@ -101,6 +102,84 @@ writeFileSync(
   ) + '\n',
 );
 console.log(`world-land.svg ${(svg.length / 1024).toFixed(0)} KB · points`, points);
+
+// ---- Home voyage globe: lon/lat land, legs, and four still frames -------------------------------
+const GLOBE = new URL('../public/globe/', import.meta.url);
+mkdirSync(GLOBE, { recursive: true });
+const r2 = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
+
+// Clip lon/lat polygons to a box (planar, via an identity projection) and round the coordinates.
+function clipLand(fc, [x0, y0, x1, y1], d) {
+  const polys = [];
+  let ring, poly;
+  const sink = {
+    point: (x, y) => { const p = [r2(x, d), r2(-y, d)]; const q = ring.at(-1); if (!q || q[0] !== p[0] || q[1] !== p[1]) ring.push(p); },
+    lineStart: () => { ring = []; },
+    lineEnd: () => { if (ring.length > 3) poly.push(ring.concat([ring[0]])); },
+    polygonStart: () => { poly = []; },
+    polygonEnd: () => { if (poly.length) polys.push(poly); },
+    sphere: () => {},
+  };
+  // d3 rings are open (no repeated end); closed above. Outer ring first, holes after.
+  const clip = geoIdentity().reflectY(true).clipExtent([[x0, -y1], [x1, -y0]]).stream(sink);
+  for (const f of fc.features) geoStream(f, clip);
+  return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polys } }] };
+}
+function wholeLand(fc, d) {
+  const walk = (c) => (typeof c[0] === 'number' ? [r2(c[0], d), r2(c[1], d)] : c.map(walk));
+  return { type: 'FeatureCollection', features: fc.features.map((f) => ({ type: 'Feature', properties: {}, geometry: { type: f.geometry.type, coordinates: walk(f.geometry.coordinates) } })) };
+}
+const asFC = (f) => (f.type === 'FeatureCollection' ? f : { type: 'FeatureCollection', features: [f] });
+const topo110 = JSON.parse(readFileSync(new URL('../node_modules/world-atlas/land-110m.json', import.meta.url), 'utf8'));
+const land110 = asFC(feature(topo110, topo110.objects.land));
+writeFileSync(new URL('land-50.json', GLOBE), JSON.stringify(clipLand(asFC(land), [-30, -20, 140, 70], 2)));
+writeFileSync(new URL('land-110.json', GLOBE), JSON.stringify(wholeLand(land110, 1)));
+
+const ports = { guangdong: leg1[0], calcutta: leg1.at(-1), london: leg2.at(-1), dubai: toDubai.at(-1) };
+const cities = [
+  [113.26, 23.13], [114.17, 22.32], [121.47, 31.23], [116.4, 39.9], [126.98, 37.57], [139.69, 35.69], [135.5, 34.69], [121.56, 25.03],
+  [106.7, 10.78], [100.5, 13.75], [103.82, 1.35], [106.85, -6.2], [101.69, 3.14], [96.15, 16.87],
+  [88.36, 22.57], [77.21, 28.61], [72.88, 19.08], [77.59, 12.97], [80.27, 13.08], [90.41, 23.81], [67.0, 24.86], [74.34, 31.52],
+  [51.39, 35.69], [55.27, 25.2], [46.68, 24.71], [44.37, 33.31], [28.98, 41.01], [31.24, 30.04], [36.82, -1.29],
+  [-0.13, 51.51], [2.35, 48.86], [13.4, 52.52], [12.5, 41.9], [-3.7, 40.42], [37.62, 55.75], [30.5, 50.45],
+];
+// Faint historic trade lanes (lon, lat); drawn behind the voyage.
+const lanes = [
+  // Calicut to the Horn of Africa and down to Mombasa
+  [[75.8, 11.25], [68, 12], [58, 9], [51, 11.8], [47, 6], [43, 0], [39.7, -4.05]],
+  // Malacca round Ceylon to Hormuz
+  [[102.2, 2.2], [96, 5.5], [88, 6.5], [80, 5.8], [74, 10], [66, 18], [60, 23.5], [56.3, 26.5]],
+  // The Cape route: Lisbon to Goa
+  [[-9.2, 38.6], [-17, 28], [-17, 12], [-10, 0], [3, -22], [18, -35.5], [33, -29], [45, -18], [60, -5], [73.8, 15.5]],
+];
+writeFileSync(
+  new URL('../src/data/globe-route.json', import.meta.url),
+  JSON.stringify({ legs: [leg1, leg2, toDubai], ports, cities, lanes }) + '\n',
+);
+
+// Still frames: an orthographic globe centred on each stop, flat palette fills, route drawn to the stop.
+{
+  const SZ = 480;
+  const upTo = { guangdong: [], calcutta: [leg1], london: [leg1, leg2], dubai: [leg1, leg2, toDubai] };
+  for (const [id, [lon, lat]] of Object.entries(ports)) {
+    const proj = geoOrthographic().rotate([-lon, -lat]).translate([SZ / 2, SZ / 2]).scale(SZ * 0.46).clipAngle(90);
+    const g = geoPath(proj).digits(0);
+    const routeD = upTo[id].map((l) => g({ type: 'LineString', coordinates: l })).filter(Boolean).join('');
+    const [px, py] = proj([lon, lat]);
+    const still = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SZ} ${SZ}" width="${SZ}" height="${SZ}">
+<rect width="${SZ}" height="${SZ}" fill="#1a1714"/>
+<path d="${g({ type: 'Sphere' })}" fill="#465460"/>
+<path d="${g(geoGraticule().step([30, 30])())}" fill="none" stroke="#cba052" stroke-opacity="0.25" stroke-width="1"/>
+<path d="${g(land110)}" fill="#dac7b5" stroke="#cba052" stroke-width="1"/>
+${routeD ? `<path d="${routeD}" fill="none" stroke="#93321b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>\n` : ''}<path d="${g({ type: 'Sphere' })}" fill="none" stroke="#cba052" stroke-width="2"/>
+<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="11" fill="#1a1714" stroke="#cba052" stroke-width="3"/>
+<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4" fill="#cba052"/>
+</svg>
+`;
+    writeFileSync(new URL(`still-${id}.svg`, GLOBE), still);
+  }
+}
+console.log('globe data written');
 
 // The site shows the sea as a picture (an SVG this detailed re-rasterises on
 // every camera zoom). Master PNG at 3200 px; Astro makes the AVIF from it.
