@@ -47,6 +47,23 @@ test('globe paints and each stop shows its postcard', async ({ page }) => {
   }
 });
 
+test('a living world: layers per device and beat', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.34); // Calcutta hold
+  await expect(canvas(page)).toHaveAttribute('data-layers', /stars clouds lanes night lights landmark/);
+  await goStory(page, 0.48); // sailing to London
+  await expect(canvas(page)).toHaveAttribute('data-layers', /^(?!.*landmark)/);
+});
+
+test('low-end devices skip clouds and lights', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 4 }));
+  await page.goto('/');
+  await goStory(page, 0.34);
+  await expect(canvas(page)).toHaveAttribute('data-layers', /stars lanes night landmark/);
+  const layers = await canvas(page).getAttribute('data-layers');
+  expect(layers).not.toMatch(/clouds|lights/);
+});
+
 test('ticket jumps land on the stop', async ({ page }) => {
   await page.goto('/');
   await goStory(page, 0.12);

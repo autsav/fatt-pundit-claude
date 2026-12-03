@@ -1,6 +1,6 @@
 // The voyage's turning globe: one canvas, an orthographic d3-geo projection, redrawn from a JourneyState
 // each frame. Flat poster colour from the site tokens: no blur, glow, gradient or haze.
-import { geoArea, geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoObject } from 'd3-geo';
+import { geoArea, geoCircle, geoDistance, geoGraticule10, geoOrthographic, geoPath, type GeoObject } from 'd3-geo';
 import type { JourneyState, StopId } from '@/lib/journey';
 
 type LL = [number, number];
@@ -36,6 +36,66 @@ const BOX = (() => {
   return { type: 'Polygon', coordinates: [ring] }; // clockwise: d3's rule for "the inside"
 })();
 const SHIP_R = 20; // half the plate's side
+const AMBER = '#f6c47a'; // city lights: the door's lamp amber (Doors.astro)
+
+/** A flat ellipse, wound clockwise (d3's rule for "the inside"; the other way it fills the whole sphere). */
+const ellipse = ([lon, lat, w, h]: number[]): LL[][] => {
+  const r: LL[] = [];
+  for (let k = 0; k < 24; k++) {
+    const a = -(k / 24) * Math.PI * 2; // east, then south: clockwise with north up
+    r.push([lon + Math.cos(a) * w, lat + Math.sin(a) * h]);
+  }
+  return [[...r, r[0]]];
+};
+// Cloud bands [lon, lat, half-width, half-height in degrees], built once; they drift east by turning their
+// own projection, so the polygons are never rebuilt. The hemisphere guard drops any ring wound wrong.
+const CLOUDS = {
+  type: 'MultiPolygon',
+  coordinates: [[110, 31, 22, 3.2], [72, 13, 16, 2.4], [38, 44, 24, 3.6], [-8, 56, 20, 3.2], [18, 26, 14, 2.4], [132, 9, 18, 2.8], [-42, 36, 20, 2.8], [162, 46, 22, 3.6], [86, -11, 20, 3]]
+    .map(ellipse)
+    .filter((p) => geoArea({ type: 'Polygon', coordinates: p } as GeoJSON) <= 2 * Math.PI),
+} as GeoJSON;
+const CLOUD_SPEED = 0.5; // degrees east per second
+// The night hemisphere, centred on the anti-sun at 180 deg; drawn turned by the sun's longitude.
+const NIGHT = geoCircle().center([180, 0]).radius(90).precision(2)() as GeoJSON;
+// Sun longitude at each beat (intro, Guangdong, sail, Calcutta, sail, London, sail, Dubai, outro, end):
+// sweeping west, placed so dusk falls just east of each port while the camera is there.
+const SUN = [70, 45, 30, 20, -20, -70, -95, -115, -140, -170];
+// Sparse stars [x, y in 0..1, size px], seeded so they never jump between loads.
+const STARS = (() => {
+  let n = 7;
+  const r = () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: 90 }, () => [r(), r(), r() < 0.15 ? 2 : 1]);
+})();
+// Gold line landmarks, polylines in a box 1 high, right edge at x = 0 (they stand left of the port).
+const LANDMARKS: LL[][][] = [
+  (() => { // a pagoda over the harbour
+    const cx = -0.45;
+    const tiers: LL[] = [[-0.82, 0.14], [-0.6, 0.24], [-0.38, 0.34]];
+    const p: LL[][] = [[[cx, -1], [cx, -0.82]], [[-0.95, 0], [0.05, 0]], [[-0.85, 0.1], [-0.65, 0.1]], [[-0.3, 0.1], [-0.1, 0.1]]];
+    tiers.forEach(([y, h], i) => {
+      const bot = i < 2 ? tiers[i + 1][0] : 0;
+      p.push([[cx - h - 0.06, y + 0.05], [cx - h, y], [cx + h, y], [cx + h + 0.06, y + 0.05]], [[cx - h * 0.6, y], [cx - h * 0.6, bot]], [[cx + h * 0.6, y], [cx + h * 0.6, bot]]);
+    });
+    return p;
+  })(),
+  [ // Howrah Bridge: a cantilever truss over the river
+    [[-1.8, -0.2], [0, -0.2]], [[-1.8, 0], [0, 0]],
+    [[-1.8, -0.2], [-1.34, -0.72], [-0.9, -0.42], [-0.46, -0.72], [0, -0.2]],
+    [[-1.34, 0], [-1.34, -0.72]], [[-0.46, 0], [-0.46, -0.72]],
+    [[-1.56, -0.2], [-1.34, -0.46]], [[-1.12, -0.2], [-1.34, -0.46]], [[-0.68, -0.2], [-0.46, -0.46]], [[-0.24, -0.2], [-0.46, -0.46]], [[-0.9, -0.2], [-0.9, -0.42]],
+  ],
+  [ // Big Ben (the clock face a diamond: circles are only status dots)
+    [[-0.32, 0], [-0.32, -0.6], [-0.08, -0.6], [-0.08, 0]], [[-0.32, -0.3], [-0.08, -0.3]],
+    [[-0.36, -0.6], [-0.36, -0.77], [-0.04, -0.77], [-0.04, -0.6]], [[-0.2, -0.63], [-0.27, -0.685], [-0.2, -0.74], [-0.13, -0.685], [-0.2, -0.63]],
+    [[-0.36, -0.77], [-0.2, -1], [-0.04, -0.77]], [[-0.45, 0], [0.05, 0]],
+  ],
+  [ // Burj Khalifa: stepped to a needle
+    [[-0.3, 0], [-0.3, -0.3], [-0.24, -0.3], [-0.24, -0.55], [-0.19, -0.55], [-0.19, -0.76], [-0.16, -0.76], [-0.15, -1.05]],
+    [[0, 0], [0, -0.3], [-0.06, -0.3], [-0.06, -0.55], [-0.11, -0.55], [-0.11, -0.76], [-0.14, -0.76], [-0.15, -1.05]],
+    [[-0.15, 0], [-0.15, -0.76]], [[-0.42, 0], [0.12, 0]],
+  ],
+];
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
@@ -83,7 +143,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
   const ctx = canvas.getContext('2d')!;
   const css = getComputedStyle(document.documentElement);
   const tok = (n: string) => css.getPropertyValue(`--${n}`).trim();
-  const C = { sky: tok('color-ink-deep'), sea: tok('color-slate-deep'), sand: tok('color-sand'), gold: tok('color-gold'), route: tok('color-tiger-deep'), paper: tok('color-paper'), ink: tok('color-ink') };
+  const C = { sky: tok('color-ink-deep'), sea: tok('color-slate-deep'), sand: tok('color-sand'), gold: tok('color-gold'), route: tok('color-tiger-deep'), paper: tok('color-paper'), ink: tok('color-ink'), night: tok('color-night') };
   const font = tok('font-lora') || 'Georgia, serif';
   const proj = geoOrthographic().clipAngle(90).precision(opts.lowEnd ? 1 : 0.5);
   const path = geoPath(proj, ctx);
@@ -91,6 +151,9 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
   // costliest part of a close-up frame. Lanes, box and outline keep it (their edges run for degrees).
   const coastProj = geoOrthographic().clipAngle(90).precision(0);
   const coast = geoPath(coastProj, ctx);
+  // Turned copies for layers that move over the land: clouds drift east, the night follows the sun.
+  const alt = geoOrthographic().clipAngle(90).precision(opts.lowEnd ? 1 : 0.5);
+  const altPath = geoPath(alt, ctx);
   const { route } = data;
   const land110 = tidy(data.land110);
   let land50: GeoJSON | null = null;
@@ -107,6 +170,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
   let centre: LL = [0, 0];
   let tilt = 0;
   let face = 1;
+  let layersShown = '';
 
   /** Sand with fine tiger-deep diagonals, one device pixel wide (the engraved-map feel). */
   const makeHatch = () => {
@@ -176,6 +240,16 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     ctx.fillStyle = C.sky;
     ctx.fillRect(0, 0, W, H);
 
+    // Sparse gold stars, sliding a little against the turn (skipped once the globe covers the screen).
+    if (Math.hypot(Math.max(fx, W - fx), Math.max(fy, H - fy)) > R) {
+      ctx.fillStyle = C.gold;
+      for (const [x, y, z] of STARS) {
+        ctx.globalAlpha = z > 1 ? 0.8 : 0.45;
+        ctx.fillRect((((x * W - centre[0] * 0.8) % W) + W) % W, (((y * H + centre[1] * 0.8) % H) + H) % H, z, z);
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // Halo rings round the globe (off screen when close in).
     ctx.strokeStyle = C.gold;
     ctx.lineWidth = 1.2;
@@ -221,6 +295,45 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
       land(land50);
       ctx.restore();
     } else land(land110);
+
+    // Faint historic lanes, then flat cloud bands drifting east, then the hard-edged night and its lights.
+    ctx.strokeStyle = C.gold;
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath();
+    path({ type: 'MultiLineString', coordinates: route.lanes } as GeoJSON);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const turn = (dLon: number) => alt.translate([fx, fy]).scale(R).rotate([dLon - centre[0], -centre[1], 0]);
+    if (!opts.lowEnd) {
+      turn(((now / 1000) * CLOUD_SPEED) % 360);
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = C.paper;
+      ctx.beginPath();
+      altPath(CLOUDS);
+      ctx.fill();
+    }
+    const beat = s.phase === 'intro' ? 0 : s.phase === 'hold' ? 1 + 2 * STOPS.indexOf(s.stop!) : s.phase === 'sail' ? 2 + 2 * s.leg! : 8;
+    const sun = SUN[beat] + (SUN[beat + 1] - SUN[beat]) * clamp(s.f, 0, 1);
+    turn(sun);
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = C.night;
+    ctx.beginPath();
+    altPath(NIGHT);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    const far = Math.PI / 2 - 0.02;
+    if (!opts.lowEnd) {
+      const anti: LL = [wrap(sun + 180), 0];
+      ctx.fillStyle = AMBER;
+      for (const c of route.cities) {
+        if (geoDistance(c, anti) >= Math.PI / 2 || geoDistance(c, centre) >= far) continue;
+        const q = proj(c)!;
+        ctx.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3);
+      }
+    }
+    ctx.strokeStyle = C.gold;
     ctx.lineWidth = 2;
     ctx.beginPath();
     path(SPHERE);
@@ -250,7 +363,6 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     ctx.stroke();
 
     // Ports: a roundel (tiger-deep once reached) and the name.
-    const far = Math.PI / 2 - 0.02;
     ctx.font = `italic 500 ${W < 640 ? 15 : 18}px ${font}`;
     ctx.textBaseline = 'middle';
     STOPS.forEach((id, i) => {
@@ -271,11 +383,38 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
       ctx.fillText(NAMES[i], q[0] + 13, q[1] + 1);
     });
 
+    // The current stop's landmark pops up beside its port (in over the first tenth of the hold, out at the end).
+    let landmark = false;
+    if (s.phase === 'hold') {
+      const i = STOPS.indexOf(s.stop!);
+      const ll = route.ports[s.stop!];
+      const q = geoDistance(ll, centre) < far ? proj(ll) : null;
+      const u = s.f < 0.1 ? s.f / 0.1 : s.f > 0.92 ? (1 - s.f) / 0.08 : 1;
+      const pop = u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2; // ease out, a small overshoot
+      if (q && pop > 0.01) {
+        landmark = true;
+        const S = (W < 640 ? 46 : 60) * pop;
+        ctx.save();
+        ctx.translate(q[0] - 26, q[1] - 4);
+        ctx.scale(S, S);
+        ctx.beginPath();
+        for (const line of LANDMARKS[i]) line.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.lineWidth = 5 / S;
+        ctx.strokeStyle = C.ink;
+        ctx.stroke();
+        ctx.lineWidth = 2 / S;
+        ctx.strokeStyle = C.gold;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // The ship: the brand junk on a flat ink plate. Docked, it sits just above its port; at sea, on the lane,
     // facing its way (the art faces west: mirrored going east) and tilted with it, never past 35 degrees.
     const at = part ? s.ship! : route.ports[STOPS[here]];
     const q = geoDistance(at, centre) < far ? proj(at) : null;
     const img = data.shipImg;
+    let wake = false;
     if (q && img?.complete && img.naturalWidth) {
       const dock = part ? clamp(1 - Math.min(s.f, 1 - s.f) / 0.15, 0, 1) : 1;
       let want = 0;
@@ -287,6 +426,25 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
         want = dx > 0 ? clamp(Math.atan2(dy, dx), -0.6, 0.6) : clamp(Math.atan2(-dy, -dx), -0.6, 0.6);
       }
       tilt += (want - tilt) * k;
+      // Wake: a flat V of paper lines trailing behind it, fading in as it leaves port.
+      if (ahead && dock < 1) {
+        const len = Math.hypot(ahead[0] - q[0], ahead[1] - q[1]);
+        const [bx, by] = [(q[0] - ahead[0]) / len, (q[1] - ahead[1]) / len];
+        const [ox, oy] = [q[0] + bx * SHIP_R * 0.8, q[1] - (SHIP_R + 8) * dock + by * SHIP_R * 0.8];
+        ctx.globalAlpha = 0.55 * (1 - dock);
+        ctx.strokeStyle = C.paper;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (const side of [-1, 1]) {
+          ctx.moveTo(ox, oy);
+          ctx.lineTo(ox + bx * 46 - by * 16 * side, oy + by * 46 + bx * 16 * side);
+          ctx.moveTo(ox + bx * 54 - by * 10 * side, oy + by * 54 + bx * 10 * side);
+          ctx.lineTo(ox + bx * 66 - by * 13 * side, oy + by * 66 + bx * 13 * side);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        wake = true;
+      }
       // A small square ink plate with a gold edge, tilting with the ship (circles are only status dots).
       ctx.save();
       ctx.translate(q[0], q[1] - (SHIP_R + 8) * dock);
@@ -304,6 +462,8 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     }
 
     canvas.dataset.frames = String(++frames);
+    const ly = ['stars', !opts.lowEnd && 'clouds', 'lanes', 'night', !opts.lowEnd && 'lights', landmark && 'landmark', wake && 'wake'].filter(Boolean).join(' ');
+    if (ly !== layersShown) canvas.dataset.layers = layersShown = ly;
     const sp = String(Math.round(user[0]));
     if (sp !== spinShown) canvas.dataset.spin = spinShown = sp;
   };
