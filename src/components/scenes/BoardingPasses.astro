@@ -118,6 +118,7 @@ function byDay(b: Branch) {
 
 <script>
   import { scrollToEl } from '@/lib/smooth-scroll';
+  import { anime } from '@/lib/anime-lazy';
   import { EASE, MS, SPRING, animeSpring } from '@/lib/motion-tokens';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const passes = [...document.querySelectorAll<HTMLElement>('[data-pass]')];
@@ -135,10 +136,9 @@ function byDay(b: Branch) {
   if (!calm && passes.length) {
     passes.forEach((p) => p.classList.add('is-waiting'));
     // One observer for the grid; each pass thuds in on its own when it arrives.
-    const lib = import('animejs');
     const io = new IntersectionObserver(
       async (entries) => {
-        const { animate, spring } = await lib;
+        const { animate, spring } = await anime();
         let k = 0; // passes arriving together (a row on wide screens) go one after another
         for (const e of entries) {
           if (!e.isIntersecting) continue;
