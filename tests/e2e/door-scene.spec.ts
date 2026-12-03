@@ -136,22 +136,51 @@ const finished = async (page: Page) => {
   expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(fill.tf);
 };
 
-test('arrival plays once', async ({ page }) => {
+const countDrawing = (page: Page) => page.evaluate(() => {
+  const w = window as unknown as { __drawing: number };
+  w.__drawing = 0;
+  const el = document.querySelector('[data-doors]')!;
+  let had = false;
+  new MutationObserver(() => { const h = el.classList.contains('is-drawing'); if (h && !had) w.__drawing++; had = h; }).observe(el, { attributes: true, attributeFilter: ['class'] });
+});
+const drawing = (page: Page) => page.evaluate(() => (window as unknown as { __drawing: number }).__drawing);
+
+test('arrival replays each time the doors come back into view', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => {
-    const w = window as unknown as { __drawing: number };
-    w.__drawing = 0;
-    const el = document.querySelector('[data-doors]')!;
-    let had = false;
-    new MutationObserver(() => { const h = el.classList.contains('is-drawing'); if (h && !had) w.__drawing++; had = h; }).observe(el, { attributes: true, attributeFilter: ['class'] });
-  });
+  await page.mouse.wheel(0, 100); // Lenis syncs on the first wheel; before it a programmatic jump snaps back to the top
+  await countDrawing(page);
   await go(page, 0);
   await expect(doors(page)).toHaveClass(/is-drawing/);
   await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 4000 });
+  expect(await drawing(page)).toBe(1);
+  // Past the scene (the map has covered it) and back.
   await page.locator('#tables').scrollIntoViewIfNeeded();
+  await expect(doors(page)).toHaveClass(/will-draw/);
+  await go(page, 0);
+  await expect(doors(page)).toHaveClass(/is-drawing/);
+  await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 4000 });
+  expect(await drawing(page)).toBe(2);
+  // Up into the hero and back.
+  await page.evaluate(() => { const l = (window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }).__lenis; if (l) l.scrollTo(0, { immediate: true, force: true }); else scrollTo({ top: 0, behavior: 'instant' }); });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await expect(doors(page)).toHaveClass(/will-draw/);
+  await go(page, 0);
+  await expect(doors(page)).toHaveClass(/is-drawing/);
+  await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 4000 });
+  expect(await drawing(page)).toBe(3);
+});
+
+test('no replay while staying in the scene', async ({ page }) => {
+  await page.goto('/');
+  await page.mouse.wheel(0, 100);
+  await countDrawing(page);
+  await go(page, 0);
+  await expect(doors(page)).toHaveClass(/is-drawn/, { timeout: 4000 });
+  await go(page, 0.6);
   await go(page, 0);
   await page.waitForTimeout(300);
-  expect(await page.evaluate(() => (window as unknown as { __drawing: number }).__drawing)).toBe(1);
+  await expect(doors(page)).toHaveClass(/is-drawn/);
+  expect(await drawing(page)).toBe(1);
 });
 
 test('fast scroll lands on the finished front', async ({ page }) => {

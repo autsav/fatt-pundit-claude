@@ -42,7 +42,7 @@ const CODES: Record<string, string> = { soho: 'W1', 'covent-garden': 'WC2', duba
 </nav>
 
 <script>
-  import { openStatus, statusLine, type Hours } from '@/lib/hours';
+  import { boardLine, openStatus, type Hours } from '@/lib/hours';
   import { clockIn, daypart, ICON } from '@/lib/clock';
   
   // Fill each row's status on the guest's own clock, in the branch's time zone.
@@ -62,7 +62,7 @@ const CODES: Record<string, string> = { soho: 'W1', 'covent-garden': 'WC2', duba
       if (el.dataset.soon) continue;
       if (!el.dataset.hours || !el.dataset.tz) continue;
       const s = openStatus(JSON.parse(el.dataset.hours) as Hours, el.dataset.tz);
-      const text = statusLine('', s);
+      const text = boardLine(s);
       if (el.textContent !== text) el.textContent = text;
       el.dataset.open = s.open ? 'true' : 'false';
     }

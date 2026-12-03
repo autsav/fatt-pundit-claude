@@ -21,16 +21,18 @@ import tigerHead from '../assets/images/brand/tiger-head-left.png';
 import stampLeft from '../assets/images/brand/logo-stamp-distressed-left.png';
 import stampRight from '../assets/images/brand/logo-stamp-distressed-right.png';
 import map from '../assets/images/brand/map.webp';
-import voyageSea from '../assets/images/brand/voyage-sea.png';
 import shipArt from '../assets/images/brand/ship.png';
 import frameArt from '../assets/images/brand/frame.png';
-import compassArt from '../assets/images/brand/compass.png';
 import stampGoldArt from '../assets/images/brand/stamp-gold.png';
 import stampOrangeArt from '../assets/images/brand/stamp-orange.png';
-import mountainAArt from '../assets/images/brand/mountain-a.png';
-import mountainsBArt from '../assets/images/brand/mountains-b.png';
-import mountainsCArt from '../assets/images/brand/mountains-c.png';
 import inside from '../assets/images/covent-garden/gallery-01.jpg';
+import scPacking from '../assets/images/story/p02-packing.jpg';
+import scSpice from '../assets/images/story/p06-spice-market.jpg';
+import scWok from '../assets/images/story/p07-the-wok.jpg';
+import scSoho from '../assets/images/story/p10-soho.jpg';
+import scCovent from '../assets/images/story/p11-covent-garden.jpg';
+import scDubai from '../assets/images/story/p12-dubai.jpg';
+import scTable from '../assets/images/story/p13-your-table.jpg';
 import barSour from '../assets/images/journey/05-bar-guava-chilli-sour.jpg';
 import barCocktail from '../assets/images/journey/05-bar-cocktail.jpg';
 import imgSpinach from '../assets/images/dishes/crackling-spinach.jpg';
@@ -93,18 +95,22 @@ const voyageArt = {
   // One width per asset (shared with the menu book's map, so one file).
   // ~750 px: shown at about 372 px in the voyage card and ~400 px in the menu book, so 2× either way.
   map: await img(map, 750),
-  // A picture, not the SVG: the browser re-rasterised the vector chart (a
-  // 16-megapixel draw) whenever the camera zoomed, stalling scroll frames.
-  sea: (await getImage({ src: voyageSea, width: 3200, format: 'avif', quality: 50 })).src,
-  seaSet: (await Promise.all([1600, 2400, 3200].map(async (w) => `${(await getImage({ src: voyageSea, width: w, format: 'avif', quality: 50 })).src} ${w}w`))).join(', '),
   ship: await img(shipArt, 160),
-  compass: await img(compassArt, 240),
   // Shown at most ~102 px wide in the voyage: 200 px covers 2×.
   stampGold: await stampSrc(stampGoldArt, 200),
   stampOrange: await stampSrc(stampOrangeArt, 200),
-  mountainA: await img(mountainAArt, 300),
-  mountainsB: await img(mountainsBArt, 520),
-  mountainsC: await img(mountainsCArt, 260),
+  // Calm mode's still globes (scripts/build-world-map.mjs): plain files, fetched only when shown.
+  stills: { guangdong: '/globe/still-guangdong.svg', calcutta: '/globe/still-calcutta.svg', london: '/globe/still-london.svg', dubai: '/globe/still-dubai.svg' },
+  // The journey's scene circle (at most ~260 px across, so 800 w covers 2× and the crop).
+  scenes: {
+    packing: await webp(scPacking, 800),
+    spice: await webp(scSpice, 800),
+    wok: await webp(scWok, 800),
+    soho: await webp(scSoho, 800),
+    'covent-garden': await webp(scCovent, 800),
+    dubai: await webp(scDubai, 800),
+    table: await webp(scTable, 800),
+  },
 };
 // The menu book opens on the signature dishes. Photos only where we have the real dish; the rest are named.
 const sigDish = async (id: string, photo?: { src: Parameters<typeof getImage>[0]['src']; alt: string; name?: string }) => {
@@ -205,7 +211,7 @@ const orgLd = {
         <div class="wrap stack-lg">
           <div class="room-words">
             <header class="room-head fp-reveal">
-              <p class="fp-section-label"><span class="fp-section-no">04</span> The room</p>
+              <p class="fp-section-label"><span class="fp-section-no">05</span> The room</p>
               <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>Pull up a chair</h2>
               <p class="chapter-intro">Painted walls from old Tangra, a tiger on the brickwork, blue-and-white plates and warm brass light.</p>
             </header>
@@ -226,7 +232,7 @@ const orgLd = {
       <section id="tables" class="chapter gold-bg" aria-labelledby="tables-title">
         <div class="wrap">
           <header class="fp-section-head chapter-head fp-reveal">
-            <p class="fp-section-label"><span class="fp-section-no">05</span> Your table</p>
+            <p class="fp-section-label"><span class="fp-section-no">06</span> Your table</p>
             <h2 id="tables-title" class="fp-h2"><span class="sr-only">Your table: </span>Choose your gate</h2>
             <p class="chapter-intro">Your seat is waiting. Pick a room.</p>
           </header>

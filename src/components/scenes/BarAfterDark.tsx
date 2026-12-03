@@ -111,7 +111,7 @@ export default function BarAfterDark({ room, prints, drinks, tiger }: { room: Ba
     <section id="bar" className="bar-dark relative overflow-clip text-sand" aria-labelledby="bar-title">
       <div className="wrap relative py-[var(--section-pad)]">
         <header className="fp-section-head chapter-head fp-reveal" suppressHydrationWarning /* reveal.ts adds is-in before hydration */>
-          <p className="fp-section-label"><span className="fp-section-no">03</span> The bar</p>
+          <p className="fp-section-label"><span className="fp-section-no">04</span> The bar</p>
           <h2 id="bar-title" className="fp-h2 bar-title m-0">
             <span className="sr-only">The bar</span>
             <svg viewBox="0 0 760 150" className="block h-auto w-full" aria-hidden="true">
@@ -164,15 +164,15 @@ export default function BarAfterDark({ room, prints, drinks, tiger }: { room: Ba
           {/* The menu on a leather apron. */}
           <div className="bar-apron relative">
             <span className="bar-deboss" aria-hidden="true" style={{ WebkitMaskImage: `url(${tiger})`, maskImage: `url(${tiger})` }} />
-            <h3 className="relative m-0 mb-2 font-note text-[20px] font-medium normal-case italic tracking-copy text-gold">From the bar</h3>
+            <h3 className="relative m-0 mb-2 font-note text-[20px] font-medium normal-case italic tracking-copy text-sand">From the bar</h3>
             <ul className="relative m-0 list-none p-0">
               {drinks.map((d) => (
                 <li key={d.id} className="flex items-baseline justify-between gap-4 border-b border-dashed border-sand/35 py-3.5 last:border-b-0">
                   <div className="min-w-0">
                     <p className="m-0 text-[17px] font-bold uppercase tracking-title [text-wrap:balance]">{d.name}</p>
-                    {d.description && <p className="m-0 mt-1 font-note text-[15px] italic leading-snug text-sand/80">{d.description}</p>}
+                    {d.description && <p className="m-0 mt-1 font-note text-[15px] italic leading-snug text-sand">{d.description}</p>}
                   </div>
-                  {d.price && <span className="min-w-[7ch] max-w-[42%] shrink-0 text-right font-bold text-tiger-bright">{d.price}</span>}
+                  {d.price && <span className="min-w-[7ch] max-w-[42%] shrink-0 text-right font-bold text-sand">{d.price}</span>}
                 </li>
               ))}
             </ul>

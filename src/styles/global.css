@@ -467,40 +467,7 @@
 
 /* Something new landing in place (a pill's next line, the lightbox photo): transform and opacity only. */
 @keyframes fp-pill-in { from { transform: translateY(calc(var(--rise) / 2)); opacity: 0; } to { transform: none; opacity: 1; } }
-.voyage-paper { background: radial-gradient(rgb(44 41 37 / 0.07) 1px, transparent 1.2px) 0 0 / 7px 7px, radial-gradient(120% 90% at 30% 40%, rgb(255 255 255 / 0.18), transparent 60%); }
 @keyframes fp-pulse { 50% { transform: scale(1.7); opacity: 0.45; } }
-.voyage-pulse { transform-box: fill-box; transform-origin: center; animation: fp-pulse 1.6s ease-in-out infinite; }
-.voyage-place { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: 34px; fill: var(--color-ink); paint-order: stroke; stroke: #fff; stroke-width: 8px; }
-.voyage-stamp { opacity: 0; transform: scale(2.2) rotate(-10deg); transition: opacity var(--dur-fast) var(--curve-out), transform var(--dur-spring) var(--curve-spring); }
-.voyage-stamp.is-in { opacity: 1; transform: none; }
-
-/* Voyage, "follow the ship" (home scene 3). --u = map units per screen pixel, set by the camera. */
-/* The chart's own layer only while the scene is pinned (Voyage.tsx sets data-pinned on the section). */
-.voyage[data-pinned] .voyage-sea { will-change: transform; }
-.voyage-ink { --u: 1; }
-.voyage-course { fill: none; stroke: var(--color-gold); stroke-opacity: 0.75; stroke-linecap: round; stroke-width: calc(var(--u) * 3px); stroke-dasharray: calc(var(--u) * 0.1px) calc(var(--u) * 10px); }
-.voyage-sailed { fill: none; stroke: var(--color-tiger); stroke-linecap: round; stroke-linejoin: round; stroke-width: calc(var(--u) * 5px); }
-.voyage-sailed-next { stroke: var(--color-gold); }
-.voyage-mk { transform: scale(var(--u)); }
-.voyage-ring { fill: none; stroke: var(--color-sand); stroke-opacity: 0.55; stroke-width: 2.5; }
-.voyage-dot { fill: var(--color-sand); opacity: 0.6; }
-.voyage-port.is-reached .voyage-ring { stroke: var(--color-tiger); stroke-opacity: 1; }
-.voyage-port.is-reached .voyage-dot { fill: var(--color-tiger); opacity: 1; }
-.voyage-port.is-here .voyage-ring { transform-box: fill-box; transform-origin: center; animation: voyage-ping 1.8s ease-out 3; }
-/* A reached port is stamped onto the chart: a press with weight (Direction C S6). */
-@media (prefers-reduced-motion: no-preference) {
-  .voyage-port.is-reached .voyage-dot { transform-box: fill-box; transform-origin: center; animation: voyage-stamp var(--dur-spring) var(--curve-stamp) both; }
-}
-@keyframes voyage-stamp { from { transform: scale(2.2); opacity: 0.3; } to { transform: none; opacity: 1; } }
-@keyframes voyage-ping { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
-.voyage-name { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: 22px; fill: var(--color-sand); paint-order: stroke; stroke: var(--color-ink); stroke-width: 6px; stroke-linejoin: round; }
-.voyage-port.is-reached .voyage-name { fill: var(--color-paper-light); }
-.voyage-compass { opacity: 0.9; }
-/* The ship moves every frame: no filters on it (a hard offset shadow, the hull masked from the art's alpha). */
-.voyage-badge-shadow { fill: rgb(0 0 0 / 0.45); }
-.voyage-badge { fill: var(--color-tiger); stroke: var(--color-sand); stroke-width: 3; }
-.voyage-hull { fill: var(--color-sand); }
-.voyage-vignette { background: radial-gradient(130% 100% at 55% 45%, transparent 50%, rgb(20 18 16 / 0.6)); }
 
 .voyage-ticket { box-shadow: var(--shadow-photo);
   -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
@@ -510,28 +477,49 @@
 .voyage-hole.is-here { color: var(--color-tiger-deep); }
 .voyage-hole.is-here .voyage-punch { background: var(--color-tiger); border-color: var(--color-tiger); }
 .voyage-hole:focus-visible { outline: 2px solid var(--fp-ring); outline-offset: 2px; }
-.voyage-sea-note { opacity: 0; transition: opacity var(--dur-panel) var(--curve-out); width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 4px 14px; background: rgb(44 41 37 / 0.88); border: 1px solid rgb(203 160 82 / 0.5); }
-.voyage-sea-note.is-on { opacity: 1; }
 
 /* Postcards arrive tilted and settle with a little weight (Direction C S6): the spring on transform only. */
-.voyage-card { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 12px; max-height: 46%; opacity: 0; transform: translateY(var(--rise)) rotate(-3.5deg); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
-.voyage-card.is-on { opacity: 1; transform: rotate(-1deg); pointer-events: auto; }
+.voyage-card { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-height: 46%; opacity: 0; transform: translateY(var(--rise)); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
+.voyage-card.is-on { opacity: 1; transform: none; pointer-events: auto; }
 /* The outgoing card leaves fast so two postcards never overlap on a phone. */
 .voyage-card:not(.is-on) { transition-duration: var(--dur-fast); }
+/* Phones: a bottom sheet that ends above the dock. */
+@media (max-width: 640px) { .voyage-card { bottom: calc(var(--dock-h, 60px) + env(safe-area-inset-bottom)); max-height: calc(46% - var(--dock-h, 60px)); } }
 @media (min-width: 1024px) {
   .voyage-card { left: 40px; right: auto; bottom: auto; top: 54%; width: min(430px, 34vw); max-height: 78%; transform: translateY(calc(-50% + var(--rise))) rotate(-4deg); }
   .voyage-card.is-on { transform: translateY(-50%) rotate(-1.5deg); }
 }
+/* Short laptops: a slimmer card with a lower picture, so it never reaches the fold. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .voyage-card { width: min(400px, 32vw); max-height: calc(100% - 96px); }
+  .voyage-pic { aspect-ratio: 16 / 5; }
+}
+/* Phones on their side: the desktop arrangement (card left, globe right); the extras step back. */
+@media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
+  .voyage-card { left: 12px; right: auto; top: 76px; bottom: calc(env(safe-area-inset-bottom) + 8px); width: min(340px, 44vw); max-height: none; }
+  .voyage-pic, .voyage-scene, .voyage-intro p + p { display: none; }
+  .voyage-card .voyage-postcard { gap: 8px; overflow-y: auto; } /* 300px of height can't hold Dubai: it scrolls rather than clips */
+  .voyage-bundle { top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); max-width: 40%; }
+}
+/* Small landscape phones still have the dock: end above it. */
+@media (max-width: 640px) and (max-height: 520px) and (orientation: landscape) {
+  .voyage-card, .voyage-bundle { bottom: calc(var(--dock-h, 60px) + env(safe-area-inset-bottom) + 8px); }
+}
 .voyage-card.is-static { position: relative; inset: auto; width: auto; max-height: none; transform: none; }
 /* Air-mail postcard: striped edge, paper, a postmark. */
-.voyage-postcard { display: flex; flex-direction: column; gap: 12px; height: 100%; max-height: inherit; overflow: hidden; padding: clamp(14px, 2vw, 24px); background: var(--color-paper); color: var(--color-ink);
+.voyage-postcard { display: flex; flex-direction: column; gap: 12px; height: 100%; max-height: inherit; overflow: hidden; padding: clamp(12px, min(2vw, 2.6svh), 24px); background: var(--color-paper); color: var(--color-ink);
   border: 7px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--color-tiger) 0 10px, var(--color-paper) 10px 18px, var(--color-slate) 18px 28px, var(--color-paper) 28px 36px) 7;
   box-shadow: var(--shadow-photo); }
 .voyage-card:not(.is-static) .voyage-postcard { max-height: 100%; }
-.voyage-title { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: clamp(34px, 4vw, 52px); line-height: 1; letter-spacing: var(--tracking-copy); text-transform: none; }
+.voyage-title { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: clamp(28px, min(4vw, 6svh), 52px); line-height: 1; letter-spacing: var(--tracking-copy); text-transform: none; }
 .voyage-postmark { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 3px double var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; rotate: -12deg; opacity: 0.85; }
-.voyage-pic { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: 62% 58%; border: 1px solid rgb(44 41 37 / 0.3); }
+/* The picture is the one part that gives: it shrinks so the copy never clips on a short screen. */
+.voyage-postcard > :not(.voyage-pic) { flex-shrink: 0; }
+.voyage-pic { flex: 0 1 auto; min-height: 56px; display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: 62% 58%; border: 1px solid rgb(44 41 37 / 0.3); }
 @media (max-width: 1023px) { .voyage-pic { aspect-ratio: 16 / 5; } }
+/* The journey's scene circle opens from the port (--ox/--oy, set by JourneyOverlay) and closes when sailing. */
+.voyage-scene { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); transition: clip-path var(--dur-story) var(--curve-out); }
+.voyage-scene.is-open { clip-path: circle(50% at 50% 50%); }
 .voyage-boarding { display: inline-block; margin-left: 4px; padding: 1px 8px; border: 2px solid var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; rotate: -4deg; }
 .fp-pill-swap { display: inline-block; animation: fp-pill-in var(--dur-panel) var(--curve-out) both; }
 
@@ -639,7 +627,7 @@ header.bar { view-transition-name: site-header; }
 .room-frame { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 8px; background:
     radial-gradient(circle at center, #f2e9dc 0 3.2px, transparent 3.6px) 0 6px / 16px 14px repeat-x,
     radial-gradient(circle at center, #f2e9dc 0 3.2px, transparent 3.6px) 0 calc(100% - 6px) / 16px 14px repeat-x; }
-.room-edge { font-family: var(--font-label); font-size: 10px; font-weight: 700; letter-spacing: var(--tracking-title); color: var(--color-gold); line-height: 1; }
+.room-edge { font-family: var(--font-label); font-size: 10px; font-weight: 700; letter-spacing: var(--tracking-title); color: var(--color-gold); line-height: 1; background-color: var(--color-ink-deep); /* its own ground, so the sprocket holes never read as it */ }
 .room-edge-n { color: var(--color-sand); }
 .room-shot { display: block; padding: 0; border: 0; background: #000; cursor: zoom-in; aspect-ratio: 3 / 2; overflow: hidden; }
 .room-shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-fast) var(--curve-out); }
@@ -788,7 +776,7 @@ html:has(.hero) { background: var(--color-ink); }
    Scoped to the registered loops, not `*`: pausing everything would also freeze the booking drawer's entrance
    (off-screen) and the story's scroll scenes. Register each new infinite loop here and in
    docs/qa/phase8-motion/check.mjs KNOWN_LOOPS; tests/e2e/motion.spec.ts fails if one is missed. */
-html[data-motion='paused'] :is(.animate-ping, .voyage-pulse, .voyage-ring, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
+html[data-motion='paused'] :is(.animate-ping, .halo, .pin-b, .lo-rain, .lo-blade-in, .o-cue, .hero-lamps, .menu-steam i, [data-idle='true'], .cast > .cast-art.fx-rock) { animation-play-state: paused; }
 html[data-motion='paused'] .story-scene .fx.fx-puppet { animation-play-state: running, paused; }
 html[data-motion='paused'] .story-scene .fx.fx-puppet.fx-then-out { animation-play-state: running, running, paused; }
 
