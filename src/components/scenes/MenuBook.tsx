@@ -374,13 +374,6 @@ export default function MenuBook({
     } catch {}
     const first = pick(new URLSearchParams(location.search).get('at')) ?? pick(saved);
     if (first) setPlaceId(first);
-    // Other parts of the page (a boarding pass link) can pick a branch without a reload.
-    const onPick = (e: Event) => {
-      const id = pick((e as CustomEvent<string>).detail);
-      if (id) choose(id);
-    };
-    window.addEventListener('fp:menu-at', onPick);
-    return () => window.removeEventListener('fp:menu-at', onPick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places]);
 
