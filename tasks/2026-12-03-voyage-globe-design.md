@@ -1,6 +1,6 @@
 # Home voyage: an immersive turning globe ("C on B")
 
-Date: 2026-12-03 · Status: draft, awaiting approval
+Date: 2026-12-03 · Status: approved 2026-12-03
 Branch: `feat/voyage-globe` (cut from `feat/drawn-door`, which carries #27 slide-over, #28 drawn door, #29 LCP)
 Previews (throwaway, local): `.superpowers/brainstorm/63447-1796247997/content/map-globe.html`, `map-immersive.html`
 
