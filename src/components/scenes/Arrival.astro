@@ -62,7 +62,7 @@ const stampImg = { src: await stampSrc(stamp, 320) };
 </style>
 
 <script>
-  import { createTimeline, spring } from 'animejs';
+  import { anime } from '@/lib/anime-lazy';
   import { SPRING, animeSpring } from '@/lib/motion-tokens';
   import { lockScroll, unlockScroll } from '@/lib/smooth-scroll';
   import { flapBoard } from '@/lib/split-flap';
@@ -93,7 +93,8 @@ const stampImg = { src: await stampSrc(stamp, 320) };
     }
     // The board is drawn only here, so returning guests never build it; the stamp fetches at high priority only now.
     const stamp = root.querySelector<HTMLImageElement>('[data-stamp]');
-    if (stamp) { stamp.loading = 'eager'; stamp.fetchPriority = 'high'; }
+    // ...and after the hero's first paint (300 ms), well before the board settles (~0.65 s).
+    if (stamp) window.setTimeout(() => { stamp.loading = 'eager'; stamp.fetchPriority = 'high'; }, 300);
     const boardEl = root.querySelector<HTMLElement>('.board');
     if (boardEl) {
       // The board starts on numbers and signs and clatters through a couple more before each letter
@@ -112,6 +113,8 @@ const stampImg = { src: await stampSrc(stamp, 320) };
       // Flip on the next frame: the whole intro must hand over within 1.5 s (AUDIT B-04).
       requestAnimationFrame(() => b.set(TARGET));
     }
+    // Start the animation library once the hero has painted (not in the first-paint requests); the board takes ~0.65 s.
+    window.setTimeout(anime, 300);
     const ac = new AbortController();
     let started = false;
     let unlocked = false;
@@ -134,9 +137,9 @@ const stampImg = { src: await stampSrc(stamp, 320) };
       root.setAttribute('aria-hidden', 'true');
       root.inert = true;
       // A choreographed intro with its own beats (a documented exception in docs/MOTION.md).
-      const tl = createTimeline({
-        onComplete: () => { document.body.style.overflow = ''; if (!unlocked) { unlocked = true; unlockScroll(); } finish(); },
-      });
+      const done = () => { document.body.style.overflow = ''; if (!unlocked) { unlocked = true; unlockScroll(); } finish(); };
+      anime().then(({ createTimeline, spring }) => {
+      const tl = createTimeline({ onComplete: done });
       if (!fast) {
         // The stamp thuds onto the board (a spring: it has weight), the board jolts and the shutter
         // starts to split while the thud still rings, with no pause between beats.
@@ -151,6 +154,7 @@ const stampImg = { src: await stampSrc(stamp, 320) };
         .add('.arrival .half.right', { rotateY: [0, 100], duration: d, ease: 'inOutQuad' }, '<<')
         .add('.arrival .half', { opacity: [1, 0], duration: Math.round(d * 0.3), ease: 'linear' }, `<<+=${Math.round(d * 0.7)}`)
         .add('.arrival .skip-arrival', { opacity: 0, duration: 150 }, '<<');
+      }, done); // if the chunk fails to load, still hand the page over
     };
     window.addEventListener('fp:board-done', () => open(false), { once: true });
     root.querySelector('[data-skip]')?.addEventListener('click', () => open(true));
