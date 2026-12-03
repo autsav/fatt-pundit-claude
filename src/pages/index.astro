@@ -26,6 +26,13 @@ import frameArt from '../assets/images/brand/frame.png';
 import stampGoldArt from '../assets/images/brand/stamp-gold.png';
 import stampOrangeArt from '../assets/images/brand/stamp-orange.png';
 import inside from '../assets/images/covent-garden/gallery-01.jpg';
+import scPacking from '../assets/images/story/p02-packing.jpg';
+import scSpice from '../assets/images/story/p06-spice-market.jpg';
+import scWok from '../assets/images/story/p07-the-wok.jpg';
+import scSoho from '../assets/images/story/p10-soho.jpg';
+import scCovent from '../assets/images/story/p11-covent-garden.jpg';
+import scDubai from '../assets/images/story/p12-dubai.jpg';
+import scTable from '../assets/images/story/p13-your-table.jpg';
 import barSour from '../assets/images/journey/05-bar-guava-chilli-sour.jpg';
 import barCocktail from '../assets/images/journey/05-bar-cocktail.jpg';
 import imgSpinach from '../assets/images/dishes/crackling-spinach.jpg';
@@ -94,6 +101,16 @@ const voyageArt = {
   stampOrange: await stampSrc(stampOrangeArt, 200),
   // Calm mode's still globes (scripts/build-world-map.mjs): plain files, fetched only when shown.
   stills: { guangdong: '/globe/still-guangdong.svg', calcutta: '/globe/still-calcutta.svg', london: '/globe/still-london.svg', dubai: '/globe/still-dubai.svg' },
+  // The journey's scene circle (at most ~260 px across, so 800 w covers 2× and the crop).
+  scenes: {
+    packing: await webp(scPacking, 800),
+    spice: await webp(scSpice, 800),
+    wok: await webp(scWok, 800),
+    soho: await webp(scSoho, 800),
+    'covent-garden': await webp(scCovent, 800),
+    dubai: await webp(scDubai, 800),
+    table: await webp(scTable, 800),
+  },
 };
 // The menu book opens on the signature dishes. Photos only where we have the real dish; the rest are named.
 const sigDish = async (id: string, photo?: { src: Parameters<typeof getImage>[0]['src']; alt: string; name?: string }) => {

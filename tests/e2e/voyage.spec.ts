@@ -159,3 +159,98 @@ test.describe('phone 375×812', () => {
     expect(await page.evaluate(() => scrollY)).toBe(before);
   });
 });
+
+// The cook's journey (Task 4): year, bundle, scene circle, dish card and boarding badge over the globe.
+const ov = (page: Page) => page.locator('#story .voyage-journey');
+const bundle = (page: Page) => ov(page).getByRole('list', { name: "In the cook's bundle" }).locator('li');
+const year = (page: Page) => ov(page).locator('.voyage-year');
+const sceneNow = (page: Page) => ov(page).locator('.voyage-scene img.is-now');
+const dishCard = (page: Page) => ov(page).locator('.voyage-dish');
+
+test('years and items follow the journey', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.12);
+  await expect(year(page)).toHaveText('Setting sail');
+  await expect(bundle(page)).toHaveText(['wok', 'cleaver', "grandmother's recipes"]);
+  await goStory(page, 0.4);
+  await expect(year(page)).toHaveText('Early 1900s');
+  await expect(bundle(page)).toHaveCount(7);
+  await expect(sceneNow(page)).toHaveAttribute('src', /the-wok/);
+});
+
+test('London serves Kolkata chilly chicken', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.62);
+  await expect(dishCard(page)).toContainText('Kolkata chilly chicken');
+  const book = dishCard(page).getByRole('link', { name: 'Book a table' });
+  await expect(book).toHaveAttribute('href', '/book/');
+  await book.focus();
+  await expect(book).toBeFocused();
+});
+
+test('scrolling back un-gathers', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.62);
+  await expect(dishCard(page)).toHaveCount(1);
+  await goStory(page, 0.12);
+  await expect(bundle(page)).toHaveCount(3);
+  await expect(dishCard(page)).toHaveCount(0);
+});
+
+test('Dubai boarding, outro your table', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.84);
+  await expect(ov(page).getByText('Boarding soon')).toBeVisible();
+  await goStory(page, 0.95);
+  await expect(sceneNow(page)).toHaveAttribute('src', /your-table/);
+  await expect(year(page)).toHaveText('Today');
+});
+
+test('intro title', async ({ page }) => {
+  await page.goto('/');
+  await goStory(page, 0.02);
+  await expect(ov(page)).toContainText('From Guangdong to Calcutta');
+  await expect(ov(page)).toContainText('Scroll to set sail');
+  await goStory(page, 0.12);
+  await expect(ov(page)).not.toContainText('Scroll to set sail');
+});
+
+test('calm postcards list what\'s gathered', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#story').scrollIntoViewIfNeeded();
+  const calmCard = (name: string) => page.locator('#story .voyage-card.is-static').filter({ has: page.getByRole('heading', { name }) });
+  await expect(calmCard('Guangdong').locator('li')).toHaveText(['wok', 'cleaver', "grandmother's recipes"]);
+  await expect(calmCard('Calcutta').locator('li')).toHaveText(['green chilli', 'onion', 'coriander', 'garam masala']);
+  await expect(calmCard('London')).toContainText('Kolkata chilly chicken');
+  await expect(calmCard('London').getByRole('link', { name: 'Book a table' })).toHaveAttribute('href', '/book/');
+});
+
+test.describe('phone layout 375×812', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test('postcard is a bottom sheet; bundle and year top-right, clear of the ticket', async ({ page }) => {
+    await page.goto('/');
+    await goStory(page, 0.34);
+    await page.waitForTimeout(1000); // card and items settle
+    const r = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().toJSON() as DOMRect;
+      return {
+        card: box('#story .voyage-card.is-on'),
+        ticket: box('#story .voyage-ticket'),
+        year: box('#story .voyage-year'),
+        bundle: box('#story .voyage-bundle'),
+        scene: box('#story .voyage-scene'),
+      };
+    });
+    expect(r.card.top).toBeGreaterThanOrEqual(812 * 0.55);
+    for (const k of ['year', 'bundle'] as const) {
+      expect(r[k].left, k).toBeGreaterThanOrEqual(375 / 2);
+      expect(r[k].bottom, k).toBeLessThanOrEqual(812 / 2);
+    }
+    for (const k of ['card', 'year', 'bundle', 'scene'] as const) {
+      const a = r[k], t = r.ticket;
+      const hit = a.left < t.right && a.right > t.left && a.top < t.bottom && a.bottom > t.top;
+      expect(hit, `${k} overlaps the ticket`).toBe(false);
+    }
+  });
+});

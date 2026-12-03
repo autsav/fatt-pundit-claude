@@ -514,10 +514,12 @@
 .voyage-sea-note.is-on { opacity: 1; }
 
 /* Postcards arrive tilted and settle with a little weight (Direction C S6): the spring on transform only. */
-.voyage-card { position: absolute; z-index: 10; left: 12px; right: 12px; bottom: 12px; max-height: 46%; opacity: 0; transform: translateY(var(--rise)) rotate(-3.5deg); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
-.voyage-card.is-on { opacity: 1; transform: rotate(-1deg); pointer-events: auto; }
+.voyage-card { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-height: 46%; opacity: 0; transform: translateY(var(--rise)); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
+.voyage-card.is-on { opacity: 1; transform: none; pointer-events: auto; }
 /* The outgoing card leaves fast so two postcards never overlap on a phone. */
 .voyage-card:not(.is-on) { transition-duration: var(--dur-fast); }
+/* Phones: a bottom sheet that ends above the dock. */
+@media (max-width: 640px) { .voyage-card { bottom: calc(var(--dock-h, 60px) + env(safe-area-inset-bottom)); max-height: calc(46% - var(--dock-h, 60px)); } }
 @media (min-width: 1024px) {
   .voyage-card { left: 40px; right: auto; bottom: auto; top: 54%; width: min(430px, 34vw); max-height: 78%; transform: translateY(calc(-50% + var(--rise))) rotate(-4deg); }
   .voyage-card.is-on { transform: translateY(-50%) rotate(-1.5deg); }
@@ -532,6 +534,9 @@
 .voyage-postmark { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 3px double var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; rotate: -12deg; opacity: 0.85; }
 .voyage-pic { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: 62% 58%; border: 1px solid rgb(44 41 37 / 0.3); }
 @media (max-width: 1023px) { .voyage-pic { aspect-ratio: 16 / 5; } }
+/* The journey's scene circle opens from the port (--ox/--oy, set by JourneyOverlay) and closes when sailing. */
+.voyage-scene { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); transition: clip-path var(--dur-story) var(--curve-out); }
+.voyage-scene.is-open { clip-path: circle(50% at 50% 50%); }
 .voyage-boarding { display: inline-block; margin-left: 4px; padding: 1px 8px; border: 2px solid var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; rotate: -4deg; }
 .fp-pill-swap { display: inline-block; animation: fp-pill-in var(--dur-panel) var(--curve-out) both; }
 

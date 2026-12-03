@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import route from '@/data/globe-route.json';
-import { journey, SEGS, type JourneyState, type StopId } from '@/lib/journey';
+import { journey, SEGS, type Item, type JourneyState, type StopId } from '@/lib/journey';
 import { isCalm, isPaused } from '@/lib/motion-tokens';
 import { scrollToEl } from '../../lib/smooth-scroll';
 import { layoutTop } from '../../lib/layout-top';
 import { createGlobe, type Globe, type GlobeData, type GlobeRoute } from './voyage/globe';
+import JourneyOverlay, { ItemIcon, ITEM_LABEL } from './voyage/JourneyOverlay';
 
 // Neither is on screen at first paint (Calcutta and Dubai cards), so they load after it.
 const SplitFlapText = lazy(() => import('@/components/kokonutui/split-flap-text'));
@@ -30,6 +31,8 @@ export interface VoyageArt {
   stampOrange: string;
   /** One still globe per stop (public/globe/still-*.svg), shown only in calm mode. */
   stills: Record<StopId, string>;
+  /** Each moment's scene (story art, 800 w webp), opened in the journey's scene circle. */
+  scenes: Record<'packing' | 'spice' | 'wok' | 'soho' | 'covent-garden' | 'dubai' | 'table', string>;
 }
 
 const ROUTE = route as GlobeRoute;
@@ -51,6 +54,12 @@ const useLive = (store: LiveStore, i: number) =>
     () => i === 0,
   );
 
+/** The journey state the overlay shows, swapped only when something it draws changes. */
+type JourneyStore = { s: JourneyState; subs: Set<() => void> };
+const beat = (s: JourneyState) => `${s.phase} ${s.leg} ${s.year} ${s.gathered.length} ${s.dish} ${s.boarding} ${s.scene}`;
+/** What each calm postcard lists (the bundle at that stop). */
+const STILL_ITEMS: Item[][] = [['wok', 'cleaver', 'recipes'], ['green-chilli', 'onion', 'coriander', 'garam-masala']];
+
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const calmNow = () => isCalm() || isPaused();
 
@@ -61,6 +70,7 @@ export default function Voyage({ art }: { art: VoyageArt }) {
   /** What the DOM currently shows (port, furthest port reached); never React state. */
   const shown = useRef({ port: 0, reached: 0 });
   const store = useRef<LiveStore>({ v: 0, subs: new Set() }).current;
+  const jstore = useRef<JourneyStore>({ s: journey(0, ROUTE.legs), subs: new Set() }).current;
   const [calm, setCalm] = useState(false);
 
   /** How far through the pinned track the page is (0 to 1). */
@@ -144,6 +154,15 @@ export default function Voyage({ art }: { art: VoyageArt }) {
       last = journey(lastP, ROUTE.legs);
       globe?.draw(last, now);
       paint(last);
+      // Where the current port sits on screen (items fly from it, the scene circle opens from it).
+      const at = last.stop ?? (last.phase === 'outro' ? 'dubai' : null);
+      const pt = at && globe?.portScreen(at);
+      const ov = sec.querySelector<HTMLElement>('.voyage-journey');
+      if (ov) ov.dataset.port = pt ? `${Math.round(pt[0])} ${Math.round(pt[1])}` : '';
+      if (beat(last) !== beat(jstore.s)) {
+        jstore.s = last;
+        jstore.subs.forEach((f) => f());
+      }
       raf = requestAnimationFrame(frame);
     };
     const start = () => {
@@ -242,6 +261,7 @@ export default function Voyage({ art }: { art: VoyageArt }) {
               <Ticket jump={jump} />
             </nav>
           </div>
+          <LiveJourney store={jstore} scenes={art.scenes} />
           {/* Postcards, one per port. All stay in the page for screen readers; only the current one shows. */}
           <ol className="m-0 list-none p-0">
             {STOPS.map((id, i) => (
@@ -259,6 +279,19 @@ export default function Voyage({ art }: { art: VoyageArt }) {
       </noscript>
     </section>
   );
+}
+
+/** The overlay, re-rendered only when the journey's beat changes (never per scroll frame). */
+function LiveJourney({ store, scenes }: { store: JourneyStore; scenes: Record<string, string> }) {
+  const s = useSyncExternalStore(
+    (cb) => {
+      store.subs.add(cb);
+      return () => void store.subs.delete(cb);
+    },
+    () => store.s,
+    () => store.s,
+  );
+  return <JourneyOverlay s={s} scenes={scenes} />;
 }
 
 function Ticket({ calm = false, jump }: { calm?: boolean; jump?: (i: number) => void }) {
@@ -298,6 +331,17 @@ function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt;
 
       {i === 0 && <p className={text}>Hakka families leave Guangdong, southern China, carrying their recipes across the sea.</p>}
 
+      {still && i < 2 && (
+        <ul aria-label={i === 0 ? 'Packed in Guangdong' : 'Gathered in Calcutta'} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-[14px]">
+          {STILL_ITEMS[i].map((it) => (
+            <li key={it} className="flex items-center gap-1.5 text-tiger-deep">
+              <ItemIcon it={it} />
+              <span className="text-ink">{ITEM_LABEL[it]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {i === 1 && (
         <>
           <img src={art.map} alt="The hand-drawn map from the Fatt Pundit menu: southern China, the Bay of Bengal and India" className="voyage-pic" width={1295} height={1320} loading="lazy" />
@@ -320,6 +364,12 @@ function Postcard({ i, art, store, still = false }: { i: number; art: VoyageArt;
             </figure>
           </div>
           <p className={text}>The recipes reach London: Soho in 2019, Covent Garden in 2021.</p>
+          {still && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="m-0 font-note text-[18px] font-medium italic tracking-copy">Kolkata chilly chicken</p>
+              <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm">Book a table</a>
+            </div>
+          )}
         </>
       )}
 
