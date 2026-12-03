@@ -36,7 +36,6 @@ const BOX = (() => {
   return { type: 'Polygon', coordinates: [ring] }; // clockwise: d3's rule for "the inside"
 })();
 const SHIP_R = 20; // half the plate's side
-const AMBER = '#f6c47a'; // city lights: the door's lamp amber (Doors.astro)
 
 /** A flat ellipse, wound clockwise (d3's rule for "the inside"; the other way it fills the whole sphere). */
 const ellipse = ([lon, lat, w, h]: number[]): LL[][] => {
@@ -241,7 +240,8 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     ctx.fillRect(0, 0, W, H);
 
     // Sparse gold stars, sliding a little against the turn (skipped once the globe covers the screen).
-    if (Math.hypot(Math.max(fx, W - fx), Math.max(fy, H - fy)) > R) {
+    const stars = Math.hypot(Math.max(fx, W - fx), Math.max(fy, H - fy)) > R;
+    if (stars) {
       ctx.fillStyle = C.gold;
       for (const [x, y, z] of STARS) {
         ctx.globalAlpha = z > 1 ? 0.8 : 0.45;
@@ -326,7 +326,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     const far = Math.PI / 2 - 0.02;
     if (!opts.lowEnd) {
       const anti: LL = [wrap(sun + 180), 0];
-      ctx.fillStyle = AMBER;
+      ctx.fillStyle = C.gold;
       for (const c of route.cities) {
         if (geoDistance(c, anti) >= Math.PI / 2 || geoDistance(c, centre) >= far) continue;
         const q = proj(c)!;
@@ -427,8 +427,8 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
       }
       tilt += (want - tilt) * k;
       // Wake: a flat V of paper lines trailing behind it, fading in as it leaves port.
-      if (ahead && dock < 1) {
-        const len = Math.hypot(ahead[0] - q[0], ahead[1] - q[1]);
+      const len = ahead ? Math.hypot(ahead[0] - q[0], ahead[1] - q[1]) : 0;
+      if (ahead && len > 0.5 && dock < 1) {
         const [bx, by] = [(q[0] - ahead[0]) / len, (q[1] - ahead[1]) / len];
         const [ox, oy] = [q[0] + bx * SHIP_R * 0.8, q[1] - (SHIP_R + 8) * dock + by * SHIP_R * 0.8];
         ctx.globalAlpha = 0.55 * (1 - dock);
@@ -462,7 +462,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     }
 
     canvas.dataset.frames = String(++frames);
-    const ly = ['stars', !opts.lowEnd && 'clouds', 'lanes', 'night', !opts.lowEnd && 'lights', landmark && 'landmark', wake && 'wake'].filter(Boolean).join(' ');
+    const ly = [stars && 'stars', !opts.lowEnd && 'clouds', 'lanes', 'night', !opts.lowEnd && 'lights', landmark && 'landmark', wake && 'wake'].filter(Boolean).join(' ');
     if (ly !== layersShown) canvas.dataset.layers = layersShown = ly;
     const sp = String(Math.round(user[0]));
     if (sp !== spinShown) canvas.dataset.spin = spinShown = sp;
