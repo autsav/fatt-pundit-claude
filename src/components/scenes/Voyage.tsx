@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExtern
 import world from '@/data/world-route.json';
 import { isCalm } from '@/lib/motion-tokens';
 import { scrollToEl } from '../../lib/smooth-scroll';
+import { layoutTop } from '../../lib/layout-top';
 
 // Neither is on screen at first paint (Calcutta and Dubai cards), so they load after it.
 const SplitFlapText = lazy(() => import('@/components/kokonutui/split-flap-text'));
@@ -141,7 +142,7 @@ export default function Voyage({ art }: { art: VoyageArt }) {
   const progress = () => {
     const sec = sectionRef.current;
     if (!sec) return 0;
-    return clamp(-sec.getBoundingClientRect().top / (sec.offsetHeight - window.innerHeight || 1));
+    return clamp((window.scrollY - layoutTop(sec)) / (sec.offsetHeight - window.innerHeight || 1));
   };
 
   /** The chart image and both SVG layers share one size: map units × k, so they take one transform. */
@@ -411,7 +412,7 @@ export default function Voyage({ art }: { art: VoyageArt }) {
     const sec = sectionRef.current;
     const hold = SEGS.find((g) => 'hold' in g && g.hold === i)!;
     if (!sec) return;
-    const top = sec.getBoundingClientRect().top + window.scrollY;
+    const top = layoutTop(sec);
     const travel = sec.offsetHeight - window.innerHeight;
     scrollToEl(top + travel * (hold.a + (hold.b - hold.a) * 0.3));
   };

@@ -1,5 +1,6 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+import { layoutTop } from './layout-top';
 
 /**
  * Smooth scrolling (Lenis), by the owner's request: see docs/MOTION.md principle 3.
@@ -20,6 +21,7 @@ const allowed = () => !rm().matches;
 const paused = () => document.documentElement.dataset.motion === 'paused';
 let locks = 0;
 let started = false;
+let jumping = false;
 
 // ponytail: header offset is read once at init; re-init on resize if the bar ever changes height.
 const headerOffset = () => -((document.querySelector('.bar')?.getBoundingClientRect().height ?? 0) + 16);
@@ -97,9 +99,9 @@ let zones: Array<[number, number, boolean]> = [];
 const measureZones = () => {
   const snapping = getComputedStyle(document.documentElement).scrollSnapType !== 'none';
   zones = [...document.querySelectorAll(PACED)].map((el) => {
-    const r = el.getBoundingClientRect();
+    const top = layoutTop(el as HTMLElement);
     const native = el.matches(TOUCH_NATIVE) || (snapping && !!el.querySelector('.scene-snap'));
-    return [r.top + scrollY, r.bottom + scrollY, !native] as [number, number, boolean];
+    return [top, top + (el as HTMLElement).offsetHeight, !native] as [number, number, boolean];
   });
 };
 const inStory = (y: number, touch = false) => {
@@ -166,7 +168,7 @@ function sync() {
   if (allowed() && !window.__lenis) {
     const l = new Lenis({
       autoRaf: true, lerp: 0.12, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.1, allowNestedScroll: true,
-      anchors: paused() ? false : { offset: headerOffset() }, stopInertiaOnNavigate: true, virtualScroll: gate,
+      anchors: false, stopInertiaOnNavigate: true, virtualScroll: gate,
     });
     if (locks) { l.stop(); freeze(false); } // a held lock moves from the native freeze to Lenis
     window.__lenis = l;
@@ -182,9 +184,39 @@ export function initSmoothScroll(): void {
   started = true;
   sync();
   rm().addEventListener('change', sync);
-  window.addEventListener('fp:motion', () => { sync(); if (window.__lenis) window.__lenis.options.anchors = paused() ? false : { offset: headerOffset() }; });
-  // Anchor and skip-link jumps clear the header at every size.
-  window.addEventListener('resize', () => { if (window.__lenis && !paused()) window.__lenis.options.anchors = { offset: headerOffset() }; }, { passive: true });
+  window.addEventListener('fp:motion', sync);
+  // Same-page anchor and skip-link jumps land via layoutTop (Lenis or not), clearing the header at every size.
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+    const id = a?.getAttribute('href')?.slice(1);
+    if (!a || !id || (a.target && a.target !== '_self')) return;
+    const el = document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    e.preventDefault();
+    // Lenis (not paused) cleared the measured bar + 16 and ignored scroll-margin; native cleared scroll-padding + margin.
+    scrollToEl(el, window.__lenis && !paused() ? { offset: headerOffset() + scrollMargin(el) } : {});
+    history.pushState(null, '', a.hash);
+    // preventDefault skipped native hash navigation's focus step: do it, so Tab continues from the target.
+    if (!el.matches('a[href],button,input,select,textarea,summary,[tabindex]')) el.tabIndex = -1;
+    jumping = true; // the jump above already scrolls to it; the focusin guard below must not fight it
+    el.focus({ preventScroll: true });
+    jumping = false;
+  });
+  // Focus must not land unseen in a held (covered) section (WCAG 2.4.11). A held section's painted position is
+  // fixed at where it sat when its exit began, so scrolling "to" the element (even by layout) cannot uncover
+  // it: scroll back to centre it, but no further than the start of the section's exit (where it is not held).
+  document.addEventListener('focusin', (e) => {
+    const el = e.target as HTMLElement | null;
+    const slide = el?.closest?.('.slide') as HTMLElement | null;
+    // Keyboard focus only: a mouse press focuses links/buttons too, and scrolling under the pointer loses the click.
+    if (!el || !slide || jumping || !el.matches(':focus-visible')) return;
+    const t = getComputedStyle(slide).translate;
+    if (!t || t === 'none') return;
+    const sTop = layoutTop(slide);
+    const exitStart = slide.offsetHeight >= innerHeight ? sTop + slide.offsetHeight - innerHeight : sTop;
+    scrollToEl(Math.max(0, Math.min(layoutTop(el) + el.offsetHeight / 2 - innerHeight / 2, exitStart)));
+  });
   // Where the stories are on the page (re-measured when anything above them changes size).
   measureZones();
   addEventListener('load', measureZones);
@@ -200,16 +232,15 @@ const freeze = (on: boolean) => { const s = document.documentElement.style; s.ov
 export function lockScroll(): void { if (locks++ === 0) { if (window.__lenis) window.__lenis.stop(); else freeze(true); } }
 export function unlockScroll(): void { if (locks > 0 && --locks === 0) { if (window.__lenis) window.__lenis.start(); freeze(false); } }
 
+const scrollMargin = (el: Element) => parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+
 export function scrollToEl(target: Target, opts: Opts = {}): void {
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (el == null) return;
   const l = window.__lenis;
-  if (l) {
-    // scrollIntoView honours scroll-margin-top; Lenis does not, so add it back.
-    const margin = target instanceof Element ? parseFloat(getComputedStyle(target).scrollMarginTop) || 0 : 0;
-    l.scrollTo(target, { offset: (opts.offset ?? 0) - margin, immediate: opts.immediate || paused() });
-    return;
-  }
-  const behavior: ScrollBehavior = opts.immediate || !allowed() || paused() ? 'instant' : 'smooth';
-  if (target instanceof Element) target.scrollIntoView({ block: 'start', behavior });
-  else if (typeof target === 'number') window.scrollTo({ top: target + (opts.offset ?? 0), behavior });
-  else document.querySelector(target)?.scrollIntoView({ block: 'start', behavior });
+  let top = (opts.offset ?? 0) + (el instanceof Element ? layoutTop(el as HTMLElement) - scrollMargin(el) : (el as number));
+  // Native scrollIntoView honoured the root scroll-padding; keep that when Lenis is off.
+  if (!l && el instanceof Element) top -= parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  if (l) { l.scrollTo(top, { immediate: opts.immediate || paused() }); return; }
+  window.scrollTo({ top, behavior: opts.immediate || !allowed() || paused() ? 'instant' : 'smooth' });
 }

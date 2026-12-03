@@ -240,6 +240,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
 </style>
 
 <script>
+  import { layoutTop } from '../../lib/layout-top';
   import { frameIndex, handoffTransform, type Rect } from '../../lib/frame-seq';
   import { createFramePlayer, type Cut } from '../../lib/frame-player';
 
@@ -322,7 +323,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
       // Where the front sits on the stage: clip frame 0 is drawn with its shopfront exactly here.
       cam = { l: c.left - s.left, t: c.top - s.top, w: c.width, h: c.height };
       bar = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || 72;
-      secTop = section.getBoundingClientRect().top + scrollY;
+      secTop = layoutTop(section);
       len = Math.max(1, section.offsetHeight - stage.offsetHeight);
       player.resize(box.w, box.h);
     };
@@ -464,7 +465,7 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
       now();
     };
     new ResizeObserver(remeasure).observe(stage);
-    new ResizeObserver(() => { secTop = section.getBoundingClientRect().top + scrollY; kick(); }).observe(document.body);
+    new ResizeObserver(() => { secTop = layoutTop(section); kick(); }).observe(document.body);
     addEventListener('pageshow', (e) => { if (e.persisted) { measure(); now(); } });
     Promise.all([facadeImg, doorImg].map((img) => img.decode().catch(() => {})))
       .then(() => { streetDecoded = true; now(); });

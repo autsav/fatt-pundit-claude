@@ -167,58 +167,74 @@ const orgLd = {
     <!-- 0 · Arrival -->
     <Arrival />
     <!-- 1 · The window: name, restaurant board, Book; the room behind rainy glass -->
-    <HomeHero branches={branches} rainSrc={rainSrc} rainPoster={rainPoster} posterSrcset={rainPosterSet} posterSizes="50vw" />
+    <div class="slide" style="--i: 1">
+      <HomeHero branches={branches} rainSrc={rainSrc} rainPoster={rainPoster} posterSrcset={rainPosterSet} posterSizes="50vw" />
+    </div>
     <!-- 2 · The doors -->
-    <Doors />
+    <div class="slide" style="--i: 2">
+      <Doors />
+    </div>
 
     <!-- 3 · The voyage -->
-    <!-- D2: hydrates a screen before it's reached, not during page load (it was the 0.9s long task on a slow phone). -->
-    <Voyage client:visible={{ rootMargin: '100% 0px' }} art={voyageArt} />
-    <!-- The full tale of Fatt & Pundit lives on its own page -->
-    <div class="bg-ink story-more"><a class="fp-btn" href="/our-story/">Read the whole story</a></div>
+    <div class="slide" style="--i: 3">
+      <!-- D2: hydrates a screen before it's reached, not during page load (it was the 0.9s long task on a slow phone). -->
+      <Voyage client:visible={{ rootMargin: '100% 0px' }} art={voyageArt} />
+      <!-- The full tale of Fatt & Pundit lives on its own page -->
+      <div class="bg-ink story-more"><a class="fp-btn" href="/our-story/">Read the whole story</a></div>
+    </div>
 
-    <!-- 4.5 · Twelve plates from the pass (melts into the menu book) -->
-    <ThePlates />
+    <!-- 4.5 · Twelve plates from the pass -->
+    <div class="slide" style="--i: 4">
+      <ThePlates />
+    </div>
 
 
     <!-- 5 · The menu book -->
-    <MenuBook client:visible={{ rootMargin: '100% 0px' }} menus={menuBooksHome} art={menuArt} places={menuPlaces} signatures={signatureDishes} lists={branches.filter((b) => b.status === 'open').map((b) => ({ href: `/${b.id}/menu/`, label: `${b.shortName} menus` }))} next={{ href: '#bar', label: 'Continue to the bar' }} />
+    <div class="slide" style="--i: 5">
+      <MenuBook client:visible={{ rootMargin: '100% 0px' }} menus={menuBooksHome} art={menuArt} places={menuPlaces} signatures={signatureDishes} lists={branches.filter((b) => b.status === 'open').map((b) => ({ href: `/${b.id}/menu/`, label: `${b.shortName} menus` }))} next={{ href: '#bar', label: 'Continue to the bar' }} />
+    </div>
 
     <!-- 6 · The bar after dark -->
-    <BarAfterDark client:visible room={barRoom} prints={barPrints} drinks={barDrinks} tiger={barTiger} />
+    <div class="slide" style="--i: 6">
+      <BarAfterDark client:visible room={barRoom} prints={barPrints} drinks={barDrinks} tiger={barTiger} />
+    </div>
 
     <!-- 7 · The room -->
-    <section id="room" class="chapter room-halftone" aria-labelledby="room-title">
-      <div class="wrap stack-lg">
-        <div class="room-words">
-          <header class="room-head fp-reveal">
-            <p class="fp-section-label"><span class="fp-section-no">04</span> The room</p>
-            <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>Pull up a chair</h2>
-            <p class="chapter-intro">Painted walls from old Tangra, a tiger on the brickwork, blue-and-white plates and warm brass light.</p>
-          </header>
-          <p class="rating fp-reveal">
-            <span class="rating-n fp-num">{rated[0].score}<span class="rating-of"> / 5</span></span>
-            <span class="rating-src">{sameScore
-              ? `on ${rated[0].source} at both restaurants: ${rated.map((r, i) => `${r.count}${i === 0 ? ' reviews' : ''} for ${r.name}`).join(' and ')} (${rated[0].asOf})`
-              : rated.map((r) => `${r.score} on ${r.source} for ${r.name} (${r.count} reviews, ${r.asOf})`).join('; ')}</span>
-          </p>
+    <div class="slide" style="--i: 7">
+      <section id="room" class="chapter room-halftone" aria-labelledby="room-title">
+        <div class="wrap stack-lg">
+          <div class="room-words">
+            <header class="room-head fp-reveal">
+              <p class="fp-section-label"><span class="fp-section-no">04</span> The room</p>
+              <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>Pull up a chair</h2>
+              <p class="chapter-intro">Painted walls from old Tangra, a tiger on the brickwork, blue-and-white plates and warm brass light.</p>
+            </header>
+            <p class="rating fp-reveal">
+              <span class="rating-n fp-num">{rated[0].score}<span class="rating-of"> / 5</span></span>
+              <span class="rating-src">{sameScore
+                ? `on ${rated[0].source} at both restaurants: ${rated.map((r, i) => `${r.count}${i === 0 ? ' reviews' : ''} for ${r.name}`).join(' and ')} (${rated[0].asOf})`
+                : rated.map((r) => `${r.score} on ${r.source} for ${r.name} (${r.count} reviews, ${r.asOf})`).join('; ')}</span>
+            </p>
+          </div>
+          <RoomContactSheet client:visible frames={sheet} picks={[0, 2]} />
         </div>
-        <RoomContactSheet client:visible frames={sheet} picks={[0, 2]} />
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- 8 · Your boarding pass -->
-    <section id="tables" class="chapter gold-bg" aria-labelledby="tables-title">
-      <div class="wrap">
-        <header class="fp-section-head chapter-head fp-reveal">
-          <p class="fp-section-label"><span class="fp-section-no">05</span> Your table</p>
-          <h2 id="tables-title" class="fp-h2"><span class="sr-only">Your table: </span>Choose your gate</h2>
-          <p class="chapter-intro">Your seat is waiting. Pick a room.</p>
-        </header>
-        <BoardingPasses branches={branches} stamps={stamps} />
-        <p class="tables-note fp-reveal">{onlineSummary(branches)}. {groupNotes.join(' ')} <a href="/groups/">Plan a group</a>.</p>
-      </div>
-    </section>
+    <div class="slide" style="--i: 8">
+      <section id="tables" class="chapter gold-bg" aria-labelledby="tables-title">
+        <div class="wrap">
+          <header class="fp-section-head chapter-head fp-reveal">
+            <p class="fp-section-label"><span class="fp-section-no">05</span> Your table</p>
+            <h2 id="tables-title" class="fp-h2"><span class="sr-only">Your table: </span>Choose your gate</h2>
+            <p class="chapter-intro">Your seat is waiting. Pick a room.</p>
+          </header>
+          <BoardingPasses branches={branches} stamps={stamps} />
+          <p class="tables-note fp-reveal">{onlineSummary(branches)}. {groupNotes.join(' ')} <a href="/groups/">Plan a group</a>.</p>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Story rail: where you are in the visit. Lights up as you scroll, tap a stop to jump. Wide screens only;
@@ -243,31 +259,49 @@ const orgLd = {
 </script>
 
 <style>
-  /* Stays ink: the plates follow on ink, and their foot melts into the sand menu (ThePlates.astro). */
+  /* Stays ink: the plates follow on ink, and they end in a hard cut to the sand menu. */
   .story-more { position: relative; display: flex; justify-content: center; padding: clamp(28px, 5vw, 56px) 20px 0; }
   p { margin: 0; }
 
   /* Bar */
   main { overflow-x: clip; }
 
+  /* Slide-over: each section slides up over the last, which holds still and dims. Stacked in order, below
+     the rail (30) and header (40). The hold translates the outgoing wrapper down by exactly what is scrolled
+     over its exit range: its own height when shorter than the screen, else the screen (hence the min()).
+     Dim (::after) and edge (::before) sit over any z-index inside the section (the menu tabs use 10); the
+     wrapper's own stacking context keeps them below the next wrapper. */
+  :global(.slide) { position: relative; z-index: var(--i); }
+  :global(.slide + .slide) { box-shadow: 0 -18px 36px rgb(0 0 0 / 0.35); }
+  :global(.slide + .slide::before) { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-gold); z-index: 21; pointer-events: none; }
+  :global(.slide::after) { content: ''; position: absolute; inset: 0; background: #171513; opacity: 0; z-index: 20; pointer-events: none; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Inset 0px, not auto: auto is html's scroll-padding-top (header + 16px) and would end the hold early.
+         Longhands, not the animation shorthand: the CSS minifier folds the timeline into it and drops the rule.
+         No scroll anchor in the doors scene: Chrome picked one in its pinned stage and a reload mid-scene restored
+         the page 641px short (door-scene "resumes at current t"). */
+      :global(html:not([data-motion='paused']) .slide:has(> .doors)) { overflow-anchor: none; }
+      :global(html:not([data-motion='paused']) .slide:has(+ .slide)) { view-timeline: --slide block; view-timeline-inset: 0px; animation-name: slide-hold; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
+      :global(html:not([data-motion='paused']) .slide:has(+ .slide)::after) { animation-name: slide-dim; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
+    }
+  }
+  /* No scroll anchor in a section while it is held: Chrome measures anchors with the translate and shifted the
+     page (a cold /#tables landed 109px off). Outside the exit range anchoring is untouched. */
+  @keyframes slide-hold { from { overflow-anchor: none; } to { overflow-anchor: none; translate: 0 min(100%, 100dvh); } }
+  @keyframes slide-dim { to { opacity: 0.4; } }
+  /* Tables → footer: the crisp edge only, no hold. The -1px keeps the page length unchanged by the border. */
+  :global(.foot) { position: relative; z-index: 9; margin-top: -1px; border-top: 1px solid var(--color-gold); box-shadow: 0 -18px 36px rgb(0 0 0 / 0.35); }
+
   /* Room. Wide screens: the words (head, then the rating) beside the contact sheet, both from the top rule. */
   .room-words { display: grid; gap: var(--space-7); align-content: start; }
   #room { position: relative; background-image: none; }
   #room > .wrap { position: relative; z-index: 1; }
-  /* The halftone dots fade in over the first 15% of the section, and ink melts into the sand above them. */
-  #room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px;
-    -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%); }
-  #room::before { content: ''; position: absolute; inset: 0 0 auto; height: 112px; z-index: 0; pointer-events: none; background: linear-gradient(#171513, transparent); }
+  /* Halftone dots over the sand. */
+  #room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px; }
 
-  /* Soft bands in place of hard ink/sand cuts: story to menu, menu to bar. */
-  :global(#menu)::after { content: ''; position: absolute; inset-inline: 0; height: 112px; pointer-events: none; bottom: 0; background: linear-gradient(rgb(23 21 19 / 0), rgb(23 21 19 / 0.12) 30%, rgb(23 21 19 / 0.5) 62%, rgb(23 21 19 / 0.85) 85%, #171513); }
-  :global(#menu) { padding-top: calc(var(--section-pad) + 48px); padding-bottom: calc(var(--section-pad) + 48px); }
   /* The postcard's Tangra circle sits behind the words. */
   :global(.voyage-card svg.z-10) { z-index: -1; }
-  /* The passes end in a band of gold melting into the footer's own ink (--color-ink, not a darker one, so no
-     step where the footer starts). Eased in and out (no line where it starts or ends), mixed in oklab: a dusk, not a muddy straight ramp. */
-  #tables { --melt: clamp(140px, 16vw, 220px); position: relative; padding-bottom: calc(var(--section-pad) + var(--melt)); }
-  #tables::after { content: ''; position: absolute; inset: auto 0 0; height: var(--melt); pointer-events: none; background: linear-gradient(var(--color-gold), color-mix(in oklab, var(--color-gold) 97%, var(--color-ink)) 10%, color-mix(in oklab, var(--color-gold) 86%, var(--color-ink)) 25%, color-mix(in oklab, var(--color-gold) 60%, var(--color-ink)) 42%, color-mix(in oklab, var(--color-gold) 32%, var(--color-ink)) 60%, color-mix(in oklab, var(--color-gold) 12%, var(--color-ink)) 78%, color-mix(in oklab, var(--color-gold) 3%, var(--color-ink)) 92%, var(--color-ink)); }
   .room-head { display: grid; gap: var(--space-4); }
   @media (min-width: 1024px) {
     #room > .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--grid-gutter); align-items: start; }
