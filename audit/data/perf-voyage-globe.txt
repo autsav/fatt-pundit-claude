@@ -1,0 +1,16 @@
+perf:budget, page "/" only, 3 runs each, alternating before/after on separate previews.
+before = bd8b13a (feat/drawn-door), after = HEAD (feat/voyage-globe). Chrome stable, mobile Lighthouse + 4x CPU scroll test (WebGL off).
+
+run     build   perf  lcpMs  labLcpMs  tbtMs  cls    weightKB  jankPct
+1       before  91    153    3437      0      0.009  440       0.7
+2       before  91    151    3409      0      0.009  440       0.3
+3       before  91    123    3407      0      0.009  440       0.2
+1       after   95    476    2826      0      0      390       15.2
+2       after   97    110    2587      0      0.009  390       14.7
+3       after   96    123    2733      0      0.009  390       14.5
+
+mean    before  91.0  142.3  3417.7    0      0.009  440       0.4
+mean    after   96.0  236.3  2715.3    0      0.006  390       14.8
+
+Better: perf score, labLcp, weight, CLS. LCP observed: the after mean is skewed by run 1 (476); runs 2-3 equal before (110-123).
+WORSE: jankPct 0.4 -> 14.8 (budget 2). Spread of before runs 0.2-0.7; after runs 14.5-15.2. Real, not noise: perf:budget exits 1 on HEAD.
