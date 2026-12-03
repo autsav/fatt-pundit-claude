@@ -112,7 +112,7 @@ function sailed(lane: LL[], at: LL): { line: LL[]; next: LL } {
 
 /**
  * Land ready to draw, once per file: rings thinned to a vertex every `step` degrees (50m has ~21k points; at
- * 0.16 deg, under 3 px apart close in, it keeps ~9k and a close-up frame costs less than half), and any
+ * 0.16 deg it keeps ~11k, under 3 px apart close in on desktop; phones thin to the same px spacing), and any
  * polygon bigger than a hemisphere dropped: thinning can fold a tiny ring the wrong way, and a ring wound
  * the wrong way fills the whole sphere (the data itself is clean: scripts/build-world-map.mjs checks too).
  */
@@ -149,7 +149,10 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
   // The coasts are dense already (a point every few px close in): skip adaptive resampling for them, the
   // costliest part of a close-up frame. Lanes, box and outline keep it (their edges run for degrees).
   const coastProj = geoOrthographic().clipAngle(90).precision(0);
-  const coast = geoPath(coastProj, ctx);
+  // Rings close with a lineTo to their start: Chrome's closePath copies the whole path so far, O(n^2) over
+  // hundreds of rings (half a close-up frame). Same pixels: fill closes rings, round caps meet like a join.
+  let sx = 0, sy = 0;
+  const coast = geoPath(coastProj, { moveTo: (x: number, y: number) => ctx.moveTo((sx = x), (sy = y)), lineTo: (x: number, y: number) => ctx.lineTo(x, y), closePath: () => ctx.lineTo(sx, sy), arc: () => {} });
   // Turned copies for layers that move over the land: clouds drift east, the night follows the sun.
   const alt = geoOrthographic().clipAngle(90).precision(opts.lowEnd ? 1 : 0.5);
   const altPath = geoPath(alt, ctx);
@@ -157,6 +160,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
   const land110 = tidy(data.land110);
   let land50: GeoJSON | null = null;
   let seen50: GeoJSON | null = null;
+  let step50 = 0;
 
   let W = 1, H = 1, dpr = 1, fx = 0, fy = 0, fit = 1;
   let hatch: CanvasPattern | string = C.sand;
@@ -235,6 +239,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.setLineDash([]);
+    ctx.lineCap = ctx.lineJoin = 'round';
     ctx.globalAlpha = 1;
     ctx.fillStyle = C.sky;
     ctx.fillRect(0, 0, W, H);
@@ -276,9 +281,11 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     // Land: 110m far out; close in, 50m inside its box and 110m round it.
     ctx.fillStyle = hatch;
     ctx.lineWidth = 1.2;
-    if (data.land50 !== seen50) {
-      seen50 = data.land50;
-      land50 = seen50 && tidy(seen50, 0.16);
+    // Desktop keeps 0.16 deg; smaller screens thin to a vertex every ~2.7 px at full zoom (~0.32 on a phone).
+    const step = W >= 1024 ? 0.16 : Math.max(0.16, Math.round(270 / (1.22 * fit * (Math.PI / 180))) / 100);
+    if (data.land50 !== seen50 || step !== step50) {
+      [seen50, step50] = [data.land50, step];
+      land50 = seen50 && tidy(seen50, step);
     }
     if (cam.z > 0.6 && land50) {
       ctx.save();
@@ -343,7 +350,6 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
     const here = s.stop ? STOPS.indexOf(s.stop) : s.phase === 'outro' ? 3 : 0;
     const done = s.phase === 'sail' ? s.leg! : here; // legs fully behind the ship
     const part = s.phase === 'sail' && s.ship ? sailed(route.legs[s.leg!], s.ship) : null;
-    ctx.lineCap = ctx.lineJoin = 'round';
     ctx.setLineDash([4, 6]);
     ctx.strokeStyle = C.paper;
     ctx.globalAlpha = 0.45;

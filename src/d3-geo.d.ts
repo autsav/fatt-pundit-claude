@@ -13,7 +13,7 @@ declare module 'd3-geo' {
   export function geoDistance(a: [number, number], b: [number, number]): number;
   export function geoInterpolate(a: [number, number], b: [number, number]): (t: number) => [number, number];
   export function geoOrthographic(): GeoProjection;
-  export function geoPath(projection: GeoProjection, context: CanvasRenderingContext2D): (o: GeoObject) => void;
+  export function geoPath(projection: GeoProjection, context: Pick<CanvasRenderingContext2D, 'moveTo' | 'lineTo' | 'closePath' | 'arc'>): (o: GeoObject) => void;
   export function geoGraticule10(): GeoObject;
   export function geoCircle(): { center(c: [number, number]): ReturnType<typeof geoCircle>; radius(r: number): ReturnType<typeof geoCircle>; precision(p: number): ReturnType<typeof geoCircle>; (): GeoObject };
 }

@@ -14,3 +14,17 @@ mean    after   96.0  236.3  2715.3    0      0.006  390       14.8
 
 Better: perf score, labLcp, weight, CLS. LCP observed: the after mean is skewed by run 1 (476); runs 2-3 equal before (110-123).
 WORSE: jankPct 0.4 -> 14.8 (budget 2). Spread of before runs 0.2-0.7; after runs 14.5-15.2. Real, not noise: perf:budget exits 1 on HEAD.
+
+After fix (perf(voyage): land rings without closePath; phones thin 50m land to px spacing)
+Root cause: close-in frames (z > 0.6, 50m land) built the land path in 30.8 ms under 4x CPU (47.8 ms whole frame,
+vs 14.2 ms far out): Chrome 158's closePath copies the path built so far, so ~280 rings in one path is O(n^2)
+(bench: 400 rings x 25 pts = 3.0 ms with closePath, 0.2 ms without; 800 rings = 11.1 ms). Phones also drew
+50m at 1.3 px vertex spacing (0.16 deg on a globe half the desktop size).
+Close-in frame under 4x: land50 30.8 -> 8.8 ms, whole frame 47.8 -> 23.4 ms. Desktop keeps 0.16 deg.
+
+run     build   perf  lcpMs  labLcpMs  tbtMs  cls    weightKB  jankPct
+1       fix     96    106    2733      0      0.009  390       0.7
+2       fix     96    112    2723      0      0.009  390       1.5
+3       fix     96    99     2605      0      0.009  390       0.5
+
+mean    fix     96.0  105.7  2687.0    0      0.009  390       0.9
