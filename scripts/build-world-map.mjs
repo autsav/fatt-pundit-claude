@@ -6,7 +6,7 @@
 //   src/data/world-route.json               — projected route paths + city points, same pixel box as the menu map
 //   public/globe/land-50m|110m.json, still-*.svg and src/data/globe-route.json — the home voyage's turning globe (lon/lat)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { geoGraticule, geoIdentity, geoMercator, geoOrthographic, geoPath, geoStream } from 'd3-geo';
+import { geoArea, geoGraticule, geoIdentity, geoMercator, geoOrthographic, geoPath, geoStream } from 'd3-geo';
 import { line, curveCatmullRom } from 'd3-shape';
 import { feature } from 'topojson-client';
 
@@ -117,7 +117,9 @@ function clipLand(fc, [x0, y0, x1, y1], d) {
     lineStart: () => { ring = []; },
     lineEnd: () => { if (ring.length > 3) poly.push(ring.concat([ring[0]])); },
     polygonStart: () => { poly = []; },
-    polygonEnd: () => { if (poly.length) polys.push(poly); },
+    // The planar clip can leave a degenerate sliver along a box edge (one ran -30..140 at lat -16.5) wound the
+    // wrong way for d3's spherical rule, which fills the whole globe: drop anything bigger than a hemisphere.
+    polygonEnd: () => { if (poly.length && geoArea({ type: 'Polygon', coordinates: poly }) <= 2 * Math.PI) polys.push(poly); },
     sphere: () => {},
   };
   // d3 rings are open (no repeated end); closed above. Outer ring first, holes after.

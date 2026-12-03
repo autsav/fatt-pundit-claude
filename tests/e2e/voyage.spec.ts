@@ -115,3 +115,29 @@ test('live mode never fetches stills', async ({ page }) => {
   for (const p of [0, 0.25, 0.5, 0.75, 1]) await goStory(page, p);
   expect(stills).toEqual([]);
 });
+
+for (const mode of ['reduced motion', 'paused'] as const) {
+  test(`calm (${mode}) never fetches globe data`, async ({ page }) => {
+    if (mode === 'paused') await page.addInitScript(() => { try { localStorage.setItem('fp-motion', 'paused'); } catch {} });
+    else await page.emulateMedia({ reducedMotion: 'reduce' });
+    const land: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/globe/land-')) land.push(r.url()); });
+    await page.goto('/');
+    for (const p of [0, 0.5, 1]) await aim(page, '#story', p);
+    await expect(page.locator('#story img[src*="/globe/still-"]')).toHaveCount(4);
+    await page.waitForTimeout(500);
+    expect(land).toEqual([]);
+  });
+}
+
+test.describe('phone 375×812', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test('URL bar resize does not move the page', async ({ page }) => {
+    await page.goto('/');
+    await goStory(page, 0.3);
+    const before = await page.evaluate(() => scrollY);
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  });
+});

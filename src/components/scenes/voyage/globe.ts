@@ -35,7 +35,7 @@ const BOX = (() => {
   ring.push([x0, y0]);
   return { type: 'Polygon', coordinates: [ring] }; // clockwise: d3's rule for "the inside"
 })();
-const SHIP_R = 22;
+const SHIP_R = 20; // half the plate's side
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
@@ -54,8 +54,8 @@ function sailed(lane: LL[], at: LL): { line: LL[]; next: LL } {
 /**
  * Land ready to draw, once per file: rings thinned to a vertex every `step` degrees (50m has ~21k points; at
  * 0.16 deg, under 3 px apart close in, it keeps ~9k and a close-up frame costs less than half), and any
- * polygon bigger than a hemisphere dropped (land-50.json has a sliver wound the wrong way, left by the box
- * clip at lat -16.5, that would fill the whole sphere).
+ * polygon bigger than a hemisphere dropped: thinning can fold a tiny ring the wrong way, and a ring wound
+ * the wrong way fills the whole sphere (the data itself is clean: scripts/build-world-map.mjs checks too).
  */
 function tidy(g: GeoJSON, step = 0): GeoJSON {
   type Poly = LL[][];
@@ -271,7 +271,7 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
       ctx.fillText(NAMES[i], q[0] + 13, q[1] + 1);
     });
 
-    // The ship: the brand junk on a flat ink roundel. Docked, it sits just above its port; at sea, on the lane,
+    // The ship: the brand junk on a flat ink plate. Docked, it sits just above its port; at sea, on the lane,
     // facing its way (the art faces west: mirrored going east) and tilted with it, never past 35 degrees.
     const at = part ? s.ship! : route.ports[STOPS[here]];
     const q = geoDistance(at, centre) < far ? proj(at) : null;
@@ -287,18 +287,17 @@ export function createGlobe(canvas: HTMLCanvasElement, data: GlobeData, opts: { 
         want = dx > 0 ? clamp(Math.atan2(dy, dx), -0.6, 0.6) : clamp(Math.atan2(-dy, -dx), -0.6, 0.6);
       }
       tilt += (want - tilt) * k;
+      // A small square ink plate with a gold edge, tilting with the ship (circles are only status dots).
       ctx.save();
       ctx.translate(q[0], q[1] - (SHIP_R + 8) * dock);
-      ctx.beginPath();
-      ctx.arc(0, 0, SHIP_R, 0, Math.PI * 2);
+      ctx.rotate(tilt);
       ctx.fillStyle = C.sky;
-      ctx.fill();
+      ctx.fillRect(-SHIP_R, -SHIP_R, SHIP_R * 2, SHIP_R * 2);
       ctx.strokeStyle = C.gold;
       ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.rotate(tilt);
+      ctx.strokeRect(-SHIP_R + 1, -SHIP_R + 1, SHIP_R * 2 - 2, SHIP_R * 2 - 2);
       ctx.scale(face, 1);
-      const w = SHIP_R * 1.55;
+      const w = SHIP_R * 1.7;
       const h = (w * img.naturalHeight) / img.naturalWidth;
       ctx.drawImage(img, -w / 2, -h / 2 - 1, w, h);
       ctx.restore();

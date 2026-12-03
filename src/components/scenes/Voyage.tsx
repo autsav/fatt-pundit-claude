@@ -110,7 +110,8 @@ export default function Voyage({ art }: { art: VoyageArt }) {
   useEffect(() => {
     const sec = sectionRef.current;
     const canvas = canvasRef.current;
-    if (calm || !sec || !canvas) return;
+    // calm starts false until the first sync: check the live media too, so calm visitors never fetch globe data.
+    if (calm || calmNow() || !sec || !canvas) return;
     shown.current = { port: 0, reached: 0 };
     store.v = 0;
     store.subs.forEach((f) => f());
@@ -120,10 +121,10 @@ export default function Voyage({ art }: { art: VoyageArt }) {
     let on = false;
     let lastP = -1;
     let last: JourneyState | null = null;
-    // A rotation or resize moves everything above (and the track): for a moment after one, hold the page on
-    // the same point of the story while the rest of the page settles.
+    // A rotation (a width change) moves everything above (and the track): for a moment after one, hold the page
+    // on the same point of the story while the rest settles. Height alone (a phone's URL bar) never holds: that
+    // would fight the guest's own scroll.
     let vw = window.innerWidth;
-    let vh = window.innerHeight;
     let keep = -1;
     let keepUntil = 0;
     const ship = new Image();
@@ -133,8 +134,8 @@ export default function Voyage({ art }: { art: VoyageArt }) {
     const frame = (now: number) => {
       raf = 0;
       if (!on) return;
-      if (window.innerWidth !== vw || window.innerHeight !== vh) {
-        [vw, vh] = [window.innerWidth, window.innerHeight];
+      if (window.innerWidth !== vw) {
+        vw = window.innerWidth;
         if (lastP > 0 && lastP < 1) [keep, keepUntil] = [lastP, now + 600];
       }
       if (keep >= 0 && now > keepUntil) keep = -1;
