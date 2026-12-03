@@ -73,6 +73,14 @@ async function goStep(page: P, n: number) {
   await raf2(page);
 }
 
+// What the eye gets: boundingBox() ignores clip-path and opacity, and every course sits in the same box.
+const look = (page: P, n: number) =>
+  page.locator(`#plates .pass-course[data-course-index="${n}"]`).evaluate((el) => { const c = getComputedStyle(el); return `${c.opacity} ${c.clipPath}`; });
+async function onPass(page: P, n: number) {
+  await expect.poll(() => look(page, n)).toBe('1 inset(0px)');
+  await expect.poll(() => inView(page, lead(page, n))).toBe(true);
+}
+
 // Fully inside the viewport.
 async function inView(page: P, loc: Locator) {
   const b = await loc.boundingBox();
@@ -104,7 +112,8 @@ test.describe('pinned pass', () => {
     for (let n = 1; n <= 6; n++) {
       await goStep(page, n);
       await expect.poll(() => course(page)).toBe(String(n));
-      await expect.poll(() => inView(page, lead(page, n))).toBe(true);
+      await onPass(page, n);
+      for (const k of [1, 2, 3, 4, 5, 6].filter((k) => k !== n)) await expect.poll(() => look(page, k)).toBe('0 inset(50%)');
       for (const l of await page.locator('#plates .ticket-line').all()) {
         const c = Number(await l.getAttribute('data-ticket-course'));
         const cls = (await l.getAttribute('class')) ?? '';
@@ -120,8 +129,9 @@ test.describe('pinned pass', () => {
     await goStep(page, 7);
     await expect.poll(() => course(page)).toBe('7');
     await expect.poll(() => inView(page, page.locator('#plates .ticket-stamp'))).toBe(true);
+    await expect.poll(() => page.locator('#plates .ticket-stamp').evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     await expect.poll(() => inView(page, page.locator('#plates').getByRole('link', { name: 'Open the menus' }))).toBe(true);
-    await expect.poll(() => inView(page, lead(page, 6))).toBe(true);
+    await onPass(page, 6);
     const menuTop = await page.evaluate(() => document.getElementById('menu')!.getBoundingClientRect().top);
     expect(menuTop).toBeGreaterThanOrEqual(900);
   });
@@ -132,14 +142,25 @@ test.describe('pinned pass', () => {
     await expect.poll(() => course(page)).toBe('1');
     await page.locator('#plates .ticket-line').nth(6).click();
     await expect.poll(() => course(page)).toBe('3');
-    await expect.poll(() => inView(page, lead(page, 3))).toBe(true);
+    await onPass(page, 3);
     expect(await page.evaluate(() => location.hash)).toBe('#plates-wok');
+  });
+
+  test('ticket link by keyboard puts focus on the course', async ({ page }) => {
+    await open(page);
+    await goStep(page, 1);
+    await expect.poll(() => course(page)).toBe('1');
+    await page.locator('#plates .ticket-line').nth(6).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => course(page)).toBe('3');
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.pass-course[data-course-index="3"]'))).toBe(true);
+    await onPass(page, 3);
   });
 
   test('deep link sets the course', async ({ page }) => {
     await page.goto('/#plates-wok');
     await expect.poll(() => course(page)).toBe('3');
-    await expect.poll(() => inView(page, lead(page, 3))).toBe(true);
+    await onPass(page, 3);
   });
 
   test('calm mode swaps without motion', async ({ page }) => {

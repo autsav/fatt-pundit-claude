@@ -155,6 +155,13 @@ const courses = COURSES.map((c, ci) => {
     // The first callback reports where the page already is (deep links, reloads).
     const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) set(+e.target.dataset.step); }, { rootMargin: '-50% 0px -50% 0px' });
     steps.forEach((m) => io.observe(m));
+    // A ticket jump focuses the (empty) step marker: hand focus to its course, so it is read and Tab goes on from there.
+    s.addEventListener('focusin', (e) => {
+      const i = steps.indexOf(e.target);
+      if (i < 0 || i > 5 || !pinned.matches) return;
+      courses[i].tabIndex = -1;
+      courses[i].focus({ preventScroll: true });
+    });
   })();
 </script>
 
@@ -296,6 +303,7 @@ const courses = COURSES.map((c, ci) => {
     .plates.is-live[data-course="5"] .pass-course[data-course-index="5"] ~ .pass-course,
     .plates.is-live:is([data-course="6"], [data-course="7"]) .pass-course[data-course-index="6"] ~ .pass-course { translate: 8% 0; }
     .plates.is-live .plate.fp-reveal { opacity: 1; transform: none; } /* the course's swap is its entrance */
+    .plates.is-live .pass-course:focus { outline: none; } /* a programmatic target after a ticket jump */
     .plates.is-live .pass-course-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     /* Lead photo on the pass (left), its caption right; the rest of the course in rows under the caption. */
