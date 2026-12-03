@@ -207,7 +207,7 @@ const tables = [431, 588];
   .art-line { fill: none; stroke: var(--color-gold); stroke-width: 2.5; stroke-linejoin: round; }
   /* At rest the keylines are plain strokes (no dependence on pathLength, Safari); the dash only exists while drawing. */
   .art-line > * { stroke-dasharray: none; }
-  /* Arrival (set by Doors.astro, once): lines draw ~1.6s, colour prints in from a 6px/4px offset ~0.8s, then lamps and sign light ~0.6s. */
+  /* Arrival (set by Doors.astro each time the doors come into view): lines draw ~1.6s, colour prints in from a 6px/4px offset ~0.8s, then lamps and sign light ~0.6s. */
   :global(.will-draw) .art-line > * { stroke-dasharray: 1; stroke-dashoffset: 1; }
   :global(.will-draw) .art-fill { opacity: 0; translate: 6px 4px; }
   :global(.will-draw) .art-light { opacity: 0; }

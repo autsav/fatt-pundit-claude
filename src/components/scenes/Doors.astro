@@ -172,14 +172,14 @@ const name = 'Fatt Pundit';
     };
 
     // Layout, read on resize only (never inside a frame).
-    let bar = 72, len = 1, secTop = 0, active = false, cur = -1, raf = 0;
+    let bar = 72, len = 1, secTop = 0, secH = 1, active = false, cur = -1, raf = 0;
     // The doorway in camera px from the camera's centre (= the stage's centre), and the stage size.
     let door = { x: 0, y: 0, w: 1, h: 1 }, stW = 1, stH = 1;
     const measure = () => {
       // The sticky top follows the real header (zoom-safe), not a guessed height.
       if (header) section.style.setProperty('--bar', `${Math.round(header.getBoundingClientRect().height)}px`);
       bar = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || 72;
-      secTop = layoutTop(section);
+      secTop = layoutTop(section); secH = section.offsetHeight;
       len = Math.max(1, section.offsetHeight - stage.offsetHeight);
       // From the drawing's own units and the camera's layout size, so the camera's transform never skews it.
       const art = [...camera.querySelectorAll<SVGSVGElement>('.art')].find((a) => a.getClientRects().length);
@@ -191,23 +191,29 @@ const name = 'Fatt Pundit';
       stW = stage.clientWidth; stH = stage.clientHeight;
     };
 
-    // The arrival, once per page load: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt).
-    // Past the first beat (or interrupted) the front simply stands finished.
-    let drawn = false, io: IntersectionObserver | null = null;
+    // The arrival: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt). Plays when the doors come into
+    // view at rest, and again each time they come back from outside the scene (reset() below); never while you stay
+    // inside it. Past the first beat (or interrupted) the front simply stands finished.
+    let drawn = false, playing = false, timer = 0;
     const finish = () => {
       if (drawn) return;
-      drawn = true; io?.disconnect();
+      drawn = true; playing = false; clearTimeout(timer);
       section.classList.remove('will-draw', 'is-drawing'); section.classList.add('is-drawn');
     };
+    // Back to the hidden start, so the next arrival is exactly the first one.
+    const reset = () => {
+      drawn = false; playing = false; clearTimeout(timer);
+      section.classList.remove('is-drawing', 'is-drawn'); section.classList.add('will-draw');
+    };
     if (!isCalm()) section.classList.add('will-draw'); else drawn = true;
-    io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting || drawn) return;
-      io?.disconnect();
+    section.addEventListener('animationend', (a) => { if (playing && a.animationName.includes('light-on')) finish(); });
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || drawn || playing || !active) return;
+      if (read() > 0.1) { finish(); return; } // arrived mid-scene: the front just stands finished
+      playing = true;
       section.classList.add('is-drawing');
-      section.addEventListener('animationend', (a) => { if (a.animationName.includes('light-on')) finish(); });
-      setTimeout(finish, 3600); // ponytail: backstop if animationend never fires (hidden framing, tab switch)
-    }, { threshold: 0.4 });
-    io.observe(stage);
+      timer = window.setTimeout(finish, 3600); // ponytail: backstop if animationend never fires (hidden framing, tab switch)
+    }, { threshold: 0.4 }).observe(stage);
 
     new IntersectionObserver(([e]) => section.classList.toggle('is-near', e.isIntersecting), { rootMargin: '300% 0px' }).observe(section);
 
@@ -241,6 +247,10 @@ const name = 'Fatt Pundit';
     const tick = () => { raf = 0; render(cur); };
     const kick = () => {
       if (!active) return;
+      // Left the scene by layout, not by observer: the map's hold keeps the doors painted until it fully covers them,
+      // which is when the exit range ends (scrollY = section bottom). Above: the section's top is still below the screen.
+      if (scrollY + innerHeight <= secTop || scrollY >= secTop + secH) { if (drawn || playing) reset(); }
+      else if (!drawn && !playing && read() > 0.1) finish(); // back in from below: the observer never saw it leave
       const n = read();
       if (n === cur && !raf) return; // outside the scene or nothing changed: no work
       cur = n;
@@ -262,7 +272,7 @@ const name = 'Fatt Pundit';
       now();
     };
     new ResizeObserver(remeasure).observe(stage);
-    new ResizeObserver(() => { if (!active) return; secTop = layoutTop(section); kick(); }).observe(document.body);
+    new ResizeObserver(() => { if (!active) return; secTop = layoutTop(section); secH = section.offsetHeight; kick(); }).observe(document.body);
     addEventListener('pageshow', (e) => { if (e.persisted && active) { measure(); now(); } });
 
     // Live <-> paused in place: the pin comes and goes, so keep the same content in view.
