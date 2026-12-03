@@ -91,20 +91,21 @@ function byDay(b: Branch) {
           ))}
           <p class="pass-links pass-links-muted">
             {b.phone && <a href={`tel:${b.phone}`}>Call {prettyPhone(b.phone)}</a>}
-            {open && <a href={`?at=${b.id}#menu`} data-menu-at={b.id}>See the {b.shortName} menu</a>}
           </p>
-          <a href={`/${b.id}/`} class="pass-inside" data-step-inside>{open ? `Step inside ${b.shortName}` : `See the ${b.shortName} gate`}</a>
+          <a href={`/${b.id}/`} class="pass-inside fp-link" data-step-inside>{open ? `Step inside ${b.shortName}` : `See the ${b.shortName} gate`}</a>
         </div>
 
         <a
-          class="pass-stub"
+          class="pass-stub surface-paper"
           data-tear
           href={open ? b.booking!.url : listEndpoint ? `#wl-${b.id}` : listCta(b).href}
           {...(open ? { 'data-book': b.id } : listEndpoint ? {} : listCta(b).attrs)}
         >
+          {/* First in the DOM so the link's name starts "Book Soho"; CSS puts it at the foot. */}
+          {open && <span class="stub-cta stub-book fp-btn fp-btn--primary">Book {b.shortName}</span>}
           {stamps[b.id] ? <Image src={stamps[b.id]} alt="" width={120} class="stub-stamp" /> : <span class="stub-stamp stub-gate" aria-hidden="true">{CODES[b.id]}</span>}
           <span class="stub-text">
-            <span class="stub-cta">{open ? `Book at ${b.shortName}` : listCta(b).short}{!open && !listEndpoint && <span class="sr-only">{listCta(b).sr}</span>}</span>
+            {!open && <span class="stub-cta">{listCta(b).short}{!listEndpoint && <span class="sr-only">{listCta(b).sr}</span>}</span>}
             <span class="stub-via">{open ? `Tear the stub: ${via}` : 'Bookings open soon'}</span>
           </span>
           <svg class="stub-bars" viewBox="0 0 196 28" preserveAspectRatio="none" aria-hidden="true">
@@ -198,22 +199,6 @@ function byDay(b: Branch) {
     });
   }
 
-  // "See the Soho menu": pick the branch in the menu book above without reloading the page.
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-menu-at]')) {
-    a.addEventListener('click', (e) => {
-      const menu = document.getElementById('menu');
-      if (!menu) return;
-      e.preventDefault();
-      // Put the pick in the address too, so a menu book that hydrates later still opens on it.
-      const url = new URL(location.href);
-      url.searchParams.set('at', a.dataset.menuAt!);
-      url.hash = 'menu';
-      history.replaceState(history.state, '', url);
-      window.dispatchEvent(new CustomEvent('fp:menu-at', { detail: a.dataset.menuAt }));
-      scrollToEl(menu);
-    });
-  }
-
   // Stepping inside: the pass's stamp thuds while the page morphs (view transition).
   for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-step-inside]')) {
     a.addEventListener('click', (e) => {
@@ -256,8 +241,8 @@ function byDay(b: Branch) {
   .pass-links a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; text-underline-offset: 4px; }
   .pass-links-muted { color: var(--fp-fg-muted); }
   .pass-links-muted a { font-weight: 500; }
-  .pass-inside { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid var(--color-ink); color: inherit; font-size: 14px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; text-decoration: none; }
-  .pass-inside:hover { background: var(--color-ink); color: var(--color-paper); }
+  /* A plain text link: the stub's Book is the card's one strong control. */
+  .pass-inside { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-size: 15px; font-weight: 700; }
   .pass-inside:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 3px; }
   /* The card flips down from its top edge, like a departure board (perspective on the title row). */
   .pass-title { perspective: 320px; }
@@ -285,8 +270,11 @@ function byDay(b: Branch) {
   .pass-stub :global(.stub-stamp) { width: 58px; height: auto; grid-row: span 2; }
   .stub-gate { display: grid; place-items: center; width: 58px; aspect-ratio: 0.8; border: 2px dashed var(--band); color: var(--color-slate-deep); font-weight: 700; font-size: 16px; letter-spacing: var(--tracking-title); }
   .stub-text { display: flex; flex-direction: column; gap: 2px; }
-  .stub-cta { font-size: 19px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-ink); }
-  .pass-stub:hover .stub-cta { color: var(--band-text); }
+  .stub-cta:not(.stub-book) { font-size: 19px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-ink); }
+  .pass-stub:hover .stub-cta:not(.stub-book) { color: var(--band-text); }
+  /* Open rooms: the stub's Book is the card's strongest control, a full-width tiger button (the system's primary). */
+  .stub-book { order: 1; grid-column: 1 / -1; width: 100%; --btn-border: var(--fp-control); box-shadow: var(--lift-1); }
+  @media (hover: hover) { .pass-stub:hover .stub-book { background: var(--btn-hover-bg); } }
   .stub-via { font-family: var(--font-note); font-style: italic; font-size: 15px; color: rgb(44 41 37 / 0.7); }
   .stub-bars { width: 100%; height: 26px; fill: var(--color-ink); opacity: 0.85; }
   .pass.is-torn .pass-stub { animation: stub-tear var(--dur-story) var(--curve-in) forwards; pointer-events: none; }

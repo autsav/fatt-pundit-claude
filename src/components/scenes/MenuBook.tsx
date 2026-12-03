@@ -374,13 +374,6 @@ export default function MenuBook({
     } catch {}
     const first = pick(new URLSearchParams(location.search).get('at')) ?? pick(saved);
     if (first) setPlaceId(first);
-    // Other parts of the page (a boarding pass link) can pick a branch without a reload.
-    const onPick = (e: Event) => {
-      const id = pick((e as CustomEvent<string>).detail);
-      if (id) choose(id);
-    };
-    window.addEventListener('fp:menu-at', onPick);
-    return () => window.removeEventListener('fp:menu-at', onPick);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [places]);
 
@@ -470,7 +463,7 @@ export default function MenuBook({
           <div className="menu-toolbar">
             {places && (
               <div className="menu-toolbar-group">
-                <p className="menu-toolbar-label !text-[13px] text-ink/70" id="menu-where">Open the book for</p>
+                <p className="menu-toolbar-label !text-[13px] text-ink" id="menu-where">Open the book for</p>
                 <div role="radiogroup" aria-labelledby="menu-where" className="flex flex-wrap gap-2 sm:gap-3">
                   {places.map((p, i) => {
                     const on = p.id === place?.id;

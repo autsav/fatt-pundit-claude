@@ -30,7 +30,7 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
     <span class="hero-lamps" aria-hidden="true"></span>
   </div>
   <div class="hero-words">
-    <p class="hero-kicker">Hakka cooking from Calcutta's Chinatown</p>
+    <p class="hero-kicker">Indo-Chinese food, born in Calcutta<span class="hero-kicker-more">: Chinese technique, Indian spice</span>.</p>
     <h1 id="hero-title" class="hero-title" data-hero-title><span class="sr-only">Fatt Pundit</span><Namemark class="hero-mark hero-mark--line" /><Namemark variant="stack" class="hero-mark hero-mark--stack" /></h1>
     <div class="hero-board"><GateBoard branches={branches} /></div>
     <div class="hero-actions">
@@ -137,7 +137,7 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
   /* The words float on the glass: they let drags through to it, only their links take pointers. */
   .hero-words { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-5); width: 100%; max-width: 64rem; padding: var(--space-8) var(--space-5); text-align: center; pointer-events: none; }
   .hero-words :is(a, .hero-board) { pointer-events: auto; }
-  .hero-kicker { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-h4); color: var(--color-gold); }
+  .hero-kicker { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-h4); color: var(--color-paper); padding: 2px 12px; background: var(--color-ink-deep); /* a printed label: its own ground over the bright shelves */ }
   /* The approved namemark (guidelines p.8), sized by font-size: the line mark is 10em wide, so 8.6vw keeps
      it inside the screen; phones get the stacked mark (5.6em wide). Sand on the dark pool, like the
      cream embroidery on the black apron (p.40). */
@@ -166,6 +166,7 @@ const { branches, rainSrc, rainPoster, posterSrcset, posterSizes } = Astro.props
   /* Phones: the dock carries Book, so the hero doesn't repeat it (one tiger action per view). */
   @media (max-width: 639px) {
     .hero-actions { display: none; }
+    .hero-kicker-more { display: none; } /* phones keep the short half of the line */
     .hero-words { gap: var(--space-4); padding-block: var(--space-7); }
   }
   /* Wide but short screens (laptops at 150%): the board gives up a little height. */
