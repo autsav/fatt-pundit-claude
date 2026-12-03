@@ -1,214 +1,106 @@
 ---
-// Scene 2: the front door at Covent Garden, walked into first-person. The street comes into
-// view; once it is pinned the brass lamps flick on, the sign lights letter by letter and the
-// glass clears (velvet behind it, as at Maiden Lane). Then a scroll-scrubbed clip takes over on a
-// canvas: its frame 0 sits exactly on the coded front and fades in over it; the door opens, you walk
-// in, the curtain is drawn aside and the room is revealed; then the bar light blooms into the story.
-// Art: covent-garden/front/*.webp (Higgsfield GPT Image 2.6 + upscale, 23 Nov 2026). The *-g files have the grade
-// (saturation, contrast, brightness, sepia) baked in. Clip frames: public/doors/v1 (src/lib/frame-player.ts).
-// Design: docs/superpowers/specs/2026-11-26-door-scene-video-scrub-design.md.
-import { Picture, getImage } from 'astro:assets';
-import type { ImageOutputFormat } from 'astro';
+// Scene 2: the front door at Covent Garden, drawn. The whole front of 6 Maiden Lane stands lit on the
+// lane (DoorsArt: a flat-colour poster with gold keylines); scrolling walks you in through the left
+// door, and its warm light becomes the story's first page. The sign is real text over the fascia.
+// Design: tasks/2026-12-02-door-drawn-design.md.
 import { getBranches } from '../../lib/site-data';
 import Namemark from '../site/Namemark.astro';
-import facade from '../../assets/images/covent-garden/front/facade-g.webp';
-import door from '../../assets/images/covent-garden/front/door-g.webp';
-import room from '../../assets/images/covent-garden/interior-door-view-g.jpg';
-// The street opposite (striped arches), mirrored in the glass: you see the reflection first, the room once it's lit.
-import reflectFront from '../../assets/images/covent-garden/front/reflect-front.webp';
-import reflectDoor from '../../assets/images/covent-garden/front/reflect-door.webp';
-// Tall screens: Maiden Lane around the front (upper floors, dusk sky, neighbours, cobbles), outpainted from the same art.
-import surround from '../../assets/images/covent-garden/front/street-g.webp';
-// The velvet draught curtain inside the door, seen through the glass (and in the open doorway when calm).
-import velvet from '../../assets/images/covent-garden/front/velvet-g.webp';
+import DoorsArt from './DoorsArt.astro';
 
 const cg = (await getBranches()).find((b) => b.id === 'covent-garden');
 const street = cg?.address.street ?? '6 Maiden Lane';
-const houseNo = street.match(/^\d+/)?.[0];
 const address = `${street.replace(/\bLane\b/, 'Ln')}, ${cg?.address.locality ?? 'Covent Garden'}`;
 const name = 'Fatt Pundit';
-const formats: ImageOutputFormat[] = ['avif', 'webp'];
-// Maiden Lane around the front: on tall screens it fills above and below; on wide screens it is
-// what you see at the edges as you turn to the door.
-const surAvif = await getImage({ src: surround, format: 'avif', widths: [900, 1696] });
-const surWebp = await getImage({ src: surround, format: 'webp', widths: [900, 1696] });
-// Cover images on a portrait stage need ~1.5-1.8x the width of the screen.
-const roomImg = { src: room, alt: '', formats, widths: [828, 1280, 1920, 2800, 3600], sizes: '(max-aspect-ratio: 3/4) 150svh, 100vw', loading: 'lazy' as const, fetchpriority: 'low' as const };
-// The velvet only fills the doorway, but covers it (3:2 art in a 1:2 box): ~0.48x the front's width.
-const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], sizes: '(max-aspect-ratio: 3/4) 80vw, 50vw', loading: 'lazy' as const, fetchpriority: 'low' as const };
 ---
 <section class="doors" data-doors aria-label={`Step inside Fatt Pundit, ${street}, Covent Garden`}>
   <div class="stage">
+    <!-- The camera: the drawing and the sign over its fascia, in one box sized like the drawing's viewBox. -->
     <div class="camera" data-camera aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset={surAvif.srcSet.attribute} sizes="(max-aspect-ratio: 3/4) 230vw, 135vw" />
-        <img class="surround" src={surWebp.src} srcset={surWebp.srcSet.attribute} sizes="(max-aspect-ratio: 3/4) 230vw, 135vw" alt="" loading="lazy" decoding="async" fetchpriority="low" />
-      </picture>
-      <div class="room-wrap">
-        <Picture {...roomImg} class="room" />
-      </div>
-      <div class="dim" data-dim></div>
-      <!-- The curtain in the doorway: behind the glass (live, dimmed until the lamps are on), or with the door open (calm / no-script). -->
-      <div class="curtain-still"><Picture {...velvetImg} class="curtain-still-img" /><span class="curtain-dim" data-curtain-dim></span></div>
-      <Picture src={facade} alt="" formats={formats} class="facade" widths={[900, 1400, 2000, 2800, 4096]} sizes="(max-aspect-ratio: 3/4) 170vw, max(100vw, 133svh)" loading="lazy" fetchpriority="low" />
-      <Picture src={reflectFront} alt="" formats={formats} class="reflect" widths={[1000, 2048]} sizes="(max-aspect-ratio: 3/4) 200vw, 100vw" loading="lazy" fetchpriority="low" data-reflect />
-      <!-- Direction C scene 3: warm light from the room spills across the step and cobbles as the door opens
-           (under the door leaf, from the doorway's foot). -->
-      <span class="spill" aria-hidden="true" data-spill></span>
-      <div class="door" data-door>
-        <Picture src={door} alt="" formats={formats} class="door-img" widths={[400, 712]} sizes="(max-aspect-ratio: 3/4) 40vw, 25vw" loading="lazy" fetchpriority="low" />
-        <Picture src={reflectDoor} alt="" formats={formats} class="reflect" widths={[356, 712]} sizes="(max-aspect-ratio: 3/4) 40vw, 25vw" loading="lazy" fetchpriority="low" data-reflect />
-      </div>
-      <!-- The lamps and the sign: drawn in code so they can light up. The lit sign is a second
-           copy on top, so lighting it never repaints the scaled front. The name is the approved
-           namemark (guidelines p.8, "for signage"): one piece, never lit letter by letter. -->
-      <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="sign-gilt" gradientUnits="userSpaceOnUse" x1="0" y1="136" x2="0" y2="0"><stop offset="0" stop-color="#fbe4a4" /><stop offset="0.42" stop-color="#e6b85e" /><stop offset="0.56" stop-color="#a97629" /><stop offset="1" stop-color="#ecc571" /></linearGradient></defs></svg>
-      {[0, 1, 2].map((i) => <span class="lamp" data-lamp style={`--x:${[33.9, 50.9, 68.2][i]}%`}></span>)}
-      {[false, true].map((lit) => (
-        <p class:list={['sign', { 'sign-lit': lit }]} aria-hidden={lit ? 'true' : undefined}>
-          <span class="sign-name">{!lit && <span class="sr-only">{name}</span>}<span class="ch" data-ch={lit ? '' : undefined}><Namemark /></span></span>
-          <span class="sign-sub" data-sub={lit ? '' : undefined}>From Guangdong to Calcutta</span>
-          <span class="sign-addr" data-sub={lit ? '' : undefined}>{address}</span>
-        </p>
-      ))}
-      <!-- One pass of light across the gilt once the sign is fully lit. -->
-      <p class="sign sign-shine" aria-hidden="true" data-shine><span class="sign-name"><Namemark /></span></p>
-      {houseNo && <span class="house-no">{houseNo}</span>}
+      <DoorsArt />
+      <!-- The name is the approved namemark (guidelines p.8, "for signage"), lit in paper with a flat gold rule. -->
+      <p class="sign">
+        <span class="sign-name"><span class="sr-only">{name}</span><Namemark /></span>
+        <span class="sign-sub">From Guangdong to Calcutta</span>
+        <span class="sign-addr">{address}</span>
+      </p>
     </div>
-    <!-- The walk-in clip, over the coded front (later in the stage: static stacking); fades in from t .22
-         once frame 0 is decoded, while the front stays under it until the clip covers the stage. -->
-    <canvas class="clip" data-clip aria-hidden="true"></canvas>
-    <span class="vig" aria-hidden="true" data-vig></span>
-    <!-- One grade for the whole scene: a fine film grain over painted front and photo alike. -->
-    <span class="grain" aria-hidden="true"></span>
-    <!-- Night falls over the top of the front as it rises out of the hero, so there's no hard cut. -->
-    <span class="seam" aria-hidden="true" data-seam></span>
     <div class="below" data-comein>
       <p class="come-in">Come in.</p>
       <a class="skip-story" href="#tables" data-skip-story>Skip the story: choose your table</a>
     </div>
     <div class="flood" data-flood>
-      <!-- The bar light past the door is where the story starts: the voyage picks it up next. -->
+      <!-- The light past the door is where the story starts: the voyage picks it up next. -->
       <div class="opening">
         <p class="o-label"><span class="o-no">01</span> Our story</p>
         <h2 class="o-line">From Guangdong to Calcutta</h2>
         <p class="o-sub">Hakka families sailed from southern China with their recipes, and met the spices of India in Tangra, Calcutta's Hakka Chinatown.</p>
         <p class="o-cue" aria-hidden="true">Keep scrolling to follow the ship</p>
-        <!-- Direction C scene 5: the curtain's red becomes the route line, drawn down into the voyage. -->
+        <!-- The route line, drawn down into the voyage. -->
         <svg class="o-route" viewBox="0 0 4 100" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 V100" pathLength="1" stroke-dasharray="1" data-route /></svg>
       </div>
     </div>
   </div>
 </section>
+<script is:inline>
+  // Before first paint: the arrival's hidden state, so the finished front never flashes (no script = finished front).
+  (function () { var h = document.documentElement; if (matchMedia('(prefers-reduced-motion: reduce)').matches || h.dataset.motion === 'paused') return; var d = document.querySelector('[data-doors]'); if (!d) return; d.classList.add('will-draw');
+    // Backstop: if the scene script never ran (failed to load), show the finished front instead of a hidden one.
+    addEventListener('load', function () { if (!d.hasAttribute('data-armed')) d.classList.remove('will-draw'); }); })();
+</script>
 
 <noscript>
-  <!-- No script: show the calm version (lit front, open door onto the curtain, story opening below). -->
+  <!-- No script: the calm version (no pin, the finished front with the door open, the story opening below). -->
   <style is:inline>
-    html .doors { height: auto !important; } html .doors .stage { position: relative !important; top: 0 !important; height: auto !important; display: block !important; }
-    html .doors .camera { position: relative !important; left: 0 !important; top: 0 !important; translate: none !important; width: 100% !important; height: auto !important; margin: 0 !important; }
-    html .doors .lamp, html .doors .sign-lit [data-ch], html .doors .sign-lit [data-sub], html .doors .opening { opacity: 1 !important; }
-    html .doors .dim { opacity: 0.15 !important; } html .doors .reflect { opacity: 0.3 !important; } html .doors .door { transform: rotateY(-62deg) !important; }
+    html .doors { height: auto !important; } html .doors .stage { position: relative !important; top: 0 !important; height: auto !important; display: block !important; place-items: normal !important; container-type: normal !important; }
+    html .doors .camera { position: relative !important; left: 0 !important; top: 0 !important; translate: none !important; width: 100% !important; height: auto !important; overflow: hidden !important; }
+    html .doors [data-leaf] { transform: var(--leaf-open) !important; }
     html .doors .below { position: relative !important; bottom: 0 !important; padding-block: 16px !important; }
-    html .doors .flood { position: relative !important; display: grid !important; opacity: 1 !important; padding-block: 64px !important; background: var(--color-sand) !important; }
-    html .doors .o-cue, html .doors .seam, html .doors .surround, html .doors .vig { display: none !important; }
+    html .doors .flood { position: relative !important; display: grid !important; opacity: 1 !important; padding-block: 64px !important; }
+    html .doors .opening { opacity: 1 !important; } html .doors .o-cue { display: none !important; }
   </style>
 </noscript>
 
 <style>
   /* The pinned walk is a fixed scroll budget in px (--len): enough per beat on a short phone
-     flick and not endless on a tall desktop. The street rises into view in the first screen. */
-  .doors { position: relative; --bar: var(--header-h, 72px); --len: clamp(2600px, 300svh, 3400px); height: calc(100svh - var(--bar) + var(--len)); background: var(--color-ink); --door-x: 25.56%; --door-y: 68.07%; }
+     flick and not endless on a tall desktop. Scene-local shades: darker red for panels, lit amber glass. */
+  .doors { position: relative; --bar: var(--header-h, 72px); --len: clamp(2600px, 300svh, 3400px); height: calc(100svh - var(--bar) + var(--len)); background: var(--color-ink);
+    --door-red-dark: #6f2414; --door-glass: #f6c47a; --leaf-open: scaleX(0.12) skewY(-8deg); }
   @media (pointer: coarse) { .doors { --len: clamp(2800px, 380svh, 3600px); } }
-  .stage { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); overflow: hidden; display: grid; place-items: center; }
+  /* The stage is the street: anything the drawing doesn't reach is night street, never a crop of the front. */
+  .stage { position: sticky; top: var(--bar); height: calc(100svh - var(--bar)); overflow: hidden; display: grid; place-items: center; container-type: size; background: var(--color-ink-deep); }
   /* Phones: the stage keeps its size when the URL bar collapses (no ink strip under it). */
   @supports (height: 100lvh) { @media (pointer: coarse) { .stage { height: calc(100lvh - var(--bar)); } } }
-  /* The front always covers the stage like a street seen straight on (sides and sky crop). */
-  .camera { position: absolute; left: 50%; top: 42%; translate: -50% -42%; width: max(100%, calc((100svh - var(--bar)) * 4096 / 3089)); aspect-ratio: 4096 / 3089; container-type: inline-size; perspective: 1200px; perspective-origin: var(--door-x) var(--door-y); }
-  /* Ultrawide and short landscape (phone on its side): hang the front from its lamps, not its middle. */
-  @media (min-aspect-ratio: 2/1) { .camera { top: 0; translate: -50% -12%; } }
-  @media (orientation: landscape) and (max-height: 500px) { .camera { top: 0; translate: -50% -11%; } }
-  /* Tall screens: sized by height and centred on the sign, in its street (brick ends and side door crop). */
-  @media (max-aspect-ratio: 3/4) { .camera { width: auto; height: 62%; top: 40%; translate: -50% -46%; } }
-  /* Portrait tablets: a bigger front, less pavement. */
-  @media (max-aspect-ratio: 3/4) and (min-aspect-ratio: 3/5) { .camera { height: 72%; top: 44%; } }
-  .camera :global(picture) { display: contents; }
-  /* The clip: stage-sized, over the front; shown by the script only in the live scene. */
-  .clip { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-  .room-wrap { position: absolute; inset: 18% 4% 2% 4%; overflow: hidden; }
-  /* Put the bar (≈52% 50% of the photo) behind the left door (≈23% 63% of this box); graded warm like the front. */
-  .room { width: 100%; height: 100%; object-fit: cover; transform: translate(-30.4%, 13%) scale(1.7); }
-  .dim, .facade, .door-img { position: absolute; }
-  /* Night inside until the lamps come on (opacity only: compositor). */
-  .dim { inset: 22% 12% 8% 12%; background: var(--color-night); opacity: 0.78; }
-  /* The curtain in the doorway. Calm / no-script: warm light on its near edge (the door is open). */
-  .curtain-still { position: absolute; left: 16.87%; top: 46.78%; width: 17.38%; height: 42.57%; overflow: hidden; background: #4a0d0a; }
-  .curtain-still::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(255 190 110 / 0.28), transparent 45%); }
-  .curtain-still-img { width: 100%; height: 100%; object-fit: cover; }
-  /* Live: the door is shut, so no warm edge; the velvet is dark until the lamps are on. */
-  .curtain-dim { position: absolute; inset: 0; background: var(--color-night); opacity: 0; }
-  .doors:global(.is-live) .curtain-still::after { display: none; }
-  .facade { inset: 0; width: 100%; height: 100%; }
-  /* The street around the front, placed so its painted shopfront sits exactly under ours. */
-  .surround { position: absolute; left: -16.37%; top: -102.49%; width: 132.81%; height: 262.51%; max-width: none; }
-  /* The door leaf, hinged on the left (the handle is on the right), opening inward, with a painted edge. */
-  .door { position: absolute; left: 16.87%; top: 46.78%; width: 17.38%; height: 42.57%; transform-origin: left center; transform-style: preserve-3d; }
-  .door::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1cqw; transform-origin: right center; transform: rotateY(-90deg); background: linear-gradient(90deg, #3d0f0b, #6e1d15 40%, #4a120d); }
-  .door-img { inset: 0; width: 100%; height: 100%; }
-  /* Glass reflection (blend baked into the file); fades as the room lights up. */
-  .reflect { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.9; pointer-events: none; }
-  /* A lamp: a warm pool thrown down the fascia from the brass shade; unlit until it flicks on. */
-  .lamp { position: absolute; left: var(--x); top: 17%; width: 14cqw; height: 12cqw; translate: -50% 0; background: radial-gradient(55% 60% at 50% 12%, rgb(255 214 140 / 0.8), rgb(255 170 70 / 0.3) 40%, transparent 75%); opacity: 0; pointer-events: none; }
-  .lamp.is-on { opacity: 1; animation: lamp-flick 520ms steps(1, end); }
-  /* Each lamp throws a soft cone of light down the brick (it lights with its lamp). */
-  .lamp::after { content: ''; position: absolute; left: 50%; top: 45%; width: 70%; height: 190%; translate: -50% 0; background: radial-gradient(50% 100% at 50% 0, rgb(255 196 120 / 0.26), transparent 72%); pointer-events: none; }
-  .spill { position: absolute; left: 8%; top: 89.4%; width: 35%; height: 10.6%; background: linear-gradient(rgb(255 206 140 / 0.62), rgb(255 176 90 / 0.22) 55%, transparent); clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%); opacity: 0; pointer-events: none; }
+  /* The camera is the drawing's viewBox ([--vx --vy --vw --vh], as in DoorsArt): wide, as tall as the stage
+     (the front is 78% of it) unless the screen is too narrow for the front; the street runs off the sides. */
+  .camera { --vx: -512.5; --vy: -20; --vw: 2040; --vh: 850; --sign-y: 148; position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: min(100cqh, 92cqw); aspect-ratio: 2040 / 850; container-type: inline-size; }
+  /* Portrait: the tall framing, the front ~90% of the width, upper floor above and cobbles below
+     (the sign sits a little higher: its sub-lines keep their px floors). */
+  @media (max-aspect-ratio: 3/4) { .camera { --vx: 30; --vy: -770; --vw: 955; --vh: 1910; --sign-y: 134; height: auto; width: min(100cqw, 89cqh); aspect-ratio: 955 / 1910; } }
+  /* The sign, on the fascia under the lamps (drawing units → % of the camera; sizes in cqw of the camera, with px floors). */
+  .sign { position: absolute; left: calc((143 - var(--vx)) / var(--vw) * 100%); width: calc(729 / var(--vw) * 100%); top: calc((var(--sign-y) - var(--vy)) / var(--vh) * 100%); margin: 0; display: grid; justify-items: center; gap: calc(3.5 / var(--vw) * 100cqw); font-family: var(--font-display); text-transform: uppercase; color: var(--color-paper); text-align: center; line-height: 1; }
+  .sign-name { font-weight: 700; font-size: calc(43 / var(--vw) * 100cqw); letter-spacing: var(--tracking-title); padding-bottom: 0.12em; border-bottom: max(1px, 0.06em) solid var(--color-gold); }
+  /* The lines under the name: paper, in the brand face (guidelines p.20: no other fonts). */
+  .sign-sub, .sign-addr { font-weight: 700; letter-spacing: var(--tracking-title); }
+  .sign-sub { font-size: max(calc(12 / var(--vw) * 100cqw), 9px); }
+  .sign-addr { font-size: max(calc(8.8 / var(--vw) * 100cqw), 8px); }
+  @media (max-aspect-ratio: 3/4) { .sign-sub { font-size: max(calc(16 / var(--vw) * 100cqw), 10px); } .sign-addr { font-size: max(calc(12 / var(--vw) * 100cqw), 9px); } }
   .o-route { width: 4px; height: clamp(56px, 12vh, 120px); overflow: visible; }
   .o-route path { fill: none; stroke: var(--color-tiger-deep); stroke-width: 2px; vector-effect: non-scaling-stroke; stroke-dashoffset: 0; }
-  @keyframes lamp-flick { 0% { opacity: 0.7; } 18% { opacity: 0.1; } 34% { opacity: 0.9; } 46% { opacity: 0.3; } 60%, 100% { opacity: 1; } }
-  /* The sign: gilt slab capitals on the red fascia, as on Maiden Lane; unlit gilt is dark with a faint catch-light. */
-  .sign { position: absolute; left: 13.7%; right: 11.6%; top: 20.4%; margin: 0; display: grid; justify-items: center; gap: 0.35cqw; font-family: var(--font-display); text-transform: uppercase; color: #4a3418; text-align: center; line-height: 1; text-shadow: 0 0.03em 0 rgb(255 220 160 / 0.12); }
-  .sign-name { font-weight: 700; font-size: 4.3cqw; letter-spacing: var(--tracking-title); }
-  .ch { display: inline-block; line-height: 0; }
-  /* The lines under the name: white, in the brand face (guidelines p.20: no other fonts). */
-  .sign-sub, .sign-addr { font-weight: 700; color: rgb(236 230 220 / 0.42); text-shadow: none; }
-  .sign-sub { font-size: max(1.2cqw, 9px); letter-spacing: var(--tracking-title); }
-  .sign-addr { font-size: max(0.88cqw, 8px); letter-spacing: var(--tracking-title); }
-  @media (max-aspect-ratio: 3/4) { .sign-sub { font-size: max(1.6cqw, 10px); } .sign-addr { font-size: max(1.2cqw, 9px); } }
-  /* Lit: gilt leaf (a vertical bevel of golds) with a thin dark keyline; the lamps' glow on the fascia. */
-  .sign-lit { text-shadow: none; filter: drop-shadow(0 0 0.35cqw rgb(255 190 90 / 0.45)); }
-  .sign-lit .ch :global(svg) { fill: url(#sign-gilt); stroke: rgb(60 22 10 / 0.6); stroke-width: 2px; }
-  .sign-lit .sign-sub, .sign-lit .sign-addr { color: #f6f1e8; }
-  /* The shine: a pale band wiped across the name once (mask moves; plays one time, in its own layer). */
-  .sign-shine { color: #fff6dc; text-shadow: none; opacity: 0; -webkit-mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; mask: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%) 150% 0 / 300% 100% no-repeat; }
-  .sign-shine.is-on { animation: sign-shine 1400ms var(--curve-out, ease-out) 200ms 1 both; }
-  @keyframes sign-shine { from { opacity: 0.85; -webkit-mask-position: 150% 0; mask-position: 150% 0; } to { opacity: 0.85; -webkit-mask-position: -50% 0; mask-position: -50% 0; } }
-  .sign-lit [data-ch], .sign-lit [data-sub] { opacity: 0; }
-  .sign-lit .is-on { opacity: 1; animation: lamp-flick 300ms steps(1, end); }
-  .sign-lit [data-sub].is-on { animation: none; transition: opacity var(--dur-panel) var(--curve-out, ease-out); }
-  .house-no { position: absolute; left: 71.6%; top: 50%; translate: -50% 0; font-family: var(--font-display); font-weight: 700; font-size: 2.2cqw; color: #2b2522; }
-  /* "Come in.": small tracked capitals over a soft pool of shadow (no box edges). */
+  /* "Come in.": small tracked capitals on the night street (no shadow pool: the art stays flat). */
   .below { position: absolute; left: 0; right: 0; bottom: 4vh; display: grid; justify-items: center; gap: 2px; padding: 28px 16px 0; isolation: isolate; }
-  .below::before { content: ""; position: absolute; inset: -40px -10% -24px; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-night) 60%, transparent), transparent); }
   .come-in { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-title); color: var(--color-gold); font-size: 16px; text-shadow: 0 1px 8px rgb(0 0 0 / 0.8); }
   .skip-story { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; color: rgb(218 199 181 / 0.9); font-size: 14px; text-decoration: none; text-shadow: 0 1px 6px rgb(0 0 0 / 0.8); }
   .skip-story:hover, .skip-story:focus-visible { color: var(--color-gold); text-decoration: underline; text-underline-offset: 4px; }
   @media (orientation: landscape) and (max-height: 500px) { .below { bottom: 4px; padding-top: 8px; } .come-in { font-size: 12px; } }
-  .seam { position: absolute; left: 0; right: 0; top: 0; height: 46%; pointer-events: none; background: linear-gradient(var(--color-ink), rgb(44 41 37 / 0.35) 50%, transparent); }
-  /* Tall screens already rise out of the street's sky and upper floors: a softer, shorter edge. */
-  @media (max-aspect-ratio: 3/4) { .seam { height: 14%; background: linear-gradient(var(--color-ink), transparent); } }
-  .grain { position: absolute; inset: 0; pointer-events: none; opacity: 0.05; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E"); }
   /* While the scene is pinned the page chrome steps back (rail and header button), still legible. */
   /* `html` lifts these over the components' own scoped rules (same class count, later in the cascade). */
   :global(html .rail.is-on.is-quiet) { opacity: 0.35; }
   :global(html .nav-book.is-quiet) { opacity: 0.6; }
 
-  /* Promote the animated layers only while the scene is near (the script sets .is-near); none needed when calm. */
-  .doors:global(.is-near) .dim, .doors:global(.is-near) .curtain-dim, .doors:global(.is-near) .reflect, .doors:global(.is-near) .spill, .doors:global(.is-near) .vig, .doors:global(.is-near) .flood { will-change: opacity; }
-  .doors:global(.is-near) .door, .doors:global(.is-near) .sign-lit, .doors:global(.is-near) .sign-shine { will-change: transform; }
-  /* The edges of your view. */
-  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(closest-corner at 50% 50%, transparent 55%, color-mix(in srgb, var(--color-night) 85%, transparent) 130%); opacity: 0.2; }
-  /* The bar light blooms into the story's paper (fully opaque: no room ghost under the words). */
-  .flood { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 45%, #fbefd8, var(--color-sand) 75%); opacity: 0; pointer-events: none; }
+  /* Promoted only while the scene is near (the script sets .is-near); none needed when calm. */
+  .doors:global(.is-near) .flood { will-change: opacity; }
+  /* Through the door: its warm light fills the stage and the story opens on it. */
+  .flood { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--door-glass); opacity: 0; pointer-events: none; }
   .opening { display: grid; justify-items: center; gap: clamp(14px, 2vw, 22px); max-width: min(100%, 1000px); text-align: center; color: var(--color-ink); opacity: 0; contain: paint; }
   .opening p, .opening h2 { margin: 0; }
   /* Chapter 01: the same numbered label (rule above, number, plain words) as the home chapters that follow. */
@@ -222,255 +114,199 @@ const velvetImg = { src: velvet, alt: '', formats, widths: [480, 960, 1600], siz
   /* Phones: keep the line under the front clear of the fixed dock. */
   @media (max-width: 640px) { .doors { --bar: var(--header-h, 64px); } .below { bottom: calc(68px + env(safe-area-inset-bottom)); } }
   @media (min-width: 641px) and (max-height: 700px) { .doors { --bar: var(--header-h, 58px); } }
+  /* The sign lights with the lamps on arrival (the drawing's own parts are in DoorsArt). */
+  .doors:global(.will-draw) .sign { opacity: 0; }
+  .doors:global(.is-drawing) .sign { animation: sign-on 0.6s linear 2.4s both; }
+  @keyframes sign-on { 0% { opacity: 0; } 35% { opacity: 0.6; } 60% { opacity: 0.2; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) {
-    /* Calm: the front is lit and the door stands open onto the curtain; the story opening simply follows. */
+    /* Calm: no pin; the finished front with the door open; the story opening simply follows. */
     .doors { height: auto; }
-    .stage { position: relative; top: 0; height: auto; aspect-ratio: auto; display: block; }
-    .camera { position: relative; left: 0; top: 0; translate: none; width: 100%; height: auto; }
-    /* Tall screens: a wider front (its sides crop) instead of a small card. */
-    @media (max-aspect-ratio: 3/4) { .camera { width: 150%; margin-left: -25%; } }
-    .lamp { opacity: 1; } .sign-lit [data-ch], .sign-lit [data-sub] { opacity: 1; } .sign-shine, .seam, .surround { display: none; }
-    .dim { opacity: 0.15; } .reflect { opacity: 0.3; } .door { transform: rotateY(-62deg); } .spill { opacity: 0.8; }
-    .vig { display: none; }
+    .stage { position: relative; top: 0; height: auto; display: block; place-items: normal; container-type: normal; }
+    /* Just the drawing's frame: its street doesn't run on under the story. */
+    .camera { position: relative; left: 0; top: 0; translate: none; width: 100%; height: auto; overflow: hidden; }
+    .camera :global([data-leaf]) { transform: var(--leaf-open); }
     .below { position: relative; bottom: 0; padding-block: 16px; }
-    .flood { position: relative; display: grid; opacity: 1; padding-block: 64px; background: var(--color-sand); }
+    .flood { position: relative; display: grid; opacity: 1; padding-block: 64px; }
     .opening { opacity: 1; }
     .o-cue { display: none; }
   }
+  /* Paused motion (footer toggle) is calm too: the same static front. */
+  :global(html[data-motion='paused']) .doors { height: auto; }
+  :global(html[data-motion='paused']) .stage { position: relative; top: 0; height: auto; display: block; place-items: normal; container-type: normal; }
+  :global(html[data-motion='paused']) .camera { position: relative; left: 0; top: 0; translate: none; width: 100%; height: auto; overflow: hidden; }
+  :global(html[data-motion='paused']) .camera :global([data-leaf]) { transform: var(--leaf-open); }
+  :global(html[data-motion='paused']) .below { position: relative; bottom: 0; padding-block: 16px; }
+  :global(html[data-motion='paused']) .flood { position: relative; display: grid; opacity: 1; padding-block: 64px; }
+  :global(html[data-motion='paused']) .opening { opacity: 1; }
+  :global(html[data-motion='paused']) .o-cue { display: none; }
 </style>
 
 <script>
   import { layoutTop } from '../../lib/layout-top';
-  import { frameIndex, handoffTransform, type Rect } from '../../lib/frame-seq';
-  import { createFramePlayer, type Cut } from '../../lib/frame-player';
+  import { clamp, range, doorBeats } from '../../lib/door-beats';
 
   const section = document.querySelector<HTMLElement>('[data-doors]');
-  const camera = section?.querySelector<HTMLElement>('[data-camera]');
   const stage = section?.querySelector<HTMLElement>('.stage');
-  const clip = section?.querySelector<HTMLCanvasElement>('[data-clip]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const calm = reduce.matches;
-  // Switching reduced motion live: start again in the right mode rather than unpick inline styles.
+  const paused = () => document.documentElement.dataset.motion === 'paused';
+  const isCalm = () => reduce.matches || paused();
+  // Switching OS reduced motion live: start again in the right mode. The footer's Pause motion switches in place (below).
   reduce.addEventListener('change', () => location.reload());
 
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-  const range = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
-  // Slow start and end: the clip easing from the front's box to the full stage.
-  const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const inQuad = (t: number) => t * t;
-
-  // Decode the front, the curtain and the room shortly before they are needed (the hero's LCP comes first).
-  // The elements the live scene needs; if any is missing the scene simply stays calm (no throw).
+  // The elements the live scene needs; if any is missing the scene stays static (no throw) and, never armed, the
+  // inline backstop shows the finished front on load.
   const q = <T extends HTMLElement>(sel: string) => section?.querySelector<T>(sel) ?? null;
-  const dim = q('[data-dim]'), curtainDim = q('[data-curtain-dim]'), comein = q('[data-comein]');
-  const flood = q('[data-flood]'), shine = q('[data-shine]'), seam = q('[data-seam]');
+  const comein = q('[data-comein]'), flood = q('[data-flood]'), camera = q('[data-camera]');
   const opening = flood?.querySelector<HTMLElement>('.opening') ?? null;
-  const facadeImg = q<HTMLImageElement>('.facade'), doorImg = q<HTMLImageElement>('.door-img');
-  if (section && !calm) {
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      for (const img of section.querySelectorAll<HTMLImageElement>('.facade, .room, .door-img, .curtain-still-img')) { img.loading = 'eager'; img.decode().catch(() => {}); }
-      // Then everything that is actually shown (the street surround is hidden on landscape).
-      const rest = () => section.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
-        if (img.offsetParent) { img.loading = 'eager'; img.decode().catch(() => {}); }
-      });
-      if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 1200 }); else setTimeout(rest, 300);
-    }, { rootMargin: '150% 0px' });
-    io.observe(section);
-  }
 
-  if (section && camera && stage && clip && dim && curtainDim && comein && flood && opening && shine && seam && facadeImg && doorImg && !calm) {
-    const all = (sel: string) => [...section.querySelectorAll<HTMLElement>(sel)];
-    const lamps = all('[data-lamp]'), chars = all('[data-ch]'), subs = all('[data-sub]'), plainSubs = all('.sign-sub:not([data-sub]), .sign-addr:not([data-sub])'), reflects = all('[data-reflect]');
+  if (section && stage && comein && flood && opening && camera) {
     const route = section.querySelector<SVGPathElement>('[data-route]');
+    const leaves = [...section.querySelectorAll<SVGGElement>('[data-leaf]')] as unknown as HTMLElement[];
     const rail = document.querySelector<HTMLElement>('.rail'), navBook = document.querySelector<HTMLElement>('.nav-book'), header = document.querySelector<HTMLElement>('header.bar');
-    section.classList.add('is-live');
 
     // Inline style writes only when the value changes (most beats sit still most of the time).
-    const memo = new WeakMap<HTMLElement, Record<string, string>>();
+    let memo = new WeakMap<HTMLElement, Record<string, string>>();
     const set = (el: HTMLElement, prop: string, v: string) => {
       let m = memo.get(el); if (!m) memo.set(el, (m = {}));
       if (m[prop] !== v) { m[prop] = v; el.style.setProperty(prop, v); }
     };
-    // display:none only for layers far outside their beat (frees GPU memory); layers that flip inside a beat
-    // stay promoted and just toggle visibility.
-    const show = (el: HTMLElement, on: boolean, disp = 'block') => set(el, 'display', on ? disp : 'none');
-    const vis = (el: HTMLElement, on: boolean) => set(el, 'visibility', on ? 'visible' : 'hidden');
-
-    const player = createFramePlayer(clip);
-    const portrait = matchMedia('(max-aspect-ratio: 3/4)');
-    const cutNow = (): Cut => (portrait.matches ? 'port' : 'land');
 
     // Layout, read on resize only (never inside a frame).
-    let bar = 72, len = 1, secTop = 0, cam: Rect = { l: 0, t: 0, w: 1, h: 1 };
-    const box = { w: 1, h: 1 }; // the stage
+    let bar = 72, len = 1, secTop = 0, secH = 1, active = false, cur = -1, raf = 0;
+    // The doorway in camera px from the camera's centre (= the stage's centre), and the stage size.
+    let door = { x: 0, y: 0, w: 1, h: 1 }, stW = 1, stH = 1;
     const measure = () => {
       // The sticky top follows the real header (zoom-safe), not a guessed height.
       if (header) section.style.setProperty('--bar', `${Math.round(header.getBoundingClientRect().height)}px`);
-      // Measure the front even when it is hidden (you're past the door): show it for the read only.
-      const hid = camera.style.display; camera.style.display = 'block'; camera.style.marginTop = '0px';
-      const s = stage.getBoundingClientRect();
-      let c = camera.getBoundingClientRect();
-      // Keep a little sky above the lamps (wide or short screens crop them otherwise).
-      const lampTop = c.top - s.top + c.height * 0.13;
-      if (!portrait.matches && lampTop < s.height * 0.04) {
-        camera.style.marginTop = `${Math.min(s.top - c.top, s.height * 0.04 - lampTop).toFixed(1)}px`;
-        c = camera.getBoundingClientRect();
-      }
-      camera.style.display = hid;
-      box.w = s.width; box.h = s.height;
-      // Where the front sits on the stage: clip frame 0 is drawn with its shopfront exactly here.
-      cam = { l: c.left - s.left, t: c.top - s.top, w: c.width, h: c.height };
       bar = parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || 72;
-      secTop = layoutTop(section);
+      secTop = layoutTop(section); secH = section.offsetHeight;
       len = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      player.resize(box.w, box.h);
+      // From the drawing's own units and the camera's layout size, so the camera's transform never skews it.
+      const art = [...camera.querySelectorAll<SVGSVGElement>('.art')].find((a) => a.getClientRects().length);
+      const d = art?.querySelector<SVGGraphicsElement>('[data-doorway]');
+      if (art && d) {
+        const vb = art.viewBox.baseVal, k = Math.min(camera.offsetWidth / vb.width, camera.offsetHeight / vb.height), r = d.getBBox();
+        door = { x: (r.x + r.width / 2 - vb.x - vb.width / 2) * k, y: (r.y + r.height / 2 - vb.y - vb.height / 2) * k, w: r.width * k, h: r.height * k };
+      }
+      stW = stage.clientWidth; stH = stage.clientHeight;
     };
-    measure();
 
-    // The clip. Frames load after the guest's first scroll, wheel, touch, pointer or key (never on load at
-    // the top), only while the scene is within three screens; freed beyond that, refetched on return.
-    let interacted = false, near = false, streetDecoded = false, clipReady = false;
-    let want: Cut | null = null, req = 0, poll = 0, backoff = 2000;
-    let front: Rect = cam, frame = { w: 1, h: 1 }, count = 1;
-    // Save-Data or a 2G link: never fetch the clip; the scene stays on the lit front (the gated path).
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const thin = !!conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g';
-    const dropClip = () => { clipReady = false; clearInterval(poll); section.classList.remove('is-clip-ready', 'is-clip-full'); };
-    const load = (retry = false) => {
-      const c = cutNow();
-      if (thin || !interacted || !near || c === want) return;
-      if (!retry) backoff = 2000; // a new cut (or a fresh approach) starts the backoff again
-      const my = ++req;
-      want = c; dropClip(); now();
-      player.setCut(c).then(() => player.manifest()).then((m) => {
-        if (my !== req) return; // superseded (rotated again, or freed)
-        const f = m.cuts[c];
-        front = { l: f.front[0], t: f.front[1], w: f.front[2], h: f.front[3] };
-        frame = { w: f.w, h: f.h }; count = f.count;
-        player.startLoading();
-        backoff = 2000;
-        clipReady = true; now(); // the gate opens: pick up at the current t
-        section.classList.add('is-clip-ready');
-        // Redraw as closer frames land; mark when the cut is complete. Stops when idle for ~3 s
-        // (a frame that fails for good is skipped, so the count may never reach the end).
-        let seen = -1, idle = 0;
-        poll = window.setInterval(() => {
-          const n = player.loadedCount();
-          if (n === seen) { if (++idle >= 15) clearInterval(poll); return; }
-          seen = n; idle = 0; now();
-          if (n >= count) { clearInterval(poll); section.classList.add('is-clip-full'); }
-        }, 200);
-      }).catch(() => {
-        // Frame 0 failed: stay gated at the lit front and try again, backing off 2, 4, 8, then every 16 s.
-        if (my !== req) return;
-        const wait = backoff; backoff = Math.min(backoff * 2, 16000);
-        setTimeout(() => { if (my === req) { want = null; load(true); } }, wait);
-      });
+    // The arrival: lines draw, colour prints in, lamps and sign light (CSS, DoorsArt). Plays when the doors come into
+    // view at rest, and again each time they come back from outside the scene (reset() below); never while you stay
+    // inside it. Past the first beat (or interrupted) the front simply stands finished.
+    let drawn = false, playing = false, timer = 0;
+    const finish = () => {
+      if (drawn) return;
+      drawn = true; playing = false; clearTimeout(timer);
+      section.classList.remove('will-draw', 'is-drawing'); section.classList.add('is-drawn');
     };
-    const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'];
-    const first = () => { interacted = true; events.forEach((e) => removeEventListener(e, first)); load(); };
-    events.forEach((e) => addEventListener(e, first, { passive: true }));
+    // Back to the hidden start, so the next arrival is exactly the first one.
+    const reset = () => {
+      drawn = false; playing = false; clearTimeout(timer);
+      section.classList.remove('is-drawing', 'is-drawn'); section.classList.add('will-draw');
+    };
+    if (!isCalm()) section.classList.add('will-draw'); else drawn = true;
+    section.addEventListener('animationend', (a) => { if (playing && a.animationName.includes('light-on')) finish(); });
     new IntersectionObserver(([e]) => {
-      near = e.isIntersecting;
-      section.classList.toggle('is-near', near); // layers are promoted only while near
-      if (near) load();
-      else if (want) { req++; want = null; player.free(); dropClip(); }
-    }, { rootMargin: '300% 0px' }).observe(section);
+      if (!e.isIntersecting || drawn || playing || !active) return;
+      if (read() > 0.1) { finish(); return; } // arrived mid-scene: the front just stands finished
+      playing = true;
+      section.classList.add('is-drawing');
+      timer = window.setTimeout(finish, 3600); // ponytail: backstop if animationend never fires (hidden framing, tab switch)
+    }, { threshold: 0.4 }).observe(stage);
 
-    // Lights switch at thresholds (a lamp clicks on; it isn't dimmed up), so they are classes.
-    const setOn = (els: HTMLElement[], n: number) => els.forEach((el, i) => el.classList.toggle('is-on', i < n));
-    let shineOn = false;
+    new IntersectionObserver(([e]) => section.classList.toggle('is-near', e.isIntersecting), { rootMargin: '300% 0px' }).observe(section);
 
-    // Beat sheet in pinned progress t (0 = stage pins, 1 = section ends). See the design doc.
-    const render = (real: number) => {
-      // The gate: the street, handoff and clip hold the lit front (the dark street until it is decoded)
-      // until clip frame 0 is ready. The page chrome and the story opening follow the real t, so a
-      // clip that never loads can't hide the story.
-      const t = streetDecoded && clipReady ? real : Math.min(real, streetDecoded ? 0.22 : 0);
-      // Street: lamps, sign, glass clears, then a hold on the lit front.
-      vis(seam, t < 0.03); set(seam, 'opacity', (1 - range(t, 0, 0.03)).toFixed(3));
-      setOn(lamps, Math.ceil(range(t, 0.02, 0.08) * lamps.length));
-      setOn(chars, Math.ceil(range(t, 0.05, 0.15) * chars.length));
-      setOn(subs, t >= 0.16 ? subs.length : 0);
-      // The coded sub-lines (floored on narrow screens, so wider than the clip's) fade out before the
-      // clip crossfades in over them (not while the clip is gated: nothing replaces them). The lit copies drop their fade-in transition once on, so they scrub.
-      const subFade = (1 - range(clipReady ? t : 0, 0.2, 0.22)).toFixed(3);
-      plainSubs.forEach((el) => set(el, 'opacity', subFade));
-      subs.forEach((el) => { set(el, 'transition', t >= 0.19 ? 'none' : ''); set(el, 'opacity', t >= 0.16 ? subFade : ''); });
-      if (t >= 0.16) shineOn = true; else if (t < 0.05) shineOn = false;
-      shine.classList.toggle('is-on', shineOn);
-      const pinned = real > 0 && real < 1;
+    // Beat sheet in pinned progress t (0 = stage pins, 1 = section ends): src/lib/door-beats.ts.
+    const render = (t: number) => {
+      if (!active) return;
+      if (t > 0.1) finish();
+      const b = doorBeats(t);
+      const pinned = t > 0 && t < 1;
       rail?.classList.toggle('is-quiet', pinned); navBook?.classList.toggle('is-quiet', pinned);
-      const lit = range(t, 0.06, 0.22);
-      set(dim, 'opacity', (0.78 - 0.56 * lit).toFixed(3));
-      set(curtainDim, 'opacity', (0.78 - 0.62 * lit).toFixed(3));
-      const r = (0.9 - 0.82 * lit).toFixed(3);
-      reflects.forEach((el) => set(el, 'opacity', r));
-      // Reflections in the glass slide against the scroll (they're on the glass, not in the room): depth.
-      const rx = (-20 * range(t, 0, 0.3)).toFixed(1);
-      reflects.forEach((el) => set(el, 'transform', `translateX(${rx}px)`));
+      // Camera: in on the left door (doorway 60% of the stage high, centred), then through it until it
+      // covers the stage. Scale is interpolated geometrically so the zoom feels even.
+      const sA = (0.6 * stH) / door.h, sC = 1.15 * Math.max(stW / door.w, stH / door.h);
+      const s = Math.pow(sA, b.approach) * Math.pow(sC / sA, b.pass);
+      set(camera, 'transform', `translate(${(-b.approach * s * door.x).toFixed(2)}px, ${(-b.approach * s * door.y).toFixed(2)}px) scale(${s.toFixed(4)})`);
+      // The leaf swings open on its hinge (left): narrowing toward it, a slight skew for perspective.
+      const lf = `scaleX(${(1 - 0.88 * b.leaf).toFixed(4)}) skewY(${(-8 * b.leaf).toFixed(3)}deg)`;
+      for (const l of leaves) set(l, 'transform', lf);
       const below = 1 - range(t, 0.04, 0.1);
       set(comein, 'opacity', below.toFixed(3)); set(comein, 'visibility', below > 0.02 ? 'visible' : 'hidden');
-
-      // Handoff: clip frame 0 is drawn over the front, on the front's box, and fades in (the same picture;
-      // promoted only around the fade). Then the clip plays, easing out to cover the stage by .32. The
-      // front stays under it until then, so a frame shorter than the stage never shows ink beside it.
-      show(camera, t < 0.32);
-      // The bloom is fully opaque from .92: the clip under it is hidden there.
-      const bloom = inQuad(range(real, 0.82, 0.92));
-      const on = clipReady && t >= 0.22 && bloom < 1;
-      show(clip, on);
-      set(clip, 'will-change', t > 0.18 && t < 0.26 ? 'opacity' : 'auto');
-      set(clip, 'opacity', range(t, 0.22, 0.24).toFixed(3));
-      if (on) {
-        const p = handoffTransform(front, cam, box, frame, inOut(range(t, 0.24, 0.32)));
-        player.draw(frameIndex(t, 0.24, 0.82, count), p.x, p.y, p.s);
-      }
-
-      // The bar light blooms into the story's paper; the heading is up by .92 and held to the end.
       // Hidden by opacity only, so the heading stays in the accessibility tree.
-      set(flood, 'opacity', bloom.toFixed(3));
-      set(opening, 'opacity', range(real, 0.86, 0.92).toFixed(3));
+      set(flood, 'opacity', b.flood.toFixed(3));
+      set(opening, 'opacity', b.opening.toFixed(3));
       // The route line draws down from the opening toward the voyage over the last beat.
-      if (route) set(route as unknown as HTMLElement, 'stroke-dashoffset', (1 - range(real, 0.9, 1)).toFixed(3));
+      if (route) set(route as unknown as HTMLElement, 'stroke-dashoffset', (1 - b.route).toFixed(3));
     };
 
     // One rAF per scroll event batches the writes. Smoothing of wheel notches is global (smooth-scroll.ts),
     // so the scene just follows the scroll position 1:1.
-    let cur = -1, raf = 0;
     const read = () => clamp((scrollY + bar - secTop) / len);
     const tick = () => { raf = 0; render(cur); };
     const kick = () => {
+      if (!active) return;
+      // Left the scene by layout, not by observer: the map's hold keeps the doors painted until it fully covers them,
+      // which is when the exit range ends (scrollY = section bottom). Above: the section's top is still below the screen.
+      if (scrollY + innerHeight <= secTop || scrollY >= secTop + secH) { if (drawn || playing) reset(); }
+      else if (!drawn && !playing && read() > 0.1) finish(); // back in from below: the observer never saw it leave
       const n = read();
       if (n === cur && !raf) return; // outside the scene or nothing changed: no work
       cur = n;
       if (!raf) raf = requestAnimationFrame(tick);
     };
-    // Render now (not next frame): after a resize wiped the canvas, or when the gate opens.
-    function now() { cur = read(); render(cur); }
+    const now = () => { cur = read(); render(cur); };
     addEventListener('scroll', kick, { passive: true });
     // Re-measure on real size changes, keeping your place in the scene (rotation, header change).
     // Touch screens ignore the small height changes of the URL bar showing and hiding.
     let lastW = innerWidth, lastH = innerHeight;
     const remeasure = () => {
+      if (!active) return;
       const coarse = matchMedia('(pointer: coarse)').matches;
       if (coarse && innerWidth === lastW && Math.abs(innerHeight - lastH) < 120) return;
       lastW = innerWidth; lastH = innerHeight;
       const keep = cur, oldLen = len;
       measure();
       if (keep > 0 && keep < 1 && Math.abs(len - oldLen) > 50) scrollTo({ top: secTop - bar + keep * len, behavior: 'instant' });
-      load(); // rotation: switch cut (no-op if it is the same)
       now();
     };
     new ResizeObserver(remeasure).observe(stage);
-    new ResizeObserver(() => { secTop = layoutTop(section); kick(); }).observe(document.body);
-    addEventListener('pageshow', (e) => { if (e.persisted) { measure(); now(); } });
-    Promise.all([facadeImg, doorImg].map((img) => img.decode().catch(() => {})))
-      .then(() => { streetDecoded = true; now(); });
-    now();
-    // Reloaded mid-page or arrived by a link: already in or past the scene counts as the first interaction.
-    if (cur > 0) first();
+    new ResizeObserver(() => { if (!active) return; secTop = layoutTop(section); secH = section.offsetHeight; kick(); }).observe(document.body);
+    addEventListener('pageshow', (e) => { if (e.persisted && active) { measure(); now(); } });
+
+    // Live <-> paused in place: the pin comes and goes, so keep the same content in view.
+    const jump = (y: number) => { const l = window.__lenis; if (l) l.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' }); };
+    // The footer's Pause motion button: note what is mid-viewport just before the switch (capture phase: the button's own handler flips the mode).
+    let anchor: Element | null = null, anchorTop = 0;
+    document.addEventListener('click', (e) => {
+      if (!(e.target as Element | null)?.closest?.('[data-motion-toggle]')) return;
+      anchor = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+    }, true);
+    const keepPlace = () => {
+      const a = anchor; anchor = null;
+      if (!a || !a.isConnected) return;
+      if (section.contains(a)) jump(layoutTop(section) - (parseFloat(getComputedStyle(section).getPropertyValue('--bar')) || bar)); // the scene itself: show it from its top
+      else jump(scrollY + a.getBoundingClientRect().top - anchorTop); // anything else: the same content stays put
+    };
+    const enter = () => { active = true; measure(); cur = read(); render(cur); };
+    const leave = () => {
+      active = false; if (raf) cancelAnimationFrame(raf); raf = 0; cur = -1;
+      finish();
+      for (const el of [comein, flood, opening, camera, ...leaves, route as unknown as HTMLElement | null]) el?.removeAttribute('style');
+      memo = new WeakMap();
+      rail?.classList.remove('is-quiet'); navBook?.classList.remove('is-quiet');
+    };
+    addEventListener('fp:motion', () => {
+      const calm = isCalm();
+      if (calm === !active) return;
+      if (calm) leave(); else enter();
+      // After the layout settles and the smooth-scroll module has swapped its engine.
+      requestAnimationFrame(() => requestAnimationFrame(keepPlace));
+    });
+    if (!isCalm()) enter();
+    // Last: only a fully set-up scene tells the inline backstop it owns the arrival (any throw above leaves it unarmed).
+    section.setAttribute('data-armed', '');
   }
 </script>

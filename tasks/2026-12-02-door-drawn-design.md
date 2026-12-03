@@ -14,7 +14,7 @@ The whole run from street to story stays illustrated. The photo walk-in clip is 
 ## Goals
 
 - The whole shopfront is always visible, at every screen size (laptop, ultrawide, phone portrait).
-- Arrival plays once when the scene comes into view: gold keylines draw (≈1.6 s) → colour prints in, offset
+- Arrival plays when the scene comes into view, and again each time it comes back from outside the scene (owner, 2026-12-03): gold keylines draw (≈1.6 s) → colour prints in, offset
   settling into register (≈0.8 s) → lamps flicker on, light cones and sign light (≈0.6 s). ≈3 s total.
 - Scroll then drives: hold on the front → camera moves in on the door → the door swings open onto warm light →
   camera passes through → the story map slides over (the existing slide-over).
@@ -32,7 +32,7 @@ The whole run from street to story stays illustrated. The photo walk-in clip is 
   pilasters with capitals, transom row, glazed left door, the red door with the tall light and letterbox,
   the two first-floor sash windows), traced from `src/assets/images/covent-garden/front/facade-g.webp`.
 - Any blur, haze or gradient band (the reason this redesign exists). Light cones are flat, semi-opaque shapes.
-- Arrival replaying on every scroll back up, or blocking scroll while it plays.
+- Arrival replaying while you stay inside the scene (front → door → story and back up), or blocking scroll while it plays. (Owner's change, 2026-12-03: it now replays each time the doors re-enter view from outside the scene, above or below, once the doors are fully off screen and the map has covered them; this was previously an anti-goal.)
 - A frozen half-drawn state if the visitor scrolls fast: scrolling past the start jumps to the finished front.
 
 ## Look (decided)
@@ -62,7 +62,7 @@ The whole run from street to story stays illustrated. The photo walk-in clip is 
 
 ## Motion (decided)
 
-- **Arrival** (time-based, once per page load — not per session — when ≥40% of the stage is in view; no
+- **Arrival** (time-based, each time the doors re-enter view from outside the scene (reset by layout once fully above, or fully covered by the map), never while you stay inside it — when ≥40% of the stage is in view; no
   coupling to the first-visit `Arrival` overlay, which is gone long before the doors are in view): CSS animations triggered
   by a class; keylines use `pathLength="1"` + `stroke-dashoffset`. If the visitor scrolls past scene
   progress 0.1 before it finishes, add the finished class immediately.
@@ -119,12 +119,12 @@ The whole run from street to story stays illustrated. The photo walk-in clip is 
 - Exact path data (traced from facade-g.webp), shade values within the palette rule, and timings within
   the ranges above, tuned in the browser preview at 1440×900, 1280×800, 2560×1080 and 375×812.
 - How the arrival trigger is wired (IntersectionObserver vs. the scene's existing near/far logic).
-- e2e cases replacing the frame ones: arrival plays once; fast scroll lands on the finished front; door
+- e2e cases replacing the frame ones: arrival replays each time the doors come back into view; no replay while staying in the scene; fast scroll lands on the finished front; door
   opens by scroll progress 0.7; calm shows the static open door; no frame requests (`/doors/`) at all.
 
 ## Done when
 
-- At every listed viewport the whole front is visible and the arrival plays once; scrolling opens the door
+- At every listed viewport the whole front is visible and the arrival plays (again on each re-entry); scrolling opens the door
   and passes through to the map slide-over.
 - No network request to `/doors/`; perf budget not worse; verify and e2e pass (pre-existing failures noted).
 - Owner approves screenshots of arrival end state, door half-open and pass-through at desktop and phone.
