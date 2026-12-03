@@ -59,3 +59,11 @@ export function statusLine(name: string, s: OpenStatus): string {
   const when = s.opensDay === 'today' ? '' : s.opensDay === 'tomorrow' ? ' tomorrow' : ` ${s.opensDay![0].toUpperCase()}${s.opensDay!.slice(1)}`;
   return name ? `${name} opens${when} ${s.opens}` : `Opens${when} ${s.opens}`;
 }
+
+/** The home hero's gate board: "Open now · until 10.30pm", "Opens 5pm today", "Opens 12pm tomorrow" (owner, Dec 2026). */
+export function boardLine(s: OpenStatus): string {
+  if (s.open) return `Open now · until ${s.until}`;
+  if (!s.opens) return 'Closed';
+  const day = s.opensDay === 'today' || s.opensDay === 'tomorrow' ? s.opensDay : `${s.opensDay![0].toUpperCase()}${s.opensDay!.slice(1)}`;
+  return `Opens ${s.opens} ${day}`;
+}
