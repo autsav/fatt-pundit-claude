@@ -89,16 +89,16 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
     <div ref={root} className="voyage-journey pointer-events-none absolute inset-0 z-10">
       {s.phase === 'intro' && (
         <div className="voyage-intro absolute inset-x-3 top-[76px] mx-auto w-fit border-2 border-ink bg-ink shadow-[var(--lift-2)] px-5 py-3 text-center text-sand">
-          <p className="m-0 font-note text-[clamp(24px,3vw,36px)] font-medium italic leading-tight tracking-copy">From Guangdong to Calcutta</p>
+          <p className="m-0 font-note text-[clamp(20px,min(3vw,4.4svh),36px)] font-medium italic leading-tight tracking-copy">From Guangdong to Calcutta</p>
           <p className="m-0 mt-1 font-label text-[12px] font-bold uppercase tracking-title text-gold">Scroll to set sail</p>
         </div>
       )}
 
       {s.phase !== 'intro' && (
-        <p className="voyage-year absolute right-3 top-[76px] m-0 border-2 border-ink bg-ink shadow-[var(--lift-2)] px-3 py-1 font-note text-[clamp(18px,2.2vw,30px)] font-medium italic leading-tight tracking-copy text-sand lg:right-10">{s.year}</p>
+        <p className="voyage-year absolute right-3 top-[76px] m-0 border-2 border-ink bg-ink shadow-[var(--lift-2)] px-3 py-1 font-note text-[clamp(16px,min(2.2vw,3.4svh),30px)] font-medium italic leading-tight tracking-copy text-sand lg:right-10">{s.year}</p>
       )}
 
-      <div ref={circle} className={`voyage-scene absolute left-3 top-[76px] aspect-square w-[112px] lg:left-auto lg:right-[112px] lg:top-[150px] lg:w-[clamp(180px,18vw,260px)] ${open ? 'is-open' : ''}`}>
+      <div ref={circle} className={`voyage-scene absolute left-3 top-[76px] aspect-square w-[112px] lg:left-auto lg:right-[112px] lg:top-[150px] lg:w-[clamp(140px,min(18vw,28svh),260px)] ${open ? 'is-open' : ''}`}>
         {[now, next].map((id, i) =>
           id && scenes[id] ? <img key={id} src={scenes[id]} alt="" width={800} height={800} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-cover ${i === 0 ? 'is-now' : 'opacity-0'}`} /> : null,
         )}
@@ -112,7 +112,7 @@ export default function JourneyOverlay({ s, scenes }: { s: JourneyState; scenes:
           {s.dish ? (
             <div className="voyage-dish flex flex-col items-start gap-2">
               <p className="m-0 font-label text-[11px] font-bold uppercase tracking-title text-tiger-deep">On the menu</p>
-              <p className="m-0 font-note text-[clamp(17px,1.8vw,24px)] font-medium italic leading-tight tracking-copy">Kolkata chilly chicken</p>
+              <p className="m-0 font-note text-[clamp(16px,min(1.8vw,2.8svh),24px)] font-medium italic leading-tight tracking-copy">Kolkata chilly chicken</p>
               {s.book && <a href="/book/" className="fp-btn fp-btn--primary fp-btn--sm">Book a table</a>}
             </div>
           ) : (

@@ -45,6 +45,7 @@ const { chapters, after = 0.8 } = Astro.props;
     let tops: number[] = [];
     let max = 0;
     let footTop = Infinity;
+    let pinA = Infinity, pinB = -Infinity;
     let vh = innerHeight;
     const measure = () => {
       vh = innerHeight;
@@ -52,6 +53,11 @@ const { chapters, after = 0.8 } = Astro.props;
       max = document.documentElement.scrollHeight - vh;
       const foot = document.querySelector('footer.foot');
       footTop = foot ? layoutTop(foot as HTMLElement) : Infinity;
+      // The pinned voyage fills the screen edge to edge: the rail steps aside while it is pinned.
+      const v = document.getElementById('story');
+      const pinned = v && v.offsetHeight > vh * 2;
+      pinA = pinned ? layoutTop(v) - vh * 0.5 : Infinity;
+      pinB = pinned ? layoutTop(v) + v.offsetHeight - vh * 0.5 : -Infinity;
     };
     let raf = 0;
     let cur = -1;
@@ -66,7 +72,7 @@ const { chapters, after = 0.8 } = Astro.props;
       tops.forEach((t, i) => { if (t - y <= vh * 0.5) now = i; });
       if (!cssLine) line.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
       // Hidden again once the footer would sit under it.
-      const show = y > vh * after && y + vh < footTop;
+      const show = y > vh * after && y + vh < footTop && !(y > pinA && y < pinB);
       if (show !== on) { on = show; rail.classList.toggle('is-on', show); rail.inert = !show; }
       if (now === cur) return;
       cur = now;
