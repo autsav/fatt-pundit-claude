@@ -233,6 +233,7 @@
     --fp-ring: var(--color-gold);
     --fp-error: var(--color-tiger-bright);
     --fp-success: var(--color-slate-bright);
+    --fp-steel: var(--color-slate-bright);
     --fp-warning: var(--color-gold);
     --fp-info: var(--color-sand);
     --fp-shadow: rgb(0 0 0 / 0.4);
@@ -262,6 +263,7 @@
     --fp-ring: var(--color-gold);
     --fp-error: var(--color-tiger-bright);
     --fp-success: var(--color-slate-bright);
+    --fp-steel: var(--color-slate-bright);
     --fp-warning: var(--color-gold);
     --fp-info: var(--color-paper);
     --fp-shadow: rgb(0 0 0 / 0.4);

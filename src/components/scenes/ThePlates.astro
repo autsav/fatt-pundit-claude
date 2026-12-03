@@ -173,6 +173,7 @@ const courses = COURSES.map((c, ci) => {
     });
     // A ticket jump focuses the (empty) step marker: hand focus to its course, so it is read and Tab goes on from there.
     s.addEventListener('focusin', (e) => {
+      if (e.target.classList?.contains('course-anchor')) { const p = e.target.closest('.plate'); p.tabIndex = -1; p.focus({ preventScroll: true }); return; }
       const i = steps.indexOf(e.target);
       if (i < 0 || i > 5 || !pinned.matches) return;
       courses[i].tabIndex = -1;
@@ -221,6 +222,7 @@ const courses = COURSES.map((c, ci) => {
   .pass-course, .pass-plates { display: contents; } /* role="listitem"/"list" in the markup keep the lists */
   .pass-course-name { display: none; }
   .plate { list-style: none; scroll-snap-align: start; }
+  .plate:focus { outline: none; } /* a programmatic target after a ticket jump */
 
   figure { margin: 0; }
   .plate-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--fp-field-bg); }
@@ -302,7 +304,7 @@ const courses = COURSES.map((c, ci) => {
     /* The pass: a warm heat lamp above the lead plate, a steel rail beneath it. */
     .plates.is-live .pass-rail { grid-column: 2; grid-row: 1; position: relative; isolation: isolate; }
     .plates.is-live .pass-rail::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--space-6)) auto 0 -12%; width: 72%; background: radial-gradient(ellipse 50% 55% at 50% 22%, color-mix(in srgb, var(--fp-label) 30%, transparent), transparent); pointer-events: none; }
-    .plates.is-live .pass-rail::after { content: ''; position: absolute; left: 0; bottom: calc(-1 * var(--space-3)); width: 47%; height: 3px; background: linear-gradient(90deg, transparent, var(--color-slate-bright) 15% 85%, transparent); }
+    .plates.is-live .pass-rail::after { content: ''; position: absolute; left: 0; bottom: calc(-1 * var(--space-3)); width: 47%; height: 3px; background: linear-gradient(90deg, transparent, var(--fp-steel) 15% 85%, transparent); }
     .plates.is-live .pass-courses { position: absolute; inset: 0; display: block; }
     /* Off the pass: clipped, never removed, so all twelve stay in the accessibility tree. Out to the left, in from the right. */
     .plates.is-live .pass-course {

@@ -54,10 +54,10 @@ const course = (page: P) => page.locator('#plates').getAttribute('data-course');
 const lead = (page: P, n: number) => page.locator(`#plates .pass-course[data-course-index="${n}"] .plate[data-lead]`);
 const raf2 = (page: P) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-// A fresh visit is put back at the top up to 300ms after load (Base.astro): let that pass before scrolling.
+// A fresh visit is put back at the top after load (Base.astro) unless the guest has touched the page: a wheel marks it touched.
 async function open(page: P) {
   await page.goto('/');
-  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, 1);
 }
 
 // Scroll so step n's marker straddles the middle of the screen (the IntersectionObserver's line).
@@ -183,6 +183,16 @@ test.describe('pinned pass', () => {
     for (const d of durs) expect(d.split(',').every((s) => parseFloat(s) < 0.001)).toBe(true);
   });
 
+  test('paused motion swaps without motion', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('fp-motion', 'paused'); } catch {} }); // Base.astro turns this into html[data-motion=paused]
+    await open(page);
+    await goStep(page, 2);
+    await expect.poll(() => course(page)).toBe('2');
+    const d = await lead(page, 2).evaluate((el) => getComputedStyle(el.closest('.pass-course')!).transitionDuration);
+    expect(await page.evaluate(() => document.documentElement.dataset.motion)).toBe('paused');
+    expect(d.split(',').every((s) => parseFloat(s) < 0.001)).toBe(true);
+  });
+
   test('resize to narrow shows every plate', async ({ page }) => {
     await open(page);
     await goStep(page, 3);
@@ -228,7 +238,7 @@ test('short screens do not pin', async ({ page }, info) => {
 test('narrow ticket link lands on the course card', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, 1);
   const line = page.locator('#plates .ticket-line').nth(6);
   await line.scrollIntoViewIfNeeded();
   await line.click();
@@ -236,11 +246,22 @@ test('narrow ticket link lands on the course card', async ({ page }) => {
   expect(await page.evaluate(() => location.hash)).toBe('#plates-wok');
 });
 
+// Screen readers: the global handler focuses the empty course anchor; focus moves on to the plate.
+test('narrow ticket jump leaves focus on the plate', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.mouse.wheel(0, 1);
+  const line = page.locator('#plates .ticket-line').nth(6);
+  await line.scrollIntoViewIfNeeded();
+  await line.click();
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('#plate-06'))).toBe(true);
+});
+
 test('short-screen ticket link lands on the course block', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop viewport run');
   await page.setViewportSize({ width: 1366, height: 650 });
   await page.goto('/');
-  await page.waitForTimeout(500);
+  await page.mouse.wheel(0, 1);
   const line = page.locator('#plates .ticket-line').nth(6);
   await line.scrollIntoViewIfNeeded();
   await line.click();
