@@ -472,6 +472,15 @@
 .voyage-ticket { box-shadow: var(--shadow-photo);
   -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; }
+/* Voyage stops (touch): native touch scrolls the voyage (smooth-scroll.ts TOUCH_NATIVE), so a hard flick could sail
+   past a port. A snap point mid-way through each hold with snap-stop always halts the flick at the next port.
+   Proximity: the page outside the voyage scrolls freely. Top adds html's scroll-padding-top back (snap-align start). */
+.voyage-snap { display: none; }
+@media (pointer: coarse) {
+  :root.js:has(.voyage-snap) { scroll-snap-type: y proximity; }
+  .voyage-snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always;
+    top: calc(var(--travel) * var(--at) + var(--header-h, 72px) + 16px); }
+}
 .voyage-punch { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--color-ink); transition: background-color var(--dur-fast) var(--curve-out), transform var(--dur-spring) var(--curve-spring); }
 .voyage-hole.is-punched .voyage-punch { background: var(--color-ink); border-style: solid; transform: scale(1.1); }
 .voyage-hole.is-here { color: var(--color-tiger-deep); }

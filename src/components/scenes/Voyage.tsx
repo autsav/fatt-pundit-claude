@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import route from '@/data/globe-route.json';
 import { journey, SEGS, type Item, type JourneyState, type StopId } from '@/lib/journey';
 import { isCalm, isPaused } from '@/lib/motion-tokens';
@@ -241,8 +241,10 @@ export default function Voyage({ art }: { art: VoyageArt }) {
   );
 
   return (
-    <section ref={sectionRef} id="story" className="voyage relative bg-ink text-ink" style={{ height: calm ? 'auto' : 'calc(100svh + 13 * 300px)' }} aria-label="The journey from Guangdong to Calcutta, London and Dubai">
+    <section ref={sectionRef} id="story" className="voyage relative bg-ink text-ink" style={{ '--travel': '2210px', height: calm ? 'auto' : 'calc(100svh + var(--travel))' } as CSSProperties} aria-label="The journey from Guangdong to Calcutta, London and Dubai">
       <h2 className="sr-only">The voyage: Guangdong to Calcutta, London and Dubai</h2>
+      {/* One snap point mid-way through each port's hold (touch only, global.css): a hard flick stops at the next port. */}
+      {!calm && STOPS.map((id) => <i key={id} className="voyage-snap" style={{ '--at': (SEGS[id][0] + SEGS[id][1]) / 2 } as CSSProperties} aria-hidden="true" />)}
       {calm ? (
         <>
           {/* Calm disables the jump buttons, so the strip wraps to show every port instead of scrolling
