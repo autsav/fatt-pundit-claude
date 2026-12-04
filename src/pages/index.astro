@@ -8,6 +8,7 @@ import HomeHero from '../components/scenes/HomeHero.astro';
 import Voyage from '../components/scenes/Voyage.tsx';
 import MenuBook from '../components/scenes/MenuBook.tsx';
 import ThePlates from '../components/scenes/ThePlates.astro';
+import SweetPour from '../components/scenes/SweetPour.astro';
 import BarAfterDark from '../components/scenes/BarAfterDark.tsx';
 import RoomContactSheet from '../components/scenes/RoomContactSheet.tsx';
 import BoardingPasses from '../components/scenes/BoardingPasses.astro';
@@ -194,6 +195,11 @@ const orgLd = {
       <ThePlates />
     </div>
 
+    <!-- 4.75 · Something sweet: the brownie poured as you scroll. Same --i as the plates: equal z-index, later in the DOM, so it still slides over them. -->
+    <div class="slide" style="--i: 4">
+      <SweetPour />
+    </div>
+
 
     <!-- 5 · The menu book -->
     <div class="slide" style="--i: 5">
@@ -245,7 +251,7 @@ const orgLd = {
 
   <!-- Story rail: where you are in the visit. Lights up as you scroll, tap a stop to jump. Wide screens only;
        phones get the thin progress line under the header instead. -->
-  <ChapterRail chapters={[['top', 'The window'], ['story', 'Our story'], ['plates', 'The plates'], ['menu', 'The menus'], ['bar', 'The bar'], ['room', 'The room'], ['tables', 'Your table']]} />
+  <ChapterRail chapters={[['top', 'The window'], ['story', 'Our story'], ['plates', 'The plates'], ['sweet', 'Something sweet'], ['menu', 'The menus'], ['bar', 'The bar'], ['room', 'The room'], ['tables', 'Your table']]} />
 
   <SiteFooter branches={branches} home />
 </Base>
