@@ -1,0 +1,97 @@
+{
+  "clips": [
+    {
+      "id": "01-momo",
+      "file": "01-momo.mp4",
+      "sourcePhoto": "src/assets/images/dishes/momo-chicken.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "da895e84-56fb-4e04-a30b-e417dd877dee",
+      "prompt": "Steam rises from the momos, slow push-in.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "02-prawns",
+      "file": "02-prawns.mp4",
+      "sourcePhoto": "src/assets/images/dishes/bombay-chilly-prawns.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "a64f8693-7896-4f86-955b-5f7fd2be5d4d",
+      "prompt": "Chopsticks lift a chilli prawn, steam.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "03-noodles",
+      "file": "03-noodles.mp4",
+      "sourcePhoto": "src/assets/images/dishes/vegetable-hakka-noodles.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "454e575f-4c83-4c5f-bb77-31f620f2fae1",
+      "prompt": "Steam over Hakka noodles, slow push-in.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "04-lamb",
+      "file": "04-lamb.mp4",
+      "sourcePhoto": "src/assets/images/dishes/lamb-chops-black-bean-dust.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "33a98f26-ce73-4ada-abc3-ca4c7ad27b6d",
+      "prompt": "Lamb chop over fire, embers.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "05-manchurian",
+      "file": "05-manchurian.mp4",
+      "sourcePhoto": "src/assets/images/dishes/manchurian-chicken.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "c16f4aed-5234-4f4c-963a-62aec9abcdc3",
+      "prompt": "Glaze glistens, wisp of steam.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "06-brownie",
+      "file": "06-brownie.mp4",
+      "sourcePhoto": "src/assets/images/dishes/sizzling-brownie.jpg",
+      "tool": "seedance_2_5",
+      "jobId": "4e49595e-0848-4e5e-89cf-0665d7e4ba89",
+      "prompt": "Chocolate pour on gelato, sizzling skillet.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "07-guava-sour",
+      "file": "07-guava-sour.mp4",
+      "sourcePhoto": "assets/images/drinks/c775b9ff-3062-437f-83bd-f95f4593a671.JPEG",
+      "tool": "seedance_2_5",
+      "jobId": "10f6ab20-4021-4f9a-81fd-f93021f0b8bc",
+      "prompt": "Hand lifts the guava chilli sour.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    },
+    {
+      "id": "08-chai",
+      "file": "08-chai.mp4",
+      "sourcePhoto": "assets/images/drinks/fd77c090-f9ec-42ea-b680-495011695547.JPEG",
+      "tool": "seedance_2_5",
+      "jobId": "a5abaeeb-aa4f-4143-872a-51e4dd020e8a",
+      "prompt": "Steam over saffron masala chai.",
+      "generatedAt": "2026-12-05",
+      "seconds": 5.04
+    }
+  ],
+  "edit": {
+    "order": [
+      "04-lamb",
+      "02-prawns",
+      "01-momo",
+      "07-guava-sour",
+      "05-manchurian",
+      "03-noodles",
+      "08-chai",
+      "06-brownie"
+    ],
+    "totalSeconds": 18.4
+  }
+}

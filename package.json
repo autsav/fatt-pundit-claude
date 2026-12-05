@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "video:hero": "node scripts/make-hero-video.mjs",
     "validate:data": "node scripts/validate-data.mjs",
     "prebuild": "node scripts/validate-data.mjs && node scripts/test-hours.ts && node scripts/check-contrast.ts",
     "test": "node scripts/test-hours.ts && vitest run",
