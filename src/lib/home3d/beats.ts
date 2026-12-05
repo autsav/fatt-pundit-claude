@@ -41,3 +41,17 @@ export async function getHomeBeats(load?: BeatLoaders): Promise<HomeBeats> {
     book: { groupNote: l.onlineSummary(branches) },
   };
 }
+
+// Branch facts in the copy come from branches.json (Task 4 review): add a room and the words follow.
+const list = (names: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(names);
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+type Named = Pick<Branch, 'shortName'> & { address: Pick<Branch['address'], 'city'> };
+
+export const heroLede = (rooms: Named[], next: Named) =>
+  `Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown. In ${list(rooms.map((r) => r.shortName))}, and soon ${next.shortName}.`;
+
+export const roomsIntro = (rooms: Named[], next: Named) =>
+  `${COUNT[rooms.length] ?? rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'} in ${list([...new Set(rooms.map((r) => r.address.city))])}. ${next.shortName} is next.`;
+
+/** The hero's dish: one of the cuisine dishes, by id (its photo is imported in BeatWok.astro). */
+export const HERO_DISH_ID = 'bombay-chilly-prawns';

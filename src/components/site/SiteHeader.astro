@@ -72,7 +72,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 </header>
 <BookDrawer />
 
-<dialog class="index" data-index data-lenis-prevent aria-labelledby="index-title">
+{!home && <dialog class="index" data-index data-lenis-prevent aria-labelledby="index-title">
   <div class="index-head">
     <h2 id="index-title">Menu</h2>
     <button type="button" class="index-close" data-sheet-close>Close</button>
@@ -111,7 +111,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
       </li>
     ))}
   </ol>
-</dialog>
+</dialog>}
 
 <dialog class="index index-menus" data-menus data-lenis-prevent aria-labelledby="menus-title">
   <div class="index-head">

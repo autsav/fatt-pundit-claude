@@ -1,14 +1,16 @@
 ---
-/** Beat 5, the voyage: the stops from Guangdong to Dubai (story chapters; years from branches.json). */
+/** Beat 5, the voyage: the stops from Guangdong to Dubai (story captions from story.ts; years from branches.json). */
 import Beat from './Beat.astro';
 import type { Branch } from '@/lib/site-data';
+import type { Panel } from '@/data/story';
 import atSea from '@/assets/images/story/p03-at-sea.jpg';
 
-interface Props { rooms: Branch[]; dubai: Branch; posterAlt: string }
-const { rooms, dubai, posterAlt } = Astro.props;
+/** The Guangdong and Tangra stops' lines: the packing and first-taste panels. */
+interface Props { rooms: Branch[]; dubai: Branch; posterAlt: string; panels: [Panel, Panel] }
+const { rooms, dubai, posterAlt, panels: [guangdong, tangra] } = Astro.props;
 const stops = [
-  { place: 'Guangdong', when: 'Fatt packs his wok' },
-  { place: 'Tangra, Calcutta', when: 'Pundit brings the chilli' },
+  { place: 'Guangdong', when: guangdong.caption },
+  { place: 'Tangra, Calcutta', when: tangra.caption },
   ...rooms.map((b) => ({ place: `${b.shortName}, London`, when: `${b.address.street}, since ${b.page.opened}` })),
   { place: dubai.shortName, when: `Opening soon, ${dubai.address.street}` },
 ];
@@ -31,6 +33,6 @@ const stops = [
   .route-stop:last-child { border-left-color: transparent; padding-bottom: 0; }
   .route-stop::before { content: ''; position: absolute; left: -8px; top: 0.35em; width: 14px; height: 14px; border-radius: 50%; background: var(--fp-accent); }
   .route-stop p { margin: 0; }
-  .route-place { font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); line-height: 0.95; text-transform: uppercase; }
+  .route-place { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem); line-height: 1; text-transform: uppercase; }
   .route-when { font-size: var(--step-small); color: var(--fp-fg-muted); }
 </style>

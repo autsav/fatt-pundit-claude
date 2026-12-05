@@ -1,6 +1,6 @@
 ---
-// Homepage: seven beats (tasks/2026-12-05-3d-homepage-design.md, "The page"). This HTML is the whole page for guests
-// without 3D; a later task mounts the three.js canvas in #home3d-root behind it.
+// Homepage: seven beats (tasks/2026-12-05-3d-homepage-design.md, REVISION 2: strict B3, no three.js). This HTML is the
+// whole page; #home3d-root is kept for the later scroll-driven parallax layers.
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
@@ -13,11 +13,9 @@ import BeatRooms from '../components/home3d/BeatRooms.astro';
 import BeatBook from '../components/home3d/BeatBook.astro';
 import BookFab from '../components/home3d/BookFab.astro';
 import { getBranches } from '../lib/site-data';
-import { getHomeBeats } from '../lib/home3d/beats';
+import { getHomeBeats, HERO_DISH_ID } from '../lib/home3d/beats';
 import { chapters, type Panel } from '../data/story';
 import '../styles/home3d.css';
-// The hero headline's face: preloaded so it lands with the first paint (the fallback is size-matched in home3d.css).
-import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url';
 
 const branches = await getBranches();
 const { cuisine, rooms, dubai, book } = await getHomeBeats();
@@ -26,7 +24,9 @@ const panel = (id: string): Panel => {
   if (!p) throw new Error(`story panel ${id} missing from src/data/story.ts`);
   return p;
 };
-const heroDish = cuisine.dishes.find((d) => d.id === 'bombay-chilly-prawns') ?? cuisine.dishes[0];
+// BeatWok shows this dish's photo, so the name and price must be the same dish.
+const heroDish = cuisine.dishes.find((d) => d.id === HERO_DISH_ID);
+if (!heroDish) throw new Error(`hero dish ${HERO_DISH_ID} missing from CUISINE_DISH_IDS (src/lib/home3d/beats.ts)`);
 // Search engines: the group, with each restaurant as its own entity.
 const orgLd = {
   '@context': 'https://schema.org',
@@ -45,9 +45,8 @@ const orgLd = {
   description="Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown. Book a table at Fatt Pundit Soho or Covent Garden, London. Opening soon in Dubai."
   og="home"
 >
-  <link slot="head" rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
   <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-  <a slot="skip" class="skip" href="#book">Skip to booking</a>
+  <a slot="skip" class="skip" href="#wok">Skip to today's hours and booking</a>
   <SiteHeader branches={branches} home />
 
   <main id="content" class="surface-home">
@@ -56,7 +55,7 @@ const orgLd = {
     <BeatGuangdong panels={[panel('p01-harbour'), panel('p02-packing')]} />
     <BeatTangra panels={[panel('p04-tangra'), panel('p05-first-taste'), panel('p06-spice-market')]} />
     <BeatCuisine dishes={cuisine.dishes} drinks={cuisine.drinks} dessert={cuisine.dessert} rooms={rooms} />
-    <BeatVoyage rooms={rooms} dubai={dubai} posterAlt={panel('p03-at-sea').alt} />
+    <BeatVoyage rooms={rooms} dubai={dubai} posterAlt={panel('p03-at-sea').alt} panels={[panel('p02-packing'), panel('p05-first-taste')]} />
     <BeatRooms rooms={rooms} dubai={dubai} />
     <BeatBook rooms={rooms} groupNote={book.groupNote} posterAlt={panel('p13-your-table').alt} />
     <BookFab />
@@ -64,3 +63,18 @@ const orgLd = {
 
   <SiteFooter branches={branches} home />
 </Base>
+
+<script>
+  import { openStatus, statusLine, type Hours } from '@/lib/hours';
+  // Every [data-open-now] on the page (hero strip and room cards), on the restaurant's own clock.
+  const paint = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-open-now]')) {
+      const s = openStatus(JSON.parse(el.dataset.hours!) as Hours, el.dataset.tz!);
+      el.textContent = statusLine('', s);
+      el.classList.toggle('fp-badge--open', s.open);
+      el.classList.toggle('fp-badge--closed', !s.open);
+    }
+  };
+  paint();
+  setInterval(paint, 60_000);
+</script>

@@ -1,26 +1,21 @@
 /*
- * Homepage look (3D homepage, tasks/2026-12-05-3d-homepage-design.md). Homepage only: import it from
- * the homepage, nowhere else. Colours are roles from tokens.css (.surface-home, .home-block--*);
- * no raw hex here.
- *   .home-display          the giant condensed headline (Bricolage Grotesque at 75% width, 800)
+ * Homepage look (tasks/2026-12-05-3d-homepage-design.md, REVISION 2: strict B3 guidelines). Homepage only: import it
+ * from the homepage, nowhere else. Colours are the site's own surface sets in tokens.css (.surface-home and each
+ * .home-block--<beat> map onto day, gold, deep, paper, night, paper-light); no raw colours here.
+ *   .home-display          the big headline: American Typewriter Bold caps, tracking 100 (guidelines p.21 title)
  *   .home-block--<beat>    a beat's colour block: wok, guangdong, tangra, cuisine, voyage, rooms, book
  *   .home-label            nav and labels: body face, sentence case, normal letter spacing (principle 8)
  */
-/* Size-matched fallbacks for the display face (75% width, 800), so the hero headline keeps its lines and height
-   when Bricolage swaps in (CLS). Metrics measured with fontTools: Bricolage at wdth 75 / wght 800 / opsz 96 against
-   Arial Narrow Bold and Arial Bold, over the homepage's headline letters. */
-@font-face { font-family: 'Bricolage Fallback Narrow'; src: local('Arial Narrow Bold'), local('ArialNarrow-Bold'); font-weight: 800; size-adjust: 72%; ascent-override: 129.2%; descent-override: 37.5%; line-gap-override: 0%; }
-@font-face { font-family: 'Bricolage Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'); font-weight: 800; size-adjust: 59%; ascent-override: 157.6%; descent-override: 45.8%; line-gap-override: 0%; }
 
 /* Room at the end of the page for the floating Book button (BookFab.astro); unlayered so it beats site.css's phone
-   dock padding. Ink, so the gap reads as the footer's own. */
+   dock padding. Ink, so the gap reads as the footer's own. Focus and in-page jumps stop clear of the button too. */
 body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
+html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
 @layer components {
   .surface-home {
-    --font-home-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback Narrow', 'Bricolage Fallback', sans-serif;
-    --home-step-display: clamp(4.5rem, 2.088rem + 9.905vw, 11rem);   /* 72 → 176 between 390 and 1440 */
-    --home-step-title: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);     /* 44 → 96  a beat's headline */
+    --home-step-display: var(--step-display-xl);   /* 52 → 140 */
+    --home-step-title: var(--step-display);        /* 44 → 92  a beat's headline */
     background: var(--fp-bg);
     color: var(--fp-fg);
   }
@@ -29,24 +24,24 @@ body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); 
     background: var(--fp-bg);
     color: var(--fp-fg);
   }
-  :is(.home-block--tangra, .home-block--cuisine, .home-block--voyage, .home-block--rooms) {
+  :is(.home-block--tangra, .home-block--voyage) {
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* The title style (p.21). */
   .home-display {
-    font-family: var(--font-home-display);
+    font-family: var(--font-display);
     font-size: var(--home-step-display);
-    font-weight: 800;
-    font-stretch: 75%;
-    line-height: 0.86;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-title);
     text-transform: uppercase;
     color: var(--fp-fg);
     overflow-wrap: break-word;
   }
-  .home-display--title { font-size: var(--home-step-title); line-height: 0.9; }
+  .home-display--title { font-size: var(--home-step-title); }
 
   .home-label {
     font-family: var(--font-body);
@@ -69,7 +64,8 @@ body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); 
   .beat :is(h2, h3) { margin: 0; }
   .beat-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
   .beat-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
-  .beat-quote p { margin: 0; font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); line-height: 1; }
+  /* The one spoken line: Lora Medium Italic (p.20). */
+  .beat-quote p { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); line-height: var(--lh-spoken); }
   .beat-quote footer { margin-top: var(--space-2); font-size: var(--step-small); font-weight: 700; color: var(--fp-label); }
   @media (min-width: 1024px) {
     .beat-in { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8); min-height: min(100svh, 960px); }

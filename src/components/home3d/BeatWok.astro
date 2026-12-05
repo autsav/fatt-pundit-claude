@@ -2,12 +2,14 @@
 /**
  * Beat 1, the wok (hero). The headline, the wok's stage with a real dish beside it, and the essentials strip:
  * each London room's address, today's status, menu and Book, plus the Dubai list (design principle 4).
- * Status fills in on the guest's clock; without JavaScript it points to the rooms' hours below.
+ * Status fills in on the guest's clock (the [data-open-now] painter in index.astro); without JavaScript it points to
+ * the rooms' hours below.
  */
 import { Image } from 'astro:assets';
 import Beat from './Beat.astro';
 import { priceOf, type Branch, type Dish } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
+import { heroLede } from '@/lib/home3d/beats';
 import wokPoster from '@/assets/images/story/p07-the-wok.jpg';
 import prawns from '@/assets/images/dishes/bombay-chilly-prawns.jpg';
 
@@ -17,7 +19,7 @@ const list = listCta(dubai);
 ---
 <Beat id="wok" poster={wokPoster} alt={posterAlt} first>
   <h1 id="wok-title" class="home-display wok-title"><span class="sr-only">Fatt Pundit. </span>Hotter wok! More chilli!</h1>
-  <p class="wok-lede">Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown. In Soho and Covent Garden, and soon Dubai.</p>
+  <p class="wok-lede">{heroLede(rooms, dubai)}</p>
   <div class="essentials" data-essentials data-fab-hide>
     <h2 id="essentials-title" class="home-label">Today in London</h2>
     <ul class="ess-list" aria-labelledby="essentials-title">
@@ -49,21 +51,6 @@ const list = listCta(dubai);
   </figure>
 </Beat>
 
-<script>
-  import { openStatus, statusLine, type Hours } from '@/lib/hours';
-  // Every [data-open-now] on the page (hero strip and room cards), on the restaurant's own clock.
-  const paint = () => {
-    for (const el of document.querySelectorAll<HTMLElement>('[data-open-now]')) {
-      const s = openStatus(JSON.parse(el.dataset.hours!) as Hours, el.dataset.tz!);
-      el.textContent = statusLine('', s);
-      el.classList.toggle('fp-badge--open', s.open);
-      el.classList.toggle('fp-badge--closed', !s.open);
-    }
-  };
-  paint();
-  setInterval(paint, 60_000);
-</script>
-
 <style>
   .wok-title { margin: 0; }
   .wok-lede { margin: var(--space-4) 0 0; max-width: 34ch; font-size: var(--step-body); line-height: 1.4; color: var(--fp-fg-muted); }
@@ -89,9 +76,9 @@ const list = listCta(dubai);
     .ess-acts { justify-self: start; }
   }
   /* Wide screens: the headline leaves room for the essentials on the first screen. */
-  @media (min-width: 1024px) { .wok-title { font-size: clamp(5rem, 7.2vw, 8.5rem); } }
+  @media (min-width: 1024px) { .wok-title { font-size: clamp(3.5rem, 5vw, 6rem); } }
   @media (max-width: 640px) {
-    .wok-title { font-size: clamp(2.75rem, 13vw, 4.5rem); }
+    .wok-title { font-size: clamp(2.25rem, 10vw, 3.25rem); }
     .wok-lede { margin-top: var(--space-3); }
   }
 </style>

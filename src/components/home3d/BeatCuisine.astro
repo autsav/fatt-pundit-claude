@@ -57,13 +57,13 @@ const { dishes, drinks, dessert, rooms } = Astro.props;
   .stack { margin: var(--space-6) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-5); }
   .stack-item { display: grid; gap: var(--space-1); padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule); }
   .stack-item p { margin: 0; }
-  .stack-word { font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem); line-height: 0.92; text-transform: uppercase; overflow-wrap: break-word; }
+  .stack-word { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem); line-height: 1; text-transform: uppercase; overflow-wrap: break-word; }
   .stack-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); font-weight: 700; color: var(--fp-label); }
   .stack-price { font-variant-numeric: tabular-nums; }
   .stack-tag { text-decoration: none; font-size: var(--step-small); border: 1px solid currentColor; padding: 0 0.4em; }
   .stack-desc { font-size: var(--step-small); line-height: 1.4; color: var(--fp-fg-muted); max-width: 40ch; }
   .stack--small { margin-top: var(--space-3); gap: var(--space-3); }
-  .stack--small .stack-word { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); }
+  .stack--small .stack-word { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
   .cuisine-more { display: grid; gap: var(--space-7); margin-top: var(--space-8); }
   .cuisine-more h3 { margin: 0; }
   .cuisine-menus { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-6) 0 0; }

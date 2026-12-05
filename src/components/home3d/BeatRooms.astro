@@ -1,12 +1,13 @@
 ---
 /**
  * Beat 6, the rooms: one card per London room (photo, address, today's status, the week's hours, menu, Book),
- * and Dubai's waiting list. Status uses [data-open-now], filled by the hero's script.
+ * and Dubai's waiting list. Status uses [data-open-now], filled by the painter in index.astro.
  */
 import { Image } from 'astro:assets';
 import Beat from './Beat.astro';
 import { directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
+import { roomsIntro } from '@/lib/home3d/beats';
 import room from '@/assets/images/covent-garden/gallery-01.jpg';
 import sohoFront from '@/assets/images/story/photos/soho-front-77-berwick-street.jpg';
 import cgRoom from '@/assets/images/covent-garden/gallery-05.jpg';
@@ -21,7 +22,7 @@ const list = listCta(dubai);
 ---
 <Beat id="rooms" poster={room} alt="Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall" flip>
   <h2 id="rooms-title" class="home-display home-display--title">Find us</h2>
-  <p class="beat-text">Two rooms in London. Dubai is next.</p>
+  <p class="beat-text">{roomsIntro(rooms, dubai)}</p>
   <ul slot="after" class="wrap room-cards" data-fab-hide>
     {rooms.map((b) => {
       const p = photos[b.id];
@@ -62,7 +63,7 @@ const list = listCta(dubai);
   .room-acts .fp-btn { white-space: normal; text-align: center; max-width: 100%; }
   .room-card p { margin: 0; }
   .room-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .room-name { margin: 0; font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); line-height: 0.95; text-transform: uppercase; }
+  .room-name { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1; text-transform: uppercase; }
   .room-lines { color: var(--fp-fg-muted); }
   .room-hours { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-4); margin: 0; font-size: var(--step-small); font-variant-numeric: tabular-nums; }
   .room-hours dd { margin: 0; }

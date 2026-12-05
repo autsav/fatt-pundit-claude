@@ -1,11 +1,14 @@
 // The built homepage (Task 4): reads dist/index.html, so run `npm run build` first (npm run verify does).
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { BEAT_IDS } from '../../src/lib/home3d/stations';
+import { BEAT_IDS } from '../../src/lib/home3d/beat-ids';
 import { CUISINE_DISH_IDS } from '../../src/lib/home3d/beats';
 import { formatPrice } from '../../src/lib/format';
 import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
+import branches from '../../src/data/branches.json';
+import { chapters } from '../../src/data/story';
+import { heroLede, roomsIntro } from '../../src/lib/home3d/beats';
 
 const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
 const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"');
@@ -16,6 +19,15 @@ const starts = [...html.matchAll(/<section\b[^>]*\bdata-beat="([^"]+)"/g)];
 const lastEnd = html.lastIndexOf('</section>', html.indexOf('</main>')) + '</section>'.length;
 const beats = Object.fromEntries(starts.map((m, i) => [m[1], html.slice(m.index, starts[i + 1]?.index ?? lastEnd)]));
 const attrs = (m: RegExpMatchArray) => m[0];
+// The homepage's stylesheets: every linked /_astro/*.css plus inline <style>.
+const css = [...html.matchAll(/<link\b[^>]*\bhref="(\/_astro\/[^"]+\.css)"/g)]
+  .map((m) => readFileSync(new URL(`../../dist${m[1]}`, import.meta.url), 'utf8'))
+  .concat([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]))
+  .join('\n');
+const rooms = (branches as any[]).filter((b) => b.id === 'soho' || b.id === 'covent-garden').sort((a, b) => a.order - b.order);
+const dubai = (branches as any[]).find((b) => b.id === 'dubai');
+const caption = (id: string) => chapters.flatMap((c) => c.panels).find((p) => p.id === id)!.caption;
+const textOf = (cls: string, from = html) => text(from.match(new RegExp(`<p\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</p>`))?.[1] ?? '').trim();
 
 describe('homepage beats (dist/index.html)', () => {
   it('has the seven beats in order, each a section with its id, an h2 and a poster', () => {
@@ -80,5 +92,30 @@ describe('homepage beats (dist/index.html)', () => {
 
   it('has none of the old scenes', () => {
     expect(html).not.toMatch(/data-doors|data-sweet|class="hero rain"/);
+  });
+
+  // Strict B3 (design REVISION 2): American Typewriter + Lora only, the five brand colours and their tones.
+  it('ships no Bricolage', () => {
+    expect(css.length).toBeGreaterThan(1000);
+    expect(html + css).not.toMatch(/bricolage/i);
+  });
+
+  it('builds the hero lede and rooms intro from branch data', () => {
+    expect(textOf('wok-lede', beats.wok)).toBe(heroLede(rooms, dubai));
+    expect(text(beats.rooms)).toContain(roomsIntro(rooms, dubai));
+  });
+
+  it('takes the voyage lines from the story captions', () => {
+    const v = text(beats.voyage);
+    for (const id of ['p02-packing', 'p05-first-taste']) expect(v, id).toContain(caption(id));
+  });
+
+  it('skips to the hero essentials and has no Index dialog', () => {
+    expect(html).toMatch(/<a\b[^>]*class="skip"[^>]*href="#wok"|<a\b[^>]*href="#wok"[^>]*class="skip"/);
+    expect(html).not.toMatch(/\bdata-index[\s>=]/);
+  });
+
+  it('keeps focused links clear of the floating Book', () => {
+    expect(css).toMatch(/scroll-padding-bottom/);
   });
 });
