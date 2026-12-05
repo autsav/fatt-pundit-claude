@@ -139,17 +139,16 @@ describe('hero: video and band', () => {
     }
   });
 
-  it('follows the band with the full essentials: each address, the week\'s hours and the Dubai list', () => {
-    const ess = outer(hero, /<div\b[^>]*\bdata-essentials\b[^>]*>/);
-    expect(hero.indexOf('data-band')).toBeLessThan(hero.indexOf('data-essentials'));
-    for (const [id, street] of [['soho', '77 Berwick Street'], ['covent-garden', '6 Maiden Lane']]) expect(ess, id).toContain(street);
-    expect(ess.match(/<dl\b/g)?.length ?? 0).toBe(rooms.length);
-    expect(unescape(ess)).toContain(`href="${listCta({ id: 'dubai', shortName: 'Dubai' }).href}"`);
+  it('links each room name in the band to its card in Rooms (address and hours live there only)', () => {
+    expect(hero).not.toContain('data-essentials');
+    for (const b of rooms) {
+      expect(band, b.id).toContain(`href="#room-${b.id}"`);
+      expect(html, b.id).toMatch(new RegExp(`<li\\b[^>]*\\bid="room-${b.id}"`));
+    }
   });
 
-  it('lets the floating Book step aside over the band and the essentials', () => {
+  it('lets the floating Book step aside over the band', () => {
     expect(band).toMatch(/^<div\b[^>]*\bdata-fab-hide\b/);
-    expect(hero).toMatch(/<div\b(?=[^>]*\bdata-essentials\b)(?=[^>]*\bdata-fab-hide\b)[^>]*>/);
   });
 });
 
