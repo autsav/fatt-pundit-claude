@@ -2,7 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { SCENE_IDS } from '../../src/lib/home3d/scene-ids';
-import { CUISINE_DISH_IDS, heroLine, roomsIntro } from '../../src/lib/home3d/beats';
+import { CUISINE_DISH_IDS, heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
+import heroVideo from '../../src/data/hero-video.json';
 import { formatPrice } from '../../src/lib/format';
 import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
@@ -71,6 +72,7 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(scenes.route).toContain(`d="${world.leg1}"`);
     expect(scenes.route).toMatch(/\bdata-ship\b/);
     expect(scenes.route).toMatch(/\bdata-route\b/);
+    expect(scenes.route).toMatch(/href="\/_astro\/world-land-fine\.[^"]+"/);
   });
 });
 
@@ -83,6 +85,14 @@ describe('hero: video and band', () => {
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-1080\.mp4")(?=[^>]*type="video\/mp4")(?=[^>]*media="\(min-width: 768px\)")[^>]*>/);
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-720\.mp4")(?=[^>]*type="video\/mp4")[^>]*>/);
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero\.webm")(?=[^>]*type="video\/webm")[^>]*>/);
+  });
+
+  it('labels the video with what it shows, uses the real poster, and loads only metadata up front', () => {
+    const tag = video.match(/<video\b[^>]*>/)?.[0] ?? '';
+    expect(unescape(tag)).toContain(`aria-label="${heroVideoLabel(heroVideo.edit)}"`);
+    expect(tag).toMatch(/\bposter="\/_astro\/hero-poster\.[^"]+"/);
+    expect(tag).toMatch(/\bpreload="metadata"/);
+    expect(html).toMatch(/<link\b(?=[^>]*rel="preload")(?=[^>]*href="\/_astro\/hero-poster\.[^"]+")(?=[^>]*fetchpriority="high")[^>]*>/);
   });
 
   it('has a visible pause/play button for the video', () => {
@@ -123,6 +133,11 @@ describe('hero: video and band', () => {
 });
 
 describe('homepage content', () => {
+  it('starts the floating Book hidden (the band is the first screen), shown only by its script', () => {
+    expect(html).toMatch(/<a\b(?=[^>]*\bdata-fab\b)(?=[^>]*\bdata-hidden\b)[^>]*>/);
+    expect(css).toMatch(/html\.js[^{]*\.book-fab[^{]*\[data-hidden\]\s*\{[^}]*visibility:\s*hidden/);
+  });
+
   it('keeps a Book control outside every scene (the floating button)', () => {
     let rest = html;
     for (const id of SCENE_IDS) rest = rest.replace(scenes[id], '');

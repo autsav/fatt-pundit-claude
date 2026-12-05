@@ -14,11 +14,12 @@ import { layerOffset, parseFade, type Axis } from '@/lib/home3d/parallax';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Layer = { el: HTMLElement | SVGElement; depth: number; axis: Axis; rest: number; fade?: [number, number]; zoom: number; travel: string; px: number };
+type Layer = { el: HTMLElement | SVGElement; depth: number; axis: Axis; rest: number; fade?: [number, number]; zoom: number; travel: string; travelSm?: string; until: number; px: number };
 type Scene = { stage: Element; layers: Layer[]; route?: SVGPathElement; ship?: SVGGElement; shipAt?: string };
 
 const html = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 599px)'); // data-travel-sm applies here
 const allowed = () => !reduce.matches && html.dataset.motion !== 'paused';
 const num = (v: string | undefined, d: number) => (v !== undefined && v !== '' && Number.isFinite(+v) ? +v : d);
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -35,7 +36,7 @@ function collect(): Scene[] {
     if (section.querySelector('.scene-track') && !pinned) return [];
     const layers = [...section.querySelectorAll<HTMLElement | SVGElement>('[data-depth]')].map((el): Layer => {
       const d = el.dataset;
-      return { el, depth: num(d.depth, 0), axis: d.axis === 'x' ? 'x' : 'y', rest: num(d.rest, pinned ? 1 : 0.5), fade: parseFade(d.fade), zoom: num(d.zoom, 0), travel: d.travel ?? '0', px: 0 };
+      return { el, depth: num(d.depth, 0), axis: d.axis === 'x' ? 'x' : 'y', rest: num(d.rest, pinned ? 1 : 0.5), fade: parseFade(d.fade), zoom: num(d.zoom, 0), travel: d.travel ?? '0', travelSm: d.travelSm, until: num(d.until, 1), px: 0 };
     }).filter((l) => l.depth || l.fade);
     const route = section.querySelector<SVGPathElement>('[data-route]') ?? undefined;
     const ship = section.querySelector<SVGGElement>('[data-ship]') ?? undefined;
@@ -46,20 +47,23 @@ function collect(): Scene[] {
 
 // Travel in px, measured with every transform cleared (ScrollTrigger's refreshInit). "meet": from the inner edge
 // touching the stage's centre line to where the layout put it (the stamps start edge to edge, never overlapping).
+// "out": from just past the nearer side of the window (the stamps slide in from the edges on phones).
 function measure(s: Scene) {
   const stage = s.stage.getBoundingClientRect();
+  const mid = stage.left + stage.width / 2;
   for (const l of s.layers) {
-    if (l.travel === 'meet') {
-      const r = l.el.getBoundingClientRect();
-      const mid = stage.left + stage.width / 2;
-      l.px = ((r.left + r.width / 2 < mid ? r.right : r.left) - mid) / (l.depth || 1);
-    } else l.px = (num(l.travel, 0) / 100) * (l.axis === 'x' ? innerWidth : innerHeight);
+    const travel = (narrow.matches && l.travelSm) || l.travel;
+    const r = l.el.getBoundingClientRect();
+    const left = r.left + r.width / 2 < mid;
+    if (travel === 'meet') l.px = ((left ? r.right : r.left) - mid) / (l.depth || 1);
+    else if (travel === 'out') l.px = (left ? r.right : r.left - document.documentElement.clientWidth) / (l.depth || 1);
+    else l.px = (num(travel, 0) / 100) * (l.axis === 'x' ? innerWidth : innerHeight);
   }
 }
 
 function apply(s: Scene, p: number) {
   for (const l of s.layers) {
-    const o = layerOffset(p, l.depth, l.px, l);
+    const o = layerOffset(Math.min(1, p / l.until), l.depth, l.px, l);
     l.el.style.transform = `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0)${o.scale === 1 ? '' : ` scale(${o.scale.toFixed(4)})`}`;
     if (l.fade) l.el.style.opacity = o.opacity.toFixed(3);
   }

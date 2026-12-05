@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import branchesJson from '../../src/data/branches.json';
 import dishesJson from '../../src/data/dishes.json';
-import { getHomeBeats, heroLine, roomsIntro, CUISINE_DISH_IDS, DRINK_IDS, DESSERT_ID } from '../../src/lib/home3d/beats';
+import heroVideo from '../../src/data/hero-video.json';
+import { getHomeBeats, heroLine, heroVideoLabel, roomsIntro, CUISINE_DISH_IDS, DRINK_IDS, DESSERT_ID } from '../../src/lib/home3d/beats';
 
 // Real data, same lookup semantics as site-data (astro:content cannot run under vitest).
 const load = {
@@ -42,5 +43,11 @@ describe('home3d beats', () => {
     expect(roomsIntro([room('Soho'), room('Covent Garden')], room('Dubai', 'Dubai'))).toBe('Two rooms in London. Dubai is next.');
     expect(roomsIntro([room('A'), room('B'), room('C')], room('Doha'))).toBe('Three rooms in London. Doha is next.');
     expect(roomsIntro([room('A', 'Leeds')], room('Doha'))).toBe('One room in Leeds. Doha is next.');
+  });
+  it('labels the hero video with its clips, in edit order', () => {
+    expect(heroVideoLabel(heroVideo.edit)).toBe(
+      'Silent video: Lamb chops over the fire, chilli prawns, momos, guava chilli sour, Manchurian chicken, Hakka noodles, saffron chai and a sizzling brownie',
+    );
+    expect(() => heroVideoLabel({ order: ['99-new'] })).toThrow(/99-new/);
   });
 });

@@ -16,8 +16,8 @@ import BookFab from '../components/home3d/BookFab.astro';
 import { getBranches } from '../lib/site-data';
 import { getHomeBeats } from '../lib/home3d/beats';
 import { chapters, type Panel } from '../data/story';
-// Stand-in poster until the hero video's own first frame is exported (Task 7 ruling).
-import posterArt from '../assets/images/dishes/momo-chicken.jpg';
+// The hero video's poster (its opening frame): the LCP image, so preloaded with high priority.
+import posterArt from '../assets/images/home3d/hero-poster.jpg';
 import '../styles/home3d.css';
 
 const branches = await getBranches();

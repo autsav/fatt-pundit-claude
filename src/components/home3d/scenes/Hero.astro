@@ -10,7 +10,8 @@ import ParallaxScene from '../ParallaxScene.astro';
 import Namemark from '../../site/Namemark.astro';
 import { directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
-import { heroLine } from '@/lib/home3d/beats';
+import { heroLine, heroVideoLabel } from '@/lib/home3d/beats';
+import heroVideo from '@/data/hero-video.json';
 
 /** `poster`: the video's poster URL (index.astro builds it, so the page can preload it in <head>). */
 interface Props { rooms: Branch[]; dubai: Branch; poster: string }
@@ -20,8 +21,8 @@ const list = listCta(dubai);
 <ParallaxScene id="hero">
   <div class="hero-first">
     <div class="hero-video" data-video-box>
-      <video id="hero-video" muted playsinline loop autoplay preload="auto" poster={poster}
-        aria-label="Silent video: Fatt Pundit dishes and drinks, from the wok and the bar">
+      <video id="hero-video" muted playsinline loop autoplay preload="metadata" poster={poster}
+        aria-label={heroVideoLabel(heroVideo.edit)}>
         <source src="/video/hero-1080.mp4" type="video/mp4" media="(min-width: 768px)" />
         <source src="/video/hero-720.mp4" type="video/mp4" />
         <source src="/video/hero.webm" type="video/webm" />

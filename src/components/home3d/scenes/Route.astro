@@ -10,7 +10,8 @@ import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import type { Panel } from '@/data/story';
 import world from '@/data/world-route.json';
-import landUrl from '@/assets/images/brand/world-land.svg?url';
+// The brand land map's coastline with fine engraving strokes (derived from brand/world-land.svg, same path).
+import landUrl from '@/assets/images/home3d/world-land-fine.svg?url';
 import shipArt from '@/assets/images/brand/ship.png';
 import mountainsB from '@/assets/images/brand/mountains-b.png';
 import mountainsC from '@/assets/images/brand/mountains-c.png';
@@ -38,26 +39,27 @@ const punditSaid = p.taste.bubbles?.[0];
       </div>
     </div>
     <div class="route-map" aria-hidden="true">
-      {/* The leg, framed; its right edge is the art's (x 1295), so a wide window extends the map west, never into blank. */}
-      <svg viewBox="880 690 415 300" preserveAspectRatio="xMaxYMid meet" focusable="false">
+      {/* The leg, framed; its right edge is the art's (x 1295), so a wide window extends the map west, never into blank.
+          Labels sit on clear paper beside their pins, clear of the ship at either end, the coast and the route. */}
+      <svg viewBox="880 600 415 390" preserveAspectRatio="xMaxYMid meet" focusable="false">
         <g data-depth="0.25" data-travel="6">
           <image href={landUrl} width={world.w} height={world.h} />
           <path class="route-dots" d={world.leg1} />
           <path class="route-drawn" d={world.leg1} pathLength="1" data-route />
           <circle class="route-pin" cx={cx} cy={cy} r="6" />
           <circle class="route-pin" cx={kx} cy={ky} r="6" />
-          <text class="route-name" x={cx - 14} y={cy - 16} text-anchor="end">Guangdong</text>
-          <text class="route-name" x={kx + 12} y={ky + 30}>Calcutta</text>
+          <text class="route-name" x={cx} y={cy - 56} text-anchor="middle">Guangdong</text>
+          <text class="route-name" x={kx + 34} y={ky - 18}>Calcutta</text>
           <g data-ship transform={`translate(${kx} ${ky})`}>
-            <image href={ship.src} x="-34" y="-58" width="68" height="66" />
+            <image href={ship.src} x="-28" y="-50" width="56" height="54" />
           </g>
         </g>
         <g data-depth="0.6" data-travel="10">
-          <image href={mB.src} x="905" y="640" width="130" height="76" />
-          <image href={mC.src} x="1050" y="660" width="90" height="45" />
+          <image href={mB.src} x="900" y="600" width="130" height="76" />
+          <image href={mC.src} x="1030" y="610" width="90" height="45" />
         </g>
         <g data-depth="1" data-travel="16">
-          <image href={compass.src} x="930" y="896" width="46" height="64" />
+          <image href={compass.src} x="915" y="890" width="46" height="64" />
         </g>
       </svg>
     </div>
@@ -102,7 +104,7 @@ const punditSaid = p.taste.bubbles?.[0];
   .route-drawn { fill: none; stroke: var(--color-tiger); stroke-width: 5; stroke-linecap: round; }
   .route-pin { fill: var(--color-paper-light); stroke: var(--color-tiger); stroke-width: 3; }
   .route-name {
-    font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase;
+    font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase;
     fill: var(--color-ink); stroke: var(--color-paper-light); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round;
   }
 

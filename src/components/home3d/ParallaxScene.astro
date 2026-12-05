@@ -4,6 +4,8 @@
  * marked with data attributes, read by parallax-runtime.ts and placed by layerOffset (src/lib/home3d/parallax.ts):
  *   data-depth="0..1"   how far it travels (0 still, 1 the full travel)
  *   data-travel="12"    the full travel in vw (axis x) or vh (axis y); "meet": from touching the stage's centre line (x)
+ *   data-travel-sm="out"  the travel under 600px wide; "out": from just past the nearer window edge (x)
+ *   data-until="0.6"    arrives (progress 1 for this layer) at this share of the scene's progress
  *   data-axis="x|y"     default y
  *   data-rest="0..1"    progress at which it sits where the layout put it (default: 1 pinned, 0.5 otherwise)
  *   data-fade="in,out"  fully shown from in to out
