@@ -71,6 +71,8 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 37 | Newsletter tool (form address) | Footer sign-up, hidden until set | N |
 | 38 | Analytics domain for Plausible | Booking and menu tracking | M |
 | 39 | Brand owner OK for real-object colours (blue-and-white plates, Westminster street sign) | Covent Garden plate wall, Soho hero | N |
+| 63 | Sign off the homepage rebrand look: display font Bricolage Grotesque (condensed, heavy caps) and a colour per section — tiger (hero), gold (Guangdong), lantern red #a3221e (Tangra), jade #1e5a48 (the cuisine), harbour #2f4a5a (the voyage), ink (the rooms), sand (Book), with gold-bright #f3d38e for small words on the three new colours. Lantern red, jade and harbour are outside the B3 guidelines' five colours | Homepage only (`src/styles/tokens.css`, `src/styles/home3d.css`) | H |
+| 64 | Display font web licence: Bricolage Grotesque is SIL Open Font Licence 1.1 (free for web, self-hosted from `@fontsource-variable/bricolage-grotesque`). Nothing to buy; confirm the owner is happy to use an open-licence face | Homepage display type | L |
 | 46 | Approve a professional photo and short-film shoot (list in `docs/redesign/phase7/premium-plan.md` §3.1), or supply existing professional photos | Every page's first screen, branch rooms, What to order, groups (Phase 7) | H |
 
 ### Phase 7 (premium plan)

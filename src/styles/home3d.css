@@ -1,0 +1,50 @@
+/*
+ * Homepage look (3D homepage, tasks/2026-12-05-3d-homepage-design.md). Homepage only: import it from
+ * the homepage, nowhere else. Colours are roles from tokens.css (.surface-home, .home-block--*);
+ * no raw hex here.
+ *   .home-display          the giant condensed headline (Bricolage Grotesque at 75% width, 800)
+ *   .home-block--<beat>    a beat's colour block: wok, guangdong, tangra, cuisine, voyage, rooms, book
+ *   .home-label            nav and labels: body face, sentence case, normal letter spacing (principle 8)
+ */
+@layer components {
+  .surface-home {
+    --font-home-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+    --home-step-display: clamp(4.5rem, 2.088rem + 9.905vw, 11rem);   /* 72 → 176 between 390 and 1440 */
+    --home-step-title: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);     /* 44 → 96  a beat's headline */
+    background: var(--fp-bg);
+    color: var(--fp-fg);
+  }
+
+  :is(.home-block--wok, .home-block--guangdong, .home-block--tangra, .home-block--cuisine, .home-block--voyage, .home-block--rooms, .home-block--book) {
+    background: var(--fp-bg);
+    color: var(--fp-fg);
+  }
+  :is(.home-block--tangra, .home-block--cuisine, .home-block--voyage, .home-block--rooms) {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .home-display {
+    font-family: var(--font-home-display);
+    font-size: var(--home-step-display);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: var(--fp-fg);
+    overflow-wrap: break-word;
+  }
+  .home-display--title { font-size: var(--home-step-title); line-height: 0.9; }
+
+  .home-label {
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: 700;
+    line-height: var(--lh-small);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--fp-label);
+  }
+}

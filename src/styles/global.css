@@ -2,6 +2,9 @@
 /* Phase 3 design system: foundation + semantic surface tokens (docs/redesign/phase3/design-system.md). */
 @import './tokens.css';
 @import './components.css';
+/* Homepage display face: Bricolage Grotesque (SIL OFL 1.1), variable weight 200–800 and width 75–100%.
+   Only home3d.css names this family, so no other page downloads the file. */
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
 
 /*
  * Brand tokens — Fatt Pundit Branding Guidelines, B3 Designers, Aug 2026 (p.18, p.20–21).

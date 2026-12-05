@@ -115,7 +115,8 @@
      get the night set too, so system components work inside them before those pages are redone.
      Objects (tickets, tags, postcards) are paper, so their insides use the paper sets. */
   :root,
-  .surface-day {
+  .surface-day,
+  .home-block--book {
     --fp-bg: var(--color-sand);
     --fp-fg: var(--color-ink);
     --fp-fg-muted: #4d463e;            /* ink 80% on sand */
@@ -210,6 +211,7 @@
   /* Night: the evening sections. Legacy dark containers keep their old focus-ring rule (lesson 55):
      tokens are set on surfaces, never on a control that happens to wear the colour. */
   .surface-night,
+  .home-block--rooms,
   :is(.ink, .bar, .foot, .bg-ink, .bar-dark, .tonight, .rail, .voyage, .rain, .arrival, .doors, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
     --fp-bg: var(--color-ink);
     --fp-fg: var(--color-sand);
@@ -272,6 +274,7 @@
 
   /* Gold: rare (the doors' field, tickets). Tiger can't sit on gold, so the action turns ink. */
   .surface-gold,
+  .home-block--guangdong,
   :is(.gold-bg, .bg-gold, .voyage-ticket):not(a, button, input, label) {
     --fp-bg: var(--color-gold);
     --fp-fg: var(--color-ink-deep);
@@ -299,6 +302,91 @@
     --fp-info: var(--color-ink-deep);
     --fp-shadow: rgb(26 23 20 / 0.35);
     --fp-lift-object: var(--lift-2);
+  }
+
+  /* ---- Homepage (rebrand look; client sign-off pending, docs/CLIENT-INPUTS.md) ----------------
+     Homepage only: nothing else wears these classes. .surface-home is the page and the wok hero
+     (a tiger field); each beat is a colour block (.home-block--*, painted in home3d.css) with its own
+     role set. Guangdong, rooms and book reuse gold, night and day above. The three new hues grow from
+     the brand: lantern red (tiger, deeper and redder), jade (the Indo-Chinese kitchen's other colour),
+     harbour (slate, deepened). On them small words go paper, gold-bright (#f3d38e: gold lifted) or a
+     tint of the field; the action is gold-bright with ink-deep, since tiger can't sit on them. */
+  .surface-home,
+  .home-block--wok {
+    --fp-bg: var(--color-tiger);
+    --fp-fg: var(--color-ink-deep);
+    --fp-fg-muted: #3b1a12;            /* ember: ink-deep warmed by tiger, 4.75 on tiger (ink is 4.4) */
+    --fp-label: var(--color-ink-deep);
+    --fp-accent: var(--color-ink-deep);
+    --fp-link: var(--color-ink-deep);
+    --fp-link-hover: #3b1a12;
+    --fp-rule: #a4412c;                /* tiger + 35% ink-deep, decorative */
+    --fp-rule-strong: var(--color-ink-deep);
+    --fp-control: var(--color-ink-deep);
+    --fp-field-bg: var(--color-paper-light);
+    --fp-field-fg: var(--color-ink);
+    --fp-selected-bg: var(--color-ink-deep);
+    --fp-selected-fg: var(--color-tiger);
+    --fp-invert-bg: var(--color-ink-deep);
+    --fp-invert-fg: var(--color-paper);
+    --fp-action-bg: var(--color-ink-deep);
+    --fp-action-fg: var(--color-paper);
+    --fp-hover-tint: #f27256;          /* tiger + 14% paper-light: lighter, so dark text gains */
+    --fp-ring: var(--color-ink-deep);
+    --fp-error: var(--color-ink-deep);
+    --fp-success: var(--color-ink-deep);
+    --fp-warning: var(--color-ink-deep);
+    --fp-info: var(--color-ink-deep);
+    --fp-shadow: rgb(26 23 20 / 0.35);
+    --fp-lift-object: var(--lift-2);
+  }
+
+  /* Tangra: lantern red, the street at dusk. */
+  .home-block--tangra {
+    --fp-bg: #a3221e;
+    --fp-fg: var(--color-paper); --fp-fg-muted: #f0c9bd; --fp-label: #f3d38e; --fp-accent: #f3d38e;
+    --fp-link: var(--color-paper); --fp-link-hover: #f3d38e;
+    --fp-rule: #c06459; --fp-rule-strong: var(--color-paper); --fp-control: var(--color-paper);
+    --fp-field-bg: #651d1a; --fp-field-fg: var(--color-paper);
+    --fp-selected-bg: var(--color-paper); --fp-selected-fg: #651d1a;
+    --fp-invert-bg: var(--color-paper); --fp-invert-fg: #a3221e;
+    --fp-action-bg: #f3d38e; --fp-action-fg: var(--color-ink-deep);
+    --fp-hover-tint: #90201d;          /* + 14% ink-deep: darker, so light text gains */
+    --fp-ring: #f3d38e;
+    --fp-error: #f3d38e; --fp-success: var(--color-paper); --fp-warning: #f3d38e; --fp-info: var(--color-paper);
+    --fp-shadow: rgb(0 0 0 / 0.4); --fp-lift-object: var(--lift-3);
+  }
+
+  /* The cuisine: jade, so the dishes' reds and browns jump. */
+  .home-block--cuisine {
+    --fp-bg: #1e5a48;
+    --fp-fg: var(--color-paper); --fp-fg-muted: #c3dccf; --fp-label: #f3d38e; --fp-accent: #f3d38e;
+    --fp-link: var(--color-paper); --fp-link-hover: #f3d38e;
+    --fp-rule: #618b7d; --fp-rule-strong: var(--color-paper); --fp-control: var(--color-paper);
+    --fp-field-bg: #1c3c31; --fp-field-fg: var(--color-paper);
+    --fp-selected-bg: var(--color-paper); --fp-selected-fg: #1c3c31;
+    --fp-invert-bg: var(--color-paper); --fp-invert-fg: #1e5a48;
+    --fp-action-bg: #f3d38e; --fp-action-fg: var(--color-ink-deep);
+    --fp-hover-tint: #1d5141;
+    --fp-ring: #f3d38e;
+    --fp-error: #f3d38e; --fp-success: var(--color-paper); --fp-warning: #f3d38e; --fp-info: var(--color-paper);
+    --fp-shadow: rgb(0 0 0 / 0.4); --fp-lift-object: var(--lift-3);
+  }
+
+  /* The voyage: harbour, slate deepened to sea at night. */
+  .home-block--voyage {
+    --fp-bg: #2f4a5a;
+    --fp-fg: var(--color-paper); --fp-fg-muted: #c9d6dd; --fp-label: #f3d38e; --fp-accent: #f3d38e;
+    --fp-link: var(--color-paper); --fp-link-hover: #f3d38e;
+    --fp-rule: #6d8088; --fp-rule-strong: var(--color-paper); --fp-control: var(--color-paper);
+    --fp-field-bg: #26333b; --fp-field-fg: var(--color-paper);
+    --fp-selected-bg: var(--color-paper); --fp-selected-fg: #26333b;
+    --fp-invert-bg: var(--color-paper); --fp-invert-fg: #2f4a5a;
+    --fp-action-bg: #f3d38e; --fp-action-fg: var(--color-ink-deep);
+    --fp-hover-tint: #2c4350;
+    --fp-ring: #f3d38e;
+    --fp-error: #f3d38e; --fp-success: var(--color-paper); --fp-warning: #f3d38e; --fp-info: var(--color-paper);
+    --fp-shadow: rgb(0 0 0 / 0.4); --fp-lift-object: var(--lift-3);
   }
 
   /* Surface classes also paint. (Legacy containers paint themselves.) */
