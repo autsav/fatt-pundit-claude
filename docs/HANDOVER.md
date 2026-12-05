@@ -71,6 +71,14 @@ Rules that keep scrolling smooth (details in `tasks/lessons.md`):
 - Detailed vector art that zooms is shipped as a picture.
 - Rain and steam start after the page is idle and halve their frame rate on slow phones.
 
+## Homepage
+
+Six full-screen scroll scenes in `src/components/home3d/scenes/`: Hero (video), Cuisine, Rooms, Route, Stamps, Book. Copy and ids live in `src/lib/home3d/beats.ts`; each scene sits in `ParallaxScene.astro`; page is `src/pages/index.astro`.
+
+- **Hero video:** `npm run video:hero` re-cuts and encodes `public/video/` from the raw clips in `assets/hero-clips/`. That folder is NOT in git: keep a backup. `src/data/hero-video.json` lists the clips in order, each with a `dishId` (the video label comes from it); `npm run validate:data` checks it.
+- **Add a parallax layer:** give any element in a scene `data-depth` (0 still, 1 full travel), `data-travel` (px; `data-travel-sm` on phones) and optionally `data-fade="in,out"` (scroll progress 0..1). Maths in `src/lib/home3d/parallax.ts`, runtime in `src/components/home3d/parallax-runtime.ts`. Reduced motion shows the static layout.
+- **Budget:** the home page has its own, looser budget (video and parallax) in `scripts/perf-budget.mjs` (`BUDGETS['/']`).
+
 ## Hosting
 
 The site is hosted on **Vercel**, deploying from `main`. `vercel.json` sets a one-year cache on built files, basic security headers and a report-only Content-Security-Policy. `public/_headers` holds the same rules for Cloudflare Pages or Netlify; Vercel ignores it, so change both together. Build command `npm run build`, output folder `dist`.

@@ -18,7 +18,8 @@ Astro 7 + React islands + Tailwind 4, TypeScript strict. Copy the named pattern 
 - `Base.astro` (head, header, footer, analytics) and `InfoPage.astro` (text pages: summary, contents, questions).
 
 ## src/components
-- `scenes/`: home story scenes. Static scene: copy `GateBoard.astro`; small React island: copy `OpenNowPill.tsx`.
+- `home3d/`: the homepage. `scenes/` (Hero video, Cuisine, Rooms, Route, Stamps, Book), `ParallaxScene.astro` (shell: copy for a new scene), `parallax-runtime.ts`, `BookFab.astro`.
+- `scenes/`: leftover scene pieces. Small React island: copy `OpenNowPill.tsx`.
 - `branch/`: branch-page pieces. Copy `VisitStrip.astro` (static) or `BranchArrival.tsx` (island).
 - `site/`: shared chrome (SiteHeader, SiteFooter, BookDrawer, ChapterRail, NextStep). Copy `NextStep.astro`.
 - `story/`: `StoryComic.astro` for /our-story/ (data from `src/data/story.ts`).
@@ -26,6 +27,7 @@ Astro 7 + React islands + Tailwind 4, TypeScript strict. Copy the named pattern 
 
 ## src/lib
 - Pure TS helpers. Copy `format.ts` for a small helper, `hours.ts` for anything with tests (tested by `scripts/test-hours.ts`).
+- `home3d/`: `beats.ts` (homepage copy/data), `parallax.ts` (pure layer maths, tested), `scene-ids.ts` (scene ids).
 - `site-data.ts`: the only way pages read branches/dishes/menus/prices/hours. Add accessors here.
 - `booking.ts` (drawer + desk), `motion-tokens.ts` + `reveal.ts` (motion language: `docs/MOTION.md`), `contrast.ts`, `dialog.ts`, `clock.ts`, `specials.ts`.
 
