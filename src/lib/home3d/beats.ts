@@ -61,11 +61,12 @@ export const roomsIntro = (rooms: Named[], next: Named) =>
  * src/data/hero-video.json; scripts/validate-data.mjs fails the build on an unknown id). `name` looks a dish up.
  * Semicolons, because some names hold a comma ("Lamb chops, black bean dust").
  */
-export const heroVideoLabel = (video: { clips: { id: string; dishId: string }[]; edit: { order: string[] } }, name: (dishId: string) => string) =>
-  `Silent video of dishes and drinks: ${video.edit.order
+/** A clip names its dish (dishes.json), or carries its own `label` when it shows no one dish (a shared table). */
+export const heroVideoLabel = (video: { clips: { id: string; dishId?: string; label?: string }[]; edit: { order: string[] } }, name: (dishId: string) => string) =>
+  `Silent film of dishes: ${video.edit.order
     .map((id) => {
       const c = video.clips.find((x) => x.id === id);
       if (!c) throw new Error(`hero video: clip ${id} in edit.order is not in clips (src/data/hero-video.json)`);
-      return name(c.dishId);
+      return c.dishId ? name(c.dishId) : (c.label ?? c.id);
     })
     .join('; ')}.`;

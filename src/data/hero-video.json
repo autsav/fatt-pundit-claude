@@ -1,105 +1,143 @@
 {
   "clips": [
     {
-      "id": "01-momo",
-      "dishId": "momo-chicken",
-      "file": "01-momo.mp4",
-      "sourcePhoto": "src/assets/images/dishes/momo-chicken.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "da895e84-56fb-4e04-a30b-e417dd877dee",
-      "prompt": "Steam rises from the momos, slow push-in.",
+      "id": "01-spinach",
+      "dishId": "crackling-spinach",
+      "file": "v2/01-spinach.mp4",
+      "sourcePhoto": "src/assets/images/dishes/crackling-spinach.jpg",
+      "tool": "magi_2",
+      "jobId": "d7afc435-0351-4a70-8a03-cf054b69af8f",
+      "prompt": "Slow macro push-in, pomegranate glistens.",
       "generatedAt": "2026-12-05",
-      "seconds": 5.04
+      "seconds": 4,
+      "hold": 3.2
     },
     {
-      "id": "02-prawns",
+      "id": "02-sesame",
+      "dishId": "sticky-sesame-vegetables",
+      "file": "v2/02-sesame.mp4",
+      "sourcePhoto": "assets/images/sticky.jpg",
+      "tool": "magi_2",
+      "jobId": "5a99d0b9-a621-44e6-9098-c3584a97fcaf",
+      "prompt": "Slow orbit, sticky glaze and sesame catch the light.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "03-honey-duck",
+      "dishId": "szechuan-honey-duck",
+      "file": "v2/03-honey-duck.mp4",
+      "sourcePhoto": "assets/images/szechuan_honey_duck_new.jpg",
+      "tool": "magi_2",
+      "jobId": "134a6b75-69bb-4e7a-8c2d-73867785d820",
+      "prompt": "Dolly in, steam curls from the steamer, glaze glistens.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "04-venison",
+      "dishId": "shredded-chilly-venison",
+      "file": "v2/04-venison.mp4",
+      "sourcePhoto": "assets/images/shredded_venison_new.jpg",
+      "tool": "magi_2",
+      "jobId": "9ed1443f-2d21-44e5-872e-ca16234ee181",
+      "prompt": "Lateral slide through rising steam.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "05-monkfish",
+      "dishId": "malabar-monkfish-curry",
+      "file": "v2/05-monkfish.mp4",
+      "sourcePhoto": "assets/images/malabar curry.jpg",
+      "tool": "magi_2",
+      "jobId": "2f06acbd-6b8f-4787-ba1f-9390fed63c26",
+      "prompt": "Overhead drift, curry surface ripples.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "06-rabbit",
+      "dishId": "rabbit-wontons",
+      "file": "v2/06-rabbit.mp4",
+      "sourcePhoto": "assets/images/rabbit.jpg",
+      "tool": "magi_2",
+      "jobId": "2d6630e4-84c8-4594-a35f-657c04e5a329",
+      "prompt": "Macro push-in, sauce glistens.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "07-crab",
+      "dishId": "crunchy-pepper-crab",
+      "file": "v2/07-crab.mp4",
+      "sourcePhoto": "assets/images/crab65.jpg",
+      "tool": "magi_2",
+      "jobId": "734bf72f-fb79-4067-b243-ae55f129509a",
+      "prompt": "Plate presented toward camera.",
+      "generatedAt": "2026-12-05",
+      "seconds": 4
+    },
+    {
+      "id": "08-prawns",
       "dishId": "bombay-chilly-prawns",
-      "file": "02-prawns.mp4",
-      "sourcePhoto": "src/assets/images/dishes/bombay-chilly-prawns.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "a64f8693-7896-4f86-955b-5f7fd2be5d4d",
-      "prompt": "Chopsticks lift a chilli prawn, steam.",
+      "file": "v2/08-prawns.mp4",
+      "sourcePhoto": "assets/images/prawns.jpg",
+      "tool": "magi_2",
+      "jobId": "adee7ac4-7827-4dfc-8372-667c9e406818",
+      "prompt": "Chopsticks lift a glazed prawn in slow motion.",
       "generatedAt": "2026-12-05",
-      "seconds": 5.04
+      "seconds": 4
     },
     {
-      "id": "03-noodles",
-      "dishId": "vegetable-hakka-noodles",
-      "file": "03-noodles.mp4",
-      "sourcePhoto": "src/assets/images/dishes/vegetable-hakka-noodles.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "454e575f-4c83-4c5f-bb77-31f620f2fae1",
-      "prompt": "Steam over Hakka noodles, slow push-in.",
-      "generatedAt": "2026-12-05",
-      "seconds": 5.04
-    },
-    {
-      "id": "04-lamb",
+      "id": "09-lamb",
       "dishId": "lamb-chops-black-bean-dust",
-      "file": "04-lamb.mp4",
-      "sourcePhoto": "src/assets/images/dishes/lamb-chops-black-bean-dust.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "33a98f26-ce73-4ada-abc3-ca4c7ad27b6d",
-      "prompt": "Lamb chop over fire, embers.",
+      "file": "v2/09-lamb.mp4",
+      "sourcePhoto": "assets/images/lambchop.jpg",
+      "tool": "magi_2",
+      "jobId": "76296739-f2af-4cf4-9434-25e3caecd10e",
+      "prompt": "Push-in, tandoor glow and smoke.",
       "generatedAt": "2026-12-05",
-      "seconds": 5.04
+      "seconds": 4
     },
     {
-      "id": "05-manchurian",
-      "dishId": "manchurian-chicken",
-      "file": "05-manchurian.mp4",
-      "sourcePhoto": "src/assets/images/dishes/manchurian-chicken.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "c16f4aed-5234-4f4c-963a-62aec9abcdc3",
-      "prompt": "Glaze glistens, wisp of steam.",
-      "generatedAt": "2026-12-05",
-      "seconds": 5.04
-    },
-    {
-      "id": "06-brownie",
+      "id": "10-brownie",
       "dishId": "snowflake-gelato-sizzling-brownie",
-      "file": "06-brownie.mp4",
-      "sourcePhoto": "src/assets/images/dishes/sizzling-brownie.jpg",
-      "tool": "seedance_2_5",
-      "jobId": "4e49595e-0848-4e5e-89cf-0665d7e4ba89",
-      "prompt": "Chocolate pour on gelato, sizzling skillet.",
+      "file": "v2/10-brownie.mp4",
+      "sourcePhoto": "assets/images/brownie.jpg",
+      "tool": "magi_2",
+      "jobId": "82776fc1-0af2-40be-9625-ae7839e4a898",
+      "prompt": "Chocolate pours, the skillet sizzles and steams.",
       "generatedAt": "2026-12-05",
-      "seconds": 5.04
+      "seconds": 4,
+      "hold": 3.2
     },
     {
-      "id": "07-guava-sour",
-      "dishId": "guava-chilli-sour",
-      "file": "07-guava-sour.mp4",
-      "sourcePhoto": "assets/images/drinks/c775b9ff-3062-437f-83bd-f95f4593a671.JPEG",
-      "tool": "seedance_2_5",
-      "jobId": "10f6ab20-4021-4f9a-81fd-f93021f0b8bc",
-      "prompt": "Hand lifts the guava chilli sour.",
+      "id": "11-table",
+      "label": "a shared table",
+      "file": "v2/11-table.mp4",
+      "sourcePhoto": "assets/images/group pic.jpg",
+      "tool": "magi_2",
+      "jobId": "62668ef8-d296-4890-8b48-fb57b17fd8ae",
+      "prompt": "Overhead glide across a shared table.",
       "generatedAt": "2026-12-05",
-      "seconds": 5.04
-    },
-    {
-      "id": "08-chai",
-      "dishId": "saffron-masala-tea",
-      "file": "08-chai.mp4",
-      "sourcePhoto": "assets/images/drinks/fd77c090-f9ec-42ea-b680-495011695547.JPEG",
-      "tool": "seedance_2_5",
-      "jobId": "a5abaeeb-aa4f-4143-872a-51e4dd020e8a",
-      "prompt": "Steam over saffron masala chai.",
-      "generatedAt": "2026-12-05",
-      "seconds": 5.04
+      "seconds": 4
     }
   ],
   "edit": {
     "order": [
-      "04-lamb",
-      "02-prawns",
-      "01-momo",
-      "07-guava-sour",
-      "05-manchurian",
-      "03-noodles",
-      "08-chai",
-      "06-brownie"
+      "01-spinach",
+      "09-lamb",
+      "08-prawns",
+      "03-honey-duck",
+      "04-venison",
+      "07-crab",
+      "05-monkfish",
+      "06-rabbit",
+      "02-sesame",
+      "11-table",
+      "10-brownie"
     ],
-    "totalSeconds": 18.4
+    "totalSeconds": 29.8
   }
 }

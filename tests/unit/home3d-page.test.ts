@@ -102,15 +102,15 @@ describe('hero: video and band', () => {
   it('keeps a working pause without JavaScript: native controls in the HTML, removed by the inline script', () => {
     expect(video.match(/<video\b[^>]*>/)?.[0]).toMatch(/\bcontrols\b/);
     expect(hero).toMatch(/v\.controls = false; v\.removeAttribute\('controls'\)/);
-    expect(css).toMatch(/html:not\(\.js\)[^{]*\.band-toggle[^{]*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/html:not\(\.js\)[^{]*\.video-toggle[^{]*\{[^}]*display:\s*none/);
   });
 
-  it('has a visible pause/play button for the video', () => {
-    expect(hero).toMatch(/<button\b[^>]*\bdata-video-toggle\b[^>]*>\s*Pause video\s*<\/button>/);
+  it('has a visible, labelled pause/play button on the film', () => {
+    expect(video).toMatch(/<button\b(?=[^>]*\bdata-video-toggle\b)(?=[^>]*aria-label="Pause video")[^>]*>/);
   });
 
-  it('puts the video button right after the line in the DOM (focus order = visual order)', () => {
-    const what = band.indexOf('band-what'), toggle = band.indexOf('data-video-toggle'), list = band.indexOf('band-rooms');
+  it('puts the video button right after the title line in the DOM (focus order = visual order)', () => {
+    const what = hero.indexOf('band-what'), toggle = hero.indexOf('data-video-toggle'), list = hero.indexOf('band-rooms');
     expect(what).toBeGreaterThan(-1);
     expect(toggle).toBeGreaterThan(what);
     expect(toggle).toBeLessThan(list);
@@ -120,17 +120,17 @@ describe('hero: video and band', () => {
     expect(hero).toMatch(/navigator\.connection[\s\S]{0,40}saveData/);
   });
 
-  it('lays no text on the video: the band is a sibling of the video box, and the box holds only the video', () => {
+  it('titles the film like a title sequence (namemark and line over a scrim); the band is a sibling after it', () => {
     expect(video).not.toBe('');
     expect(band).not.toBe('');
     expect(video).not.toContain('data-band');
-    expect(text(video).trim()).toBe('');
+    expect(css).toMatch(/\.hero-video[^{]*::?after\s*\{[^}]*linear-gradient/);
   });
 
-  it('says what Fatt Pundit is in the band: namemark, the one line, open-now per room, Menu and Book', () => {
-    expect(band).toMatch(/<h1\b[^>]*>[\s\S]*class="namemark[\s\S]*<\/h1>/);
-    expect(band).toMatch(/role="img"[^>]*aria-label="Fatt Pundit"|aria-label="Fatt Pundit"[^>]*role="img"/);
-    expect(textOf('band-what', band)).toBe(heroLine(rooms));
+  it('says what Fatt Pundit is on the film, and gives each room open-now, Menu and Book in the band', () => {
+    expect(video).toMatch(/<h1\b[^>]*>[\s\S]*class="namemark[\s\S]*<\/h1>/);
+    expect(video).toMatch(/role="img"[^>]*aria-label="Fatt Pundit"|aria-label="Fatt Pundit"[^>]*role="img"/);
+    expect(textOf('band-what', video)).toBe(heroLine(rooms));
     expect(heroLine(rooms)).toBe('Indo-Chinese restaurant · Soho & Covent Garden');
     expect(band.match(/data-open-now\b/g)?.length ?? 0).toBe(rooms.length);
     for (const b of rooms) {

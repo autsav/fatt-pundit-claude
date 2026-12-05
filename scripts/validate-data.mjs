@@ -70,7 +70,8 @@ for (const c of load('hero-video').clips) {
     (c.sourcePhoto.startsWith('src/') ? errors : warnings).push(`hero video clip "${c.id}": sourcePhoto ${c.sourcePhoto} missing`);
   }
   // The video's label names each clip from dishes.json (src/lib/home3d/beats.ts heroVideoLabel).
-  if (!dishIds.has(c.dishId)) errors.push(`hero video clip "${c.id}": dishId "${c.dishId}" is not in dishes.json`);
+  if (!c.dishId && !c.label) errors.push(`hero video clip "${c.id}": needs a dishId or a label`);
+  if (c.dishId && !dishIds.has(c.dishId)) errors.push(`hero video clip "${c.id}": dishId "${c.dishId}" is not in dishes.json`);
 }
 
 for (const w of warnings) console.warn(`  warn  ${w}`);

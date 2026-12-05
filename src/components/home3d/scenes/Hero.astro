@@ -1,8 +1,8 @@
 ---
 /**
- * Scene 1, the hero (design REVISION 2 points 4-5): the food & drinks video fills the first screen, never covered;
- * a solid band under it says what Fatt Pundit is (namemark, one line, each London room's open-now, Menu, Book);
- * the full essentials (addresses, the week's hours, the Dubai list) follow straight after.
+ * Scene 1, the hero: the food film fills the first screen like a title sequence. The namemark and one line sit on
+ * it, bottom left, over a dark scrim; a small round Pause/Play sits bottom right. Under it, a solid band gives each
+ * London room's open-now, Menu and Book; the full essentials (addresses, the week's hours, the Dubai list) follow.
  * Video: muted loop, paused off screen; never autoplays under reduced motion, Pause motion or Save-Data (poster + Play).
  * Without the files (404) the poster stays and the control hides; the box has a fixed size, so nothing shifts.
  * Without JavaScript the browser's own controls show (a working pause, WCAG 2.2.2) and the band's button hides.
@@ -19,22 +19,41 @@ import heroVideo from '@/data/hero-video.json';
 interface Props { rooms: Branch[]; dubai: Branch; poster: string }
 const { rooms, dubai, poster } = Astro.props;
 const list = listCta(dubai);
-const names = new Map(await Promise.all(heroVideo.clips.map(async (c) => [c.dishId, (await dish(c.dishId)).name] as const)));
+const dishIds = heroVideo.clips.flatMap((c) => ('dishId' in c && c.dishId ? [c.dishId] : []));
+const names = new Map(await Promise.all(dishIds.map(async (id) => [id, (await dish(id)).name] as const)));
 const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
 ---
 <ParallaxScene id="hero">
-  <div class="hero-first">
+  <div class="hero-first" data-fab-hide>
     <div class="hero-video" data-video-box>
       <video id="hero-video" muted playsinline loop autoplay controls preload="metadata" poster={poster} aria-label={videoLabel}>
         <source src="/video/hero.webm" type="video/webm" media="(min-width: 768px)" />
         <source src="/video/hero-1080.mp4" type="video/mp4" media="(min-width: 768px)" />
         <source src="/video/hero-720.mp4" type="video/mp4" />
       </video>
+      <div class="hero-over wrap">
+      <div class="hero-title">
+        <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
+        <p class="band-what">{heroLine(rooms)}</p>
+      </div>
+      <button type="button" class="video-toggle" data-video-toggle aria-label="Pause video">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" /></svg>
+      </button>
+      </div>
     </div>
     <script is:inline>
       // Before the video can start: the band's button replaces the native controls; no autoplay under reduced motion,
       // Pause motion or Save-Data (poster + Play).
       (function () {
+        // Size the film and float the header over it before the first paint (no layout shift); the module script
+        // below keeps these in step on resize.
+        var bar = document.querySelector('.bar');
+        if (bar) {
+          var st = document.documentElement.style;
+          st.setProperty('--home-bar', bar.offsetHeight + 'px');
+          st.setProperty('--home-top', bar.getBoundingClientRect().top + scrollY + 'px');
+        }
         var v = document.getElementById('hero-video');
         if (v) { v.controls = false; v.removeAttribute('controls'); }
         if (v && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused' || (navigator.connection && navigator.connection.saveData))) {
@@ -42,11 +61,9 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
         }
       })();
     </script>
+  </div>
     <div class="hero-band" id="today" data-band data-fab-hide>
       <div class="wrap band-in">
-        <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
-        <p class="band-what">{heroLine(rooms)}</p>
-        <button type="button" class="band-toggle" data-video-toggle>Pause video</button>
         <ul class="band-rooms" aria-label="Today in London">
           {rooms.map((b) => (
             <li class="band-room">
@@ -65,7 +82,6 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
         </ul>
       </div>
     </div>
-  </div>
 
   <div slot="after" class="wrap essentials" id="essentials" data-essentials data-fab-hide>
     <h2 id="essentials-title" class="home-label">Addresses and hours</h2>
@@ -98,7 +114,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
     let choice: 'play' | 'pause' | null = null;
     let seen = true;
     // The label follows what the video really does (autoplay blocked, Low Power Mode), not what was asked for.
-    const label = () => (btn.textContent = v.paused ? 'Play video' : 'Pause video');
+    const label = () => { btn.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video'); btn.dataset.paused = String(v.paused); };
     // Plays only while wanted and on screen (WCAG 2.2.2: the guest can stop it; it stops itself off screen).
     const sync = () => { if ((choice ? choice === 'play' : auto) && seen) v.play().catch(label); else v.pause(); };
     btn.addEventListener('click', () => { choice = v.paused ? 'play' : 'pause'; sync(); });
@@ -116,56 +132,83 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
     v.querySelector('source:last-of-type')?.addEventListener('error', () => { btn.hidden = true; });
     label();
   }
+  // The band carries each room's Book: while it is on screen the header's Book steps aside (one Book per room, not three).
+  const band = document.querySelector('[data-band]');
+  if (band && 'IntersectionObserver' in window) {
+    // Half in view, not an edge touching the fold (the band starts exactly at the bottom of the first screen).
+    new IntersectionObserver(([e]) => document.documentElement.toggleAttribute('data-band-on', e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] }).observe(band);
+  }
   // The first screen is the window below the header (and the preview notice above it, while it shows).
   const bar = document.querySelector<HTMLElement>('.bar');
   const fit = () => {
     if (!bar) return;
     const s = document.documentElement.style;
     s.setProperty('--home-bar', `${bar.offsetHeight}px`);
-    s.setProperty('--home-top', `${bar.getBoundingClientRect().bottom + scrollY}px`);
+    // The header floats over the film, so the film starts where the header starts (below the preview notice).
+    s.setProperty('--home-top', `${bar.getBoundingClientRect().top + scrollY}px`);
   };
   fit();
   addEventListener('resize', fit);
+  // Clear over the film, solid ink once the film has scrolled up under it.
+  const first = document.querySelector<HTMLElement>('.hero-first');
+  if (bar && first) {
+    let raf = 0;
+    const solid = () => { raf = 0; document.documentElement.toggleAttribute('data-bar-solid', first.getBoundingClientRect().bottom <= bar.offsetHeight + 1); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(solid); }, { passive: true });
+    solid();
+  }
 </script>
 
 <style>
-  /* At least the first screen; the video takes the squeeze (down to a strip on landscape phones) so the band ends
-     inside it. Never a fixed height: a tall band grows the box instead of overlapping the next scene. */
-  .hero-first { display: flex; flex-direction: column; min-height: calc(100svh - var(--home-top, 4.5rem)); }
-  .hero-video { position: relative; flex: 1 1 auto; min-height: min(12rem, 30svh); background: var(--color-ink); overflow: hidden; }
+  /* The film is the first screen (below the header); the band follows it. Landscape phones keep a usable strip. */
+  .hero-first { display: flex; flex-direction: column; height: calc(100svh - var(--home-top, 4.5rem)); min-height: 20rem; }
+  .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .hero-band { flex: none; background: var(--fp-bg); color: var(--fp-fg); border-top: 4px solid var(--color-tiger); }
-  /* Phones: the mark, then the line beside the video control, then a row per room. Wider: the rooms side by side;
-     wide: everything on one band. */
-  .band-in {
-    display: grid; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); align-items: center;
-    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'head head' 'what toggle' 'rooms rooms';
-  }
-  .band-mark { grid-area: head; margin: 0; line-height: 0; color: var(--fp-fg); }
-  .band-mark :global(.namemark) { width: min(100%, 24rem); height: auto; }
+  /* A dark scrim from the bottom, so the title reads on any frame. */
+  .hero-video::after { content: ''; position: absolute; inset: 40% 0 0; pointer-events: none; background: linear-gradient(to top, rgb(20 17 14 / 0.82), rgb(20 17 14 / 0.45) 45%, transparent); }
+  /* Title and control share the page's column, pinned to the film's foot. */
+  .hero-over { position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(20px, 5svh, 56px); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); color: var(--color-paper-light); }
+  .hero-title { min-width: 0; }
+  /* Without JavaScript the browser's own controls run along the film's foot: the title sits above them. */
+  :global(html:not(.js)) .hero-over { bottom: 72px; pointer-events: none; }
+  .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); }
+  .band-mark :global(.namemark) { width: min(100%, 34rem); height: auto; }
   .band-mark :global(.namemark svg) { width: 100%; height: auto; }
-  .band-what { grid-area: what; margin: 0; font-size: var(--step-body); font-weight: 700; line-height: 1.3; }
-  .band-toggle {
-    grid-area: toggle; min-height: 44px; padding-inline: var(--space-4); background: transparent; color: var(--fp-fg);
-    border: 2px solid var(--fp-fg); font: inherit; font-size: var(--step-small); font-weight: 700; cursor: pointer; white-space: nowrap;
+  .band-what { margin: var(--space-2) 0 0; font-size: var(--step-body); font-weight: 500; line-height: 1.35; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+  .video-toggle {
+    flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: rgb(20 17 14 / 0.55); color: var(--color-paper-light); border: 2px solid rgb(250 246 239 / 0.8);
   }
-  :global(html:not(.js)) .band-toggle { display: none; }
-  .band-toggle:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 2px; }
-  .band-rooms { grid-area: rooms; margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; border-top: var(--border-rule) solid var(--fp-rule-strong); }
-  .band-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name acts' 'status acts'; align-items: center; gap: 0 var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--fp-rule); }
+  .video-toggle svg { width: 20px; height: 20px; fill: currentColor; }
+  .video-toggle .i-play, .video-toggle[data-paused='true'] .i-pause { display: none; }
+  .video-toggle[data-paused='true'] .i-play { display: block; }
+  .video-toggle:hover { background: rgb(20 17 14 / 0.8); }
+  .video-toggle:focus-visible { outline: 3px solid var(--color-paper-light); outline-offset: 3px; }
+  :global(html:not(.js)) .video-toggle { display: none; }
+  /* The homepage header floats over the film: it takes no room of its own (the film slides up under it) and is
+     clear, with a soft shade for its text, until the film has scrolled away (data-bar-solid). Without JavaScript it
+     stays the solid bar above the film. */
+  :global(html.js .bar--home) { margin-bottom: calc(-1 * var(--home-bar, 0px)); transition: background-color var(--dur-fast) var(--curve-out), border-color var(--dur-fast) var(--curve-out); }
+  :global(html.js:not([data-bar-solid]) .bar--home) { background: linear-gradient(rgb(20 17 14 / 0.6), rgb(20 17 14 / 0)); border-bottom-color: transparent; }
+  /* The film carries the big namemark; the header's small one waits until the film has gone (one name at a time). */
+  :global(html.js .bar--home .brand) { transition: opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
+  /* visibility too: hidden from the tab order, not just transparent. */
+  :global(html.js:not([data-bar-solid]) .bar--home .brand) { opacity: 0; visibility: hidden; }
+  /* While the band shows each room's Book, the header's Book steps aside. */
+  :global(html[data-band-on] .nav-book) { visibility: hidden; }
+
+  .hero-band { background: var(--fp-bg); color: var(--fp-fg); border-top: 4px solid var(--color-tiger); }
+  .band-in { padding-block: var(--space-4); }
+  .band-rooms { margin: 0; padding: 0; list-style: none; display: grid; }
+  .band-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name acts' 'status acts'; align-items: center; gap: 2px var(--space-4); padding-block: var(--space-3); }
+  .band-room + .band-room { border-top: 1px solid var(--fp-rule); }
   .band-room p { margin: 0; }
-  .band-name { grid-area: name; font-weight: 700; }
+  .band-name { grid-area: name; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.1; white-space: nowrap; }
   .band-status { grid-area: status; }
   .band-acts { grid-area: acts; display: flex; align-items: center; gap: var(--space-4); }
   @media (min-width: 720px) {
-    .band-in { grid-template-areas: 'head toggle' 'what toggle' 'rooms rooms'; }
-    .band-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); }
-  }
-  @media (min-width: 1200px) {
-    .band-in { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto; grid-template-areas: 'head rooms toggle' 'what rooms toggle'; column-gap: var(--space-7); }
-    .band-rooms { margin: 0; border-top: 0; }
-    .band-room { border-bottom: 0; border-left: 1px solid var(--fp-rule); padding-left: var(--space-5); }
+    .band-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
+    .band-room + .band-room { border-top: 0; border-left: 1px solid var(--fp-rule); padding-left: var(--space-7); }
   }
 
   .essentials { padding-block: var(--space-7) var(--space-8); }

@@ -14,45 +14,32 @@ const dir = process.argv[2] ?? join(root, 'assets/hero-clips');
 const manifestUrl = new URL('../src/data/hero-video.json', import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 
-const SKIP = 0.3; // drop each clip's first 0.3 s
-const LEN = 2.8; // kept per clip
-const XF = 0.5; // dissolve
+const SKIP = 0.2; // drop each clip's first frames (model warm-up)
+const LEN = 2.6; // default kept per clip; a clip may set its own `hold` in the manifest
+const DIP = 0.2; // the one soft moment: a short dip to black at the loop seam
 const FPS = 30;
 
 const byId = Object.fromEntries(manifest.clips.map((c) => [c.id, c]));
-const files = manifest.edit.order.map((id) => {
-  if (!byId[id]) throw new Error(`unknown clip id "${id}"`);
-  const f = join(dir, byId[id].file);
+const shots = manifest.edit.order.map((id) => {
+  const c = byId[id];
+  if (!c) throw new Error(`unknown clip id "${id}"`);
+  const f = join(dir, c.file);
   if (!existsSync(f)) throw new Error(`missing clip file ${f}`);
-  return f;
+  return { f, dur: c.hold ?? LEN };
 });
 
-// Seamless loop: main chain starts at clip 1 @ SKIP+XF; a final 0.5 s tail (clip 1 @ SKIP..SKIP+XF)
-// dissolves in last, so the last frame is the frame just before the first one.
-const inputs = [...files, files[0]];
-const segs = inputs.map((_, i) => {
-  const isTail = i === inputs.length - 1;
-  const start = i === 0 ? SKIP + XF : SKIP;
-  const dur = i === 0 ? LEN - XF : isTail ? XF : LEN;
-  return { start, dur };
-});
-
-const parts = segs.map(
-  (s, i) => `[${i}:v]trim=start=${s.start}:duration=${s.dur},setpts=PTS-STARTPTS,scale=1920:1080:flags=lanczos,setsar=1,fps=${FPS},format=yuv420p[v${i}]`,
+// Hard cuts between shots (a dissolve between two different dishes reads as a double exposure).
+// The loop seam dips to black: the film fades out at its end and in at its start.
+const parts = shots.map(
+  (s, i) => `[${i}:v]trim=start=${SKIP}:duration=${s.dur},setpts=PTS-STARTPTS,scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,setsar=1,fps=${FPS},format=yuv420p[v${i}]`,
 );
-let acc = segs[0].dur;
-let last = 'v0';
-for (let i = 1; i < segs.length; i++) {
-  const out = `x${i}`;
-  parts.push(`[${last}][v${i}]xfade=transition=fade:duration=${XF}:offset=${(acc - XF).toFixed(3)}[${out}]`);
-  acc += segs[i].dur - XF;
-  last = out;
-}
-const totalSeconds = +acc.toFixed(2);
-// Warm grade toward tiger #f15d3d / gold #cba052 (subtle), light temporal grain.
+const totalSeconds = +shots.reduce((t, s) => t + s.dur, 0).toFixed(2);
+parts.push(`${shots.map((_, i) => `[v${i}]`).join('')}concat=n=${shots.length}:v=1:a=0[cat]`);
+// Warm cinematic grade toward tiger #f15d3d / gold #cba052, a soft vignette, light temporal grain, the seam dip.
 parts.push(
-  `[${last}]colorbalance=rs=0.03:gs=0.005:bs=-0.04:rm=0.04:gm=0.01:bm=-0.05:rh=0.03:bh=-0.03,eq=saturation=1.06:contrast=1.03,noise=alls=5:allf=t[g]`,
+  `[cat]colorbalance=rs=0.03:gs=0.005:bs=-0.04:rm=0.04:gm=0.01:bm=-0.05:rh=0.03:bh=-0.03,eq=saturation=1.08:contrast=1.05,vignette=PI/5,noise=alls=4:allf=t,fade=t=in:st=0:d=${DIP},fade=t=out:st=${(totalSeconds - DIP).toFixed(3)}:d=${DIP}[g]`,
 );
+const inputs = shots.map((s) => s.f);
 
 const tmp = mkdtempSync(join(tmpdir(), 'hero-'));
 const master = join(tmp, 'master.mkv');
@@ -63,9 +50,9 @@ try {
   run([...inputs.flatMap((f) => ['-i', f]), '-filter_complex', parts.join(';'), '-map', '[g]', '-an', '-c:v', 'libx264', '-crf', '8', '-preset', 'veryfast', master]);
 
   const jobs = [
-    { out: 'public/video/hero-1080.mp4', max: 4, crfs: [24, 26, 28, 30, 32], args: (crf) => ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
-    { out: 'public/video/hero-720.mp4', max: 2, crfs: [24, 26, 28, 30, 32], args: (crf) => ['-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
-    { out: 'public/video/hero.webm', max: 4, crfs: [34, 36, 38, 40, 44], args: (crf) => ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', crf, '-row-mt', '1', '-pix_fmt', 'yuv420p'] },
+    { out: 'public/video/hero-1080.mp4', max: 8, crfs: [24, 26, 28, 30, 32], args: (crf) => ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
+    { out: 'public/video/hero-720.mp4', max: 4, crfs: [24, 26, 28, 30, 32], args: (crf) => ['-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
+    { out: 'public/video/hero.webm', max: 8, crfs: [34, 36, 38, 40, 44], args: (crf) => ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', crf, '-row-mt', '1', '-pix_fmt', 'yuv420p'] },
   ];
   const report = [];
   const done = []; // [temp file, final path]
@@ -81,7 +68,7 @@ try {
     if (size > j.max * MB) throw new Error(`${j.out} is ${(size / MB).toFixed(2)} MB, over the ${j.max} MB limit even at the highest CRF`);
   }
   const poster = join(tmp, 'hero-poster.jpg');
-  run(['-i', master, '-frames:v', '1', '-vf', 'scale=1920:-2', '-q:v', '4', poster]);
+  run(['-ss', '0.6', '-i', master, '-frames:v', '1', '-vf', 'scale=1920:-2', '-q:v', '4', poster]);
   done.push([poster, join(root, 'src/assets/images/home3d/hero-poster.jpg')]);
 
   // Every job succeeded: only now replace the published files.
