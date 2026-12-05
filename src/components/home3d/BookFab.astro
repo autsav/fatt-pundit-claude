@@ -1,7 +1,24 @@
 ---
-/** The Book button that stays on screen the whole way down the homepage (opens the Book drawer). */
+/**
+ * The Book button that stays on screen down the homepage (opens the Book drawer). It steps aside while a block with
+ * its own Book controls is on screen ([data-fab-hide]: the hero's essentials, the room cards, the closing Book, the
+ * footer), so it never sits on top of them. Without JavaScript it always shows; the page ends with room for it.
+ */
 ---
 <a class="book-fab" href="/book/" data-book="" data-fab>Book a table</a>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('[data-fab]');
+  const zones = document.querySelectorAll('[data-fab-hide], #footer');
+  if (fab && zones.length && 'IntersectionObserver' in window) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      fab.toggleAttribute('data-hidden', seen.size > 0);
+    });
+    zones.forEach((z) => io.observe(z));
+  }
+</script>
 
 <style>
   .book-fab {
@@ -10,8 +27,9 @@
     background: var(--color-tiger); color: var(--color-ink-deep); border: 2px solid var(--color-ink-deep);
     font-family: var(--font-body); font-size: 1.0625rem; font-weight: 700; letter-spacing: normal; text-decoration: none;
     box-shadow: 0 6px 18px rgb(26 23 20 / 0.35);
-    transition: transform var(--dur-fast) var(--curve-out);
   }
+  .book-fab { transition: transform var(--dur-fast) var(--curve-out), opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
+  .book-fab[data-hidden] { opacity: 0; visibility: hidden; transform: translateY(12px); }
   @media (hover: hover) { .book-fab:hover { transform: translateY(-2px); } }
   .book-fab:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-ink-deep); }
   @media print { .book-fab { display: none; } }

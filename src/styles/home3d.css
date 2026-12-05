@@ -12,6 +12,10 @@
 @font-face { font-family: 'Bricolage Fallback Narrow'; src: local('Arial Narrow Bold'), local('ArialNarrow-Bold'); font-weight: 800; size-adjust: 72%; ascent-override: 129.2%; descent-override: 37.5%; line-gap-override: 0%; }
 @font-face { font-family: 'Bricolage Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'); font-weight: 800; size-adjust: 59%; ascent-override: 157.6%; descent-override: 45.8%; line-gap-override: 0%; }
 
+/* Room at the end of the page for the floating Book button (BookFab.astro); unlayered so it beats site.css's phone
+   dock padding. Ink, so the gap reads as the footer's own. */
+body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
+
 @layer components {
   .surface-home {
     --font-home-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback Narrow', 'Bricolage Fallback', sans-serif;

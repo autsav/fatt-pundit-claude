@@ -22,7 +22,7 @@ const list = listCta(dubai);
 <Beat id="rooms" poster={room} alt="Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall" flip>
   <h2 id="rooms-title" class="home-display home-display--title">Find us</h2>
   <p class="beat-text">Two rooms in London. Dubai is next.</p>
-  <ul slot="after" class="wrap room-cards">
+  <ul slot="after" class="wrap room-cards" data-fab-hide>
     {rooms.map((b) => {
       const p = photos[b.id];
       return (
@@ -56,8 +56,10 @@ const list = listCta(dubai);
 </Beat>
 
 <style>
-  .room-cards { margin: 0 auto; padding-block: 0 var(--space-9); list-style: none; display: grid; gap: var(--space-7); }
-  .room-card { display: grid; gap: var(--space-3); align-content: start; }
+  .room-cards { margin: 0 auto; padding-block: 0 var(--space-9); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .room-card { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+  /* Long labels (the Dubai list) wrap instead of pushing past the screen. */
+  .room-acts .fp-btn { white-space: normal; text-align: center; max-width: 100%; }
   .room-card p { margin: 0; }
   .room-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .room-name { margin: 0; font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(2rem, 1.5rem + 2vw, 3rem); line-height: 0.95; text-transform: uppercase; }

@@ -226,7 +226,7 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
      Default (no JS, calm, paused) is the end state. */
   .mark { overflow: clip; border-top: 1px solid rgb(203 160 82 / 0.3); padding-top: clamp(20px, 3vw, 40px); }
   /* The approved namemark (Namemark.astro), not typed: 10em wide at 0.7em tall, so 8vw keeps it inside the screen. */
-  .mark-word { display: block; width: fit-content; margin-inline: auto; padding-bottom: 0.12em; font-size: clamp(2rem, 8vw, 5.8rem); line-height: 0; }
+  .mark-word { display: block; width: fit-content; margin-inline: auto; padding-bottom: 0.12em; font-size: clamp(1.75rem, 8vw, 5.8rem); line-height: 0; }
   .mark-word :global(svg) { fill: url(#nm-foil); }
   .foot .mark-word, .foot .mark-word:hover { text-decoration: none; }
   .mark-strip { position: relative; z-index: 1; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-sand); background: var(--color-ink); }

@@ -44,6 +44,14 @@ describe('homepage beats (dist/index.html)', () => {
     expect(unescape(strip)).toContain(`href="${listCta({ id: 'dubai', shortName: 'Dubai' }).href}"`);
   });
 
+  it('puts the essentials before the hero pictures (first screen on phones)', () => {
+    expect(beats.wok.indexOf('data-essentials')).toBeLessThan(beats.wok.search(/<img\b/));
+  });
+
+  it('lets the floating Book step aside over the essentials', () => {
+    expect(beats.wok).toMatch(/<div\b(?=[^>]*\bdata-essentials\b)(?=[^>]*\bdata-fab-hide\b)[^>]*>/);
+  });
+
   it('keeps a Book control outside every beat (the floating button)', () => {
     let rest = html;
     for (const id of BEAT_IDS) rest = rest.replace(beats[id], '');
