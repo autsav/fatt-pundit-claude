@@ -64,7 +64,11 @@ for (const f of ['public/video/hero-1080.mp4', 'public/video/hero-720.mp4', 'pub
   if (!existsSync(new URL(`../${f}`, import.meta.url))) errors.push(`hero video: ${f} missing (npm run video:hero)`);
 }
 for (const c of load('hero-video').clips) {
-  if (!existsSync(new URL(`../${c.sourcePhoto}`, import.meta.url))) errors.push(`hero video clip "${c.id}": sourcePhoto ${c.sourcePhoto} missing`);
+  // sourcePhoto is provenance. Photos under src/ ship with the repo and must exist; assets/ is the local,
+  // untracked source archive (absent on CI and Vercel), so a missing one there is only a warning.
+  if (!existsSync(new URL(`../${c.sourcePhoto}`, import.meta.url))) {
+    (c.sourcePhoto.startsWith('src/') ? errors : warnings).push(`hero video clip "${c.id}": sourcePhoto ${c.sourcePhoto} missing`);
+  }
   // The video's label names each clip from dishes.json (src/lib/home3d/beats.ts heroVideoLabel).
   if (!dishIds.has(c.dishId)) errors.push(`hero video clip "${c.id}": dishId "${c.dishId}" is not in dishes.json`);
 }
