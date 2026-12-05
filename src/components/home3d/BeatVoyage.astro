@@ -1,0 +1,36 @@
+---
+/** Beat 5, the voyage: the stops from Guangdong to Dubai (story chapters; years from branches.json). */
+import Beat from './Beat.astro';
+import type { Branch } from '@/lib/site-data';
+import atSea from '@/assets/images/story/p03-at-sea.jpg';
+
+interface Props { rooms: Branch[]; dubai: Branch; posterAlt: string }
+const { rooms, dubai, posterAlt } = Astro.props;
+const stops = [
+  { place: 'Guangdong', when: 'Fatt packs his wok' },
+  { place: 'Tangra, Calcutta', when: 'Pundit brings the chilli' },
+  ...rooms.map((b) => ({ place: `${b.shortName}, London`, when: `${b.address.street}, since ${b.page.opened}` })),
+  { place: dubai.shortName, when: `Opening soon, ${dubai.address.street}` },
+];
+---
+<Beat id="voyage" poster={atSea} alt={posterAlt}>
+  <h2 id="voyage-title" class="home-display home-display--title">The voyage</h2>
+  <ol class="route">
+    {stops.map((s) => (
+      <li class="route-stop">
+        <p class="route-place">{s.place}</p>
+        <p class="route-when">{s.when}</p>
+      </li>
+    ))}
+  </ol>
+</Beat>
+
+<style>
+  .route { margin: var(--space-6) 0 0; padding: 0; list-style: none; counter-reset: stop; }
+  .route-stop { position: relative; display: grid; gap: 2px; padding: 0 0 var(--space-5) var(--space-6); border-left: var(--border-rule) solid var(--fp-rule); margin-left: 6px; }
+  .route-stop:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .route-stop::before { content: ''; position: absolute; left: -8px; top: 0.35em; width: 14px; height: 14px; border-radius: 50%; background: var(--fp-accent); }
+  .route-stop p { margin: 0; }
+  .route-place { font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); line-height: 0.95; text-transform: uppercase; }
+  .route-when { font-size: var(--step-small); color: var(--fp-fg-muted); }
+</style>

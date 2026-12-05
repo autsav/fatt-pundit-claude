@@ -1,0 +1,43 @@
+---
+/**
+ * One homepage beat (tasks/2026-12-05-3d-homepage-design.md, "The page"): a colour block with the words on one
+ * side and the stage on the other. The stage is where the 3D object will sit; until then (and for guests without
+ * 3D) it holds a poster image, `<img data-poster>`. Words never sit on a picture.
+ * DOM contract (Task 5): <section id="{beat}" data-beat="{beat}">, labelled by its heading.
+ */
+import { Image } from 'astro:assets';
+import type { BeatId } from '@/lib/home3d/stations';
+
+interface Props {
+  id: BeatId;
+  poster: ImageMetadata;
+  alt: string;
+  /** The hero: its poster is the LCP image, so it loads first and eagerly. */
+  first?: boolean;
+  /** Wide screens: stage on the left. */
+  flip?: boolean;
+  /** The heading's id, when {beat}-title is taken (the Book drawer owns #book-title). */
+  titleId?: string;
+}
+const { id, poster, alt, first = false, flip = false, titleId = `${id}-title` } = Astro.props;
+---
+<section id={id} data-beat={id} class:list={['beat', `home-block--${id}`, { 'beat--flip': flip }]} aria-labelledby={titleId}>
+  <div class="wrap beat-in">
+    <div class="beat-copy"><slot /></div>
+    <div class="beat-stage">
+      <Image
+        data-poster
+        class="beat-poster"
+        src={poster}
+        alt={alt}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 46vw, 100vw"
+        loading={first ? 'eager' : 'lazy'}
+        fetchpriority={first ? 'high' : 'auto'}
+        decoding={first ? 'sync' : 'async'}
+      />
+      <slot name="stage" />
+    </div>
+  </div>
+  <slot name="after" />
+</section>

@@ -15,8 +15,10 @@ interface Props {
   branches: Branch[];
   /** The branch whose pages these are; absent on home, groups, info pages and the booking desk. */
   current?: Branch;
+  /** Homepage: Menu, Find us, Book in plain sentence case (design principle 8); no Index, no dock. */
+  home?: boolean;
 }
-const { branches, current } = Astro.props;
+const { branches, current, home = false } = Astro.props;
 const path = Astro.url.pathname;
 const open = branches.filter((b) => b.status === 'open');
 const onMenu = Boolean(current && path.startsWith(`/${current.id}/menu`));
@@ -38,9 +40,16 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 ---
 {onBranchHome && current?.status === 'open' && <script is:inline>document.documentElement.dataset.hero = 'in';</script>}
 {import.meta.env.PUBLIC_LAUNCH !== 'true' && <aside class="preview-flag" aria-label="Preview notice"><span class="pf-long">Website preview for Fatt Pundit, not the live site. Prices and photos to be confirmed</span><span class="pf-short">Website preview, not the live site</span></aside>}
-<header class="bar">
+<header class:list={['bar', { 'bar--home': home }]}>
   <div class="wrap bar-in">
-    <a class="brand" href={path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home"><Namemark /></a>
+    <a class="brand" href={home ? '#wok' : path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home"><Namemark /></a>
+    {home ? (
+    <nav aria-label="Main" class="nav nav--home">
+      <a href="#footer-menus" data-menus-open aria-haspopup="dialog">Menu</a>
+      <a href="#rooms">Find us</a>
+      <a class="fp-btn fp-btn--primary fp-btn--sm nav-book" href="/book/" data-book="">Book</a>
+    </nav>
+    ) : (<>
     <nav aria-label="Main" class="nav">
       {branches.map((b) => (
         <a href={`/${b.id}/`} aria-current={b.id === current?.id ? (onBranchHome ? 'page' : 'true') : undefined}>{b.shortName}</a>
@@ -58,6 +67,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
       <a class="fp-btn fp-btn--primary fp-btn--sm nav-book" href={book.href} {...bookAttrs} {...afterHero}><span class="lbl-long">{book.label}</span><span class="lbl-short">{book.short}</span>{book.sr && <span class="sr-only">{book.sr}</span>}</a>
     </nav>
     <a class="idx" href="#site-index" data-index-open aria-haspopup="dialog" aria-label="Site menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>Menu</a>
+    </>)}
   </div>
 </header>
 <BookDrawer />
@@ -121,7 +131,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
   </ol>
 </dialog>
 
-<nav class={`dock${current && current.status !== 'open' ? ' dock-two' : ''}`} data-dock aria-label="Quick actions" {...afterHero}>
+{!home && <nav class={`dock${current && current.status !== 'open' ? ' dock-two' : ''}`} data-dock aria-label="Quick actions" {...afterHero}>
   {current?.status === 'open' ? (
     <>
       <a href={`/${current.id}/menu/`} aria-current={onMenu ? 'page' : undefined}>Menus</a>
@@ -136,7 +146,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
     </>
   )}
   <a class="dock-book" href={book.href} {...bookAttrs} aria-current={path === '/book/' ? 'page' : undefined}>{book.list ? book.short : 'Book'}{book.sr && <span class="sr-only">{book.sr}</span>}</a>
-</nav>
+</nav>}
 
 <script>
   import { lockScroll, unlockScroll } from '@/lib/smooth-scroll';
@@ -199,6 +209,11 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 
 <style>
   .idx { gap: 8px; text-decoration: none; }
+  /* Homepage: three plain labels at every width, normal letter spacing, on the bar's solid ink. */
+  .bar--home .nav--home { display: flex; gap: 8px clamp(16px, 3vw, 28px); font-size: 16px; letter-spacing: normal; }
+  .bar--home .nav--home > a:not(.nav-book) { display: inline-flex; align-items: center; min-height: 44px; }
+  .bar--home .nav--home .nav-book { letter-spacing: normal; font-size: 16px; padding-inline: 16px; }
+  @media (max-width: 380px) { .bar--home .nav--home { gap: 12px; font-size: 15px; } .bar--home .nav--home .nav-book { padding-inline: 12px; } }
   @media (max-width: 640px) {
     .dock[data-dock] { transition: translate var(--dur-panel) var(--curve-panel), transform var(--dur-panel) var(--curve-panel), visibility var(--dur-panel); }
     .dock[data-typing] { translate: 0 100%; }

@@ -6,9 +6,15 @@
  *   .home-block--<beat>    a beat's colour block: wok, guangdong, tangra, cuisine, voyage, rooms, book
  *   .home-label            nav and labels: body face, sentence case, normal letter spacing (principle 8)
  */
+/* Size-matched fallbacks for the display face (75% width, 800), so the hero headline keeps its lines and height
+   when Bricolage swaps in (CLS). Metrics measured with fontTools: Bricolage at wdth 75 / wght 800 / opsz 96 against
+   Arial Narrow Bold and Arial Bold, over the homepage's headline letters. */
+@font-face { font-family: 'Bricolage Fallback Narrow'; src: local('Arial Narrow Bold'), local('ArialNarrow-Bold'); font-weight: 800; size-adjust: 72%; ascent-override: 129.2%; descent-override: 37.5%; line-gap-override: 0%; }
+@font-face { font-family: 'Bricolage Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'); font-weight: 800; size-adjust: 59%; ascent-override: 157.6%; descent-override: 45.8%; line-gap-override: 0%; }
+
 @layer components {
   .surface-home {
-    --font-home-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+    --font-home-display: 'Bricolage Grotesque Variable', 'Bricolage Fallback Narrow', 'Bricolage Fallback', sans-serif;
     --home-step-display: clamp(4.5rem, 2.088rem + 9.905vw, 11rem);   /* 72 → 176 between 390 and 1440 */
     --home-step-title: clamp(2.75rem, 1.543rem + 4.952vw, 6rem);     /* 44 → 96  a beat's headline */
     background: var(--fp-bg);
@@ -47,4 +53,42 @@
     text-transform: none;
     color: var(--fp-label);
   }
+
+  /* ---- Beats (src/components/home3d/Beat.astro): words on a solid block, the stage beside them. */
+  .beat { position: relative; overflow-x: clip; }
+  .beat-in { display: grid; gap: var(--space-6); align-items: center; padding-block: var(--space-9); }
+  .beat-copy { min-width: 0; }
+  .beat-copy > :first-child { margin-top: 0; }
+  .beat-stage { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .beat-poster { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .beat-kicker { margin: 0 0 var(--space-2); }
+  .beat :is(h2, h3) { margin: 0; }
+  .beat-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
+  .beat-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
+  .beat-quote p { margin: 0; font-family: var(--font-home-display); font-weight: 800; font-stretch: 75%; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); line-height: 1; }
+  .beat-quote footer { margin-top: var(--space-2); font-size: var(--step-small); font-weight: 700; color: var(--fp-label); }
+  @media (min-width: 1024px) {
+    .beat-in { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8); min-height: min(100svh, 960px); }
+    .beat--flip .beat-copy { order: 2; }
+  }
+
+  /* The hero: headline and stage share the first screen; the real dish sits beside the wok's poster. */
+  .home-block--wok .beat-in { padding-block: var(--space-5) var(--space-4); gap: var(--space-4); }
+  .home-block--wok .beat-stage { grid-template-columns: 3fr 2fr; align-items: start; }
+  @media (min-width: 1024px) {
+    .home-block--wok .beat-in { min-height: 0; padding-block: var(--space-7) var(--space-5); }
+  }
+
+  /* Scroll reveals: each beat's words and stage rise in as they enter (CSS only, scroll-driven). Off in calm mode,
+     under reduced motion and where the browser lacks view timelines. Longhands: the minifier drops the timeline
+     from the shorthand. The hero never waits. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion='paused']) .beat:not(.home-block--wok) :is(.beat-copy, .beat-stage, .room-card) {
+        animation-name: beat-rise; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
+        animation-timeline: view(); animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+  @keyframes beat-rise { from { opacity: 0; transform: translateY(48px); } }
 }

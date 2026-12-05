@@ -1,0 +1,18 @@
+---
+/** The Book button that stays on screen the whole way down the homepage (opens the Book drawer). */
+---
+<a class="book-fab" href="/book/" data-book="" data-fab>Book a table</a>
+
+<style>
+  .book-fab {
+    position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; min-height: 52px; padding-inline: var(--space-5);
+    background: var(--color-tiger); color: var(--color-ink-deep); border: 2px solid var(--color-ink-deep);
+    font-family: var(--font-body); font-size: 1.0625rem; font-weight: 700; letter-spacing: normal; text-decoration: none;
+    box-shadow: 0 6px 18px rgb(26 23 20 / 0.35);
+    transition: transform var(--dur-fast) var(--curve-out);
+  }
+  @media (hover: hover) { .book-fab:hover { transform: translateY(-2px); } }
+  .book-fab:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-ink-deep); }
+  @media print { .book-fab { display: none; } }
+</style>
