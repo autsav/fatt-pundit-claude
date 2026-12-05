@@ -44,10 +44,12 @@ describe('home3d beats', () => {
     expect(roomsIntro([room('A'), room('B'), room('C')], room('Doha'))).toBe('Three rooms in London. Doha is next.');
     expect(roomsIntro([room('A', 'Leeds')], room('Doha'))).toBe('One room in Leeds. Doha is next.');
   });
-  it('labels the hero video with its clips, in edit order', () => {
-    expect(heroVideoLabel(heroVideo.edit)).toBe(
-      'Silent video: Lamb chops over the fire, chilli prawns, momos, guava chilli sour, Manchurian chicken, Hakka noodles, saffron chai and a sizzling brownie',
+  it('labels the hero video with its dishes from dishes.json, in edit order', () => {
+    const name = (id: string) => (dishesJson as any[]).find((d) => d.id === id)!.name;
+    expect(heroVideoLabel(heroVideo, name)).toBe(
+      'Silent video of dishes and drinks: Lamb chops, black bean dust; Bombay chilly prawns; Chicken momo; Guava chilli sour; Manchurian chicken; Vegetable Hakka noodles; Saffron masala tea; Snowflake Gelato sizzling brownie.',
     );
-    expect(() => heroVideoLabel({ order: ['99-new'] })).toThrow(/99-new/);
+    for (const c of heroVideo.clips) expect((dishesJson as any[]).some((d) => d.id === c.dishId), c.id).toBe(true);
+    expect(() => heroVideoLabel({ clips: [], edit: { order: ['99-new'] } }, name)).toThrow(/99-new/);
   });
 });

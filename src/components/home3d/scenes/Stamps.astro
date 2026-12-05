@@ -52,4 +52,11 @@ const { fatt, pundit } = Astro.props;
     .stamps { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem) minmax(0, 1fr); grid-template-areas: 'title title title' 'l copy r'; align-items: center; }
     .stamp { width: min(100%, 20vw, 52svh); }
   }
+  /* Held on screen: everything fits the window's height (title, stamps and words). */
+  @media (min-height: 560px) {
+    :global([data-px]) .stamps { padding-block: var(--space-5); }
+  }
+  @media (min-width: 900px) and (min-height: 560px) {
+    :global([data-px]) .stamp { width: min(100%, 20vw, 34svh); }
+  }
 </style>

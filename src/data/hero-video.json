@@ -2,6 +2,7 @@
   "clips": [
     {
       "id": "01-momo",
+      "dishId": "momo-chicken",
       "file": "01-momo.mp4",
       "sourcePhoto": "src/assets/images/dishes/momo-chicken.jpg",
       "tool": "seedance_2_5",
@@ -12,6 +13,7 @@
     },
     {
       "id": "02-prawns",
+      "dishId": "bombay-chilly-prawns",
       "file": "02-prawns.mp4",
       "sourcePhoto": "src/assets/images/dishes/bombay-chilly-prawns.jpg",
       "tool": "seedance_2_5",
@@ -22,6 +24,7 @@
     },
     {
       "id": "03-noodles",
+      "dishId": "vegetable-hakka-noodles",
       "file": "03-noodles.mp4",
       "sourcePhoto": "src/assets/images/dishes/vegetable-hakka-noodles.jpg",
       "tool": "seedance_2_5",
@@ -32,6 +35,7 @@
     },
     {
       "id": "04-lamb",
+      "dishId": "lamb-chops-black-bean-dust",
       "file": "04-lamb.mp4",
       "sourcePhoto": "src/assets/images/dishes/lamb-chops-black-bean-dust.jpg",
       "tool": "seedance_2_5",
@@ -42,6 +46,7 @@
     },
     {
       "id": "05-manchurian",
+      "dishId": "manchurian-chicken",
       "file": "05-manchurian.mp4",
       "sourcePhoto": "src/assets/images/dishes/manchurian-chicken.jpg",
       "tool": "seedance_2_5",
@@ -52,6 +57,7 @@
     },
     {
       "id": "06-brownie",
+      "dishId": "snowflake-gelato-sizzling-brownie",
       "file": "06-brownie.mp4",
       "sourcePhoto": "src/assets/images/dishes/sizzling-brownie.jpg",
       "tool": "seedance_2_5",
@@ -62,6 +68,7 @@
     },
     {
       "id": "07-guava-sour",
+      "dishId": "guava-chilli-sour",
       "file": "07-guava-sour.mp4",
       "sourcePhoto": "assets/images/drinks/c775b9ff-3062-437f-83bd-f95f4593a671.JPEG",
       "tool": "seedance_2_5",
@@ -72,6 +79,7 @@
     },
     {
       "id": "08-chai",
+      "dishId": "saffron-masala-tea",
       "file": "08-chai.mp4",
       "sourcePhoto": "assets/images/drinks/fd77c090-f9ec-42ea-b680-495011695547.JPEG",
       "tool": "seedance_2_5",

@@ -94,6 +94,8 @@ const punditSaid = p.taste.bubbles?.[0];
   /* Pinned: the stage is the window; the map takes what the heading leaves. */
   :global([data-px] .home-block--route .scene-stage) { align-content: stretch; }
   :global([data-px]) .route-stage { min-height: 0; }
+  /* Held: the map gives up height first, so the heading and its line always fit. */
+  @media (min-height: 560px) { :global([data-px]) .route-map { min-height: 0; } }
   .route-head { flex: none; background: var(--fp-bg); padding-block: var(--space-5) var(--space-4); }
   .route-title { margin: 0; }
   .route-line { margin: var(--space-2) 0 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }

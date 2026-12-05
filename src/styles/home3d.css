@@ -69,8 +69,10 @@ html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bot
     [data-px] .scene-track { height: var(--track); }
     [data-px] .scene-track > .scene-stage {
       position: sticky; top: var(--home-bar, 0px); height: calc(100svh - var(--home-bar, 0px)); overflow: clip;
-      display: grid; align-content: center;
+      display: grid; align-content: safe center; /* safe: a stage taller than the window starts at its top */
     }
     [data-px] .scene-track > .scene-stage > * { min-height: 0; }
+    /* Held headlines scale with the window's height too, so a short laptop screen keeps every line in view. */
+    [data-px] .scene-track .home-display--title { font-size: min(var(--home-step-title), 9svh); }
   }
 }

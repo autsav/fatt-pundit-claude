@@ -85,14 +85,24 @@ describe('hero: video and band', () => {
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-1080\.mp4")(?=[^>]*type="video\/mp4")(?=[^>]*media="\(min-width: 768px\)")[^>]*>/);
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-720\.mp4")(?=[^>]*type="video\/mp4")[^>]*>/);
     expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero\.webm")(?=[^>]*type="video\/webm")[^>]*>/);
+    // VP9 first (browsers that can't play it skip on type); phones fall through to the 720p mp4.
+    const srcs = [...video.matchAll(/<source\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    expect(srcs).toEqual(['/video/hero.webm', '/video/hero-1080.mp4', '/video/hero-720.mp4']);
   });
 
   it('labels the video with what it shows, uses the real poster, and loads only metadata up front', () => {
     const tag = video.match(/<video\b[^>]*>/)?.[0] ?? '';
-    expect(unescape(tag)).toContain(`aria-label="${heroVideoLabel(heroVideo.edit)}"`);
+    const name = (id: string) => (dishes as { id: string; name: string }[]).find((d) => d.id === id)!.name;
+    expect(unescape(tag)).toContain(`aria-label="${heroVideoLabel(heroVideo, name)}"`);
     expect(tag).toMatch(/\bposter="\/_astro\/hero-poster\.[^"]+"/);
     expect(tag).toMatch(/\bpreload="metadata"/);
     expect(html).toMatch(/<link\b(?=[^>]*rel="preload")(?=[^>]*href="\/_astro\/hero-poster\.[^"]+")(?=[^>]*fetchpriority="high")[^>]*>/);
+  });
+
+  it('keeps a working pause without JavaScript: native controls in the HTML, removed by the inline script', () => {
+    expect(video.match(/<video\b[^>]*>/)?.[0]).toMatch(/\bcontrols\b/);
+    expect(hero).toMatch(/v\.controls = false; v\.removeAttribute\('controls'\)/);
+    expect(css).toMatch(/html:not\(\.js\)[^{]*\.band-toggle[^{]*\{[^}]*display:\s*none/);
   });
 
   it('has a visible pause/play button for the video', () => {

@@ -15,10 +15,15 @@
   if (fab) {
     const seen = new Set<Element>();
     const CONTROL = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
-    // Any control under the button's box (corners and centre)? elementsFromPoint sees through the button itself.
+    // Any control under the button's resting box (corners and centre)? The box is measured without its current
+    // transform (hidden drop, hover lift, mid-transition), so showing it can't flip the answer (no flicker).
+    // elementsFromPoint sees through the button itself.
     const covers = () => {
       const r = fab.getBoundingClientRect();
-      const pts: [number, number][] = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [r.left + r.width / 2, r.top + r.height / 2]];
+      const t = getComputedStyle(fab).transform;
+      const dy = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
+      const top = r.top - dy, bottom = r.bottom - dy;
+      const pts: [number, number][] = [[r.left + 2, top + 2], [r.right - 2, top + 2], [r.left + 2, bottom - 2], [r.right - 2, bottom - 2], [r.left + r.width / 2, top + r.height / 2]];
       return pts.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !fab.contains(el) && el.closest(CONTROL)));
     };
     let raf = 0;
@@ -33,6 +38,8 @@
     } else queue();
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
+    // Keyboard focus can move the page without a scroll event reaching us first (and lands on controls).
+    addEventListener('focusin', queue);
   }
 </script>
 

@@ -65,6 +65,8 @@ for (const f of ['public/video/hero-1080.mp4', 'public/video/hero-720.mp4', 'pub
 }
 for (const c of load('hero-video').clips) {
   if (!existsSync(new URL(`../${c.sourcePhoto}`, import.meta.url))) errors.push(`hero video clip "${c.id}": sourcePhoto ${c.sourcePhoto} missing`);
+  // The video's label names each clip from dishes.json (src/lib/home3d/beats.ts heroVideoLabel).
+  if (!dishIds.has(c.dishId)) errors.push(`hero video clip "${c.id}": dishId "${c.dishId}" is not in dishes.json`);
 }
 
 for (const w of warnings) console.warn(`  warn  ${w}`);

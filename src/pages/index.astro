@@ -84,7 +84,11 @@ const orgLd = {
   setInterval(paint, 60_000);
 
   // The parallax runtime (GSAP ScrollTrigger) waits for an idle moment: never in the way of the first paint.
-  const go = () => import('@/components/home3d/parallax-runtime').then((m) => m.initParallax());
+  // If it can't load (offline, blocked), the pins go too: no tall, still tracks to scroll through.
+  const go = () =>
+    import('@/components/home3d/parallax-runtime')
+      .then((m) => m.initParallax())
+      .catch(() => { delete document.documentElement.dataset.px; });
   if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
   else setTimeout(go, 300);
 </script>

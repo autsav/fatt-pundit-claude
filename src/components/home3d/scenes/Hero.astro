@@ -5,10 +5,12 @@
  * the full essentials (addresses, the week's hours, the Dubai list) follow straight after.
  * Video: muted loop, paused off screen; never autoplays under reduced motion or Pause motion (poster + Play).
  * Without the files (404) the poster stays and the control hides; the box has a fixed size, so nothing shifts.
+ * Without JavaScript the browser's own controls show (a working pause, WCAG 2.2.2) and the band's button hides.
+ * Sources: VP9 webm first for browsers that play it, then H.264; phones (under 768px) take the 720p mp4.
  */
 import ParallaxScene from '../ParallaxScene.astro';
 import Namemark from '../../site/Namemark.astro';
-import { directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
+import { dish, directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
 import { heroLine, heroVideoLabel } from '@/lib/home3d/beats';
 import heroVideo from '@/data/hero-video.json';
@@ -17,21 +19,24 @@ import heroVideo from '@/data/hero-video.json';
 interface Props { rooms: Branch[]; dubai: Branch; poster: string }
 const { rooms, dubai, poster } = Astro.props;
 const list = listCta(dubai);
+const names = new Map(await Promise.all(heroVideo.clips.map(async (c) => [c.dishId, (await dish(c.dishId)).name] as const)));
+const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
 ---
 <ParallaxScene id="hero">
   <div class="hero-first">
     <div class="hero-video" data-video-box>
-      <video id="hero-video" muted playsinline loop autoplay preload="metadata" poster={poster}
-        aria-label={heroVideoLabel(heroVideo.edit)}>
+      <video id="hero-video" muted playsinline loop autoplay controls preload="metadata" poster={poster} aria-label={videoLabel}>
+        <source src="/video/hero.webm" type="video/webm" media="(min-width: 768px)" />
         <source src="/video/hero-1080.mp4" type="video/mp4" media="(min-width: 768px)" />
         <source src="/video/hero-720.mp4" type="video/mp4" />
-        <source src="/video/hero.webm" type="video/webm" />
       </video>
     </div>
     <script is:inline>
-      // Before the video can start: no autoplay under reduced motion or Pause motion (poster + Play).
+      // Before the video can start: the band's button replaces the native controls; no autoplay under reduced motion
+      // or Pause motion (poster + Play).
       (function () {
         var v = document.getElementById('hero-video');
+        if (v) { v.controls = false; v.removeAttribute('controls'); }
         if (v && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused')) {
           v.autoplay = false; v.removeAttribute('autoplay'); v.preload = 'none'; v.pause();
         }
@@ -131,6 +136,7 @@ const list = listCta(dubai);
     grid-area: toggle; min-height: 44px; padding-inline: var(--space-4); background: transparent; color: var(--fp-fg);
     border: 2px solid var(--fp-fg); font: inherit; font-size: var(--step-small); font-weight: 700; cursor: pointer; white-space: nowrap;
   }
+  :global(html:not(.js)) .band-toggle { display: none; }
   .band-toggle:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 2px; }
   .band-rooms { grid-area: rooms; margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; border-top: var(--border-rule) solid var(--fp-rule-strong); }
   .band-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name acts' 'status acts'; align-items: center; gap: 0 var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--fp-rule); }

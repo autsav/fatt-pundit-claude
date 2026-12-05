@@ -56,26 +56,16 @@ export const heroLine = (rooms: Named[]) => {
 export const roomsIntro = (rooms: Named[], next: Named) =>
   `${COUNT[rooms.length] ?? rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'} in ${list([...new Set(rooms.map((r) => r.address.city))])}. ${next.shortName} is next.`;
 
-// What each hero-video clip shows (ids in src/data/hero-video.json). A clip without words here fails the build,
-// so the video's label always matches the edit.
-const CLIP_WORDS: Record<string, string> = {
-  '01-momo': 'momos',
-  '02-prawns': 'chilli prawns',
-  '03-noodles': 'Hakka noodles',
-  '04-lamb': 'lamb chops over the fire',
-  '05-manchurian': 'Manchurian chicken',
-  '06-brownie': 'a sizzling brownie',
-  '07-guava-sour': 'guava chilli sour',
-  '08-chai': 'saffron chai',
-};
-
-/** The hero video's aria-label: its clips in edit order. */
-export const heroVideoLabel = (edit: { order: string[] }) => {
-  const words = edit.order.map((id) => {
-    const w = CLIP_WORDS[id];
-    if (!w) throw new Error(`hero video clip ${id} has no words in CLIP_WORDS (src/lib/home3d/beats.ts)`);
-    return w;
-  });
-  const s = list(words);
-  return `Silent video: ${s[0].toUpperCase()}${s.slice(1)}`;
-};
+/**
+ * The hero video's aria-label: what each clip shows, in edit order, named from dishes.json (each clip's dishId in
+ * src/data/hero-video.json; scripts/validate-data.mjs fails the build on an unknown id). `name` looks a dish up.
+ * Semicolons, because some names hold a comma ("Lamb chops, black bean dust").
+ */
+export const heroVideoLabel = (video: { clips: { id: string; dishId: string }[]; edit: { order: string[] } }, name: (dishId: string) => string) =>
+  `Silent video of dishes and drinks: ${video.edit.order
+    .map((id) => {
+      const c = video.clips.find((x) => x.id === id);
+      if (!c) throw new Error(`hero video: clip ${id} in edit.order is not in clips (src/data/hero-video.json)`);
+      return name(c.dishId);
+    })
+    .join('; ')}.`;

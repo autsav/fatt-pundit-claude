@@ -1,13 +1,16 @@
 // Edit + encode the AI-animated hero loop. Usage: node scripts/make-hero-video.mjs [clipsDir]
+// clipsDir defaults to assets/hero-clips (the raw clips' archive). Every output is encoded into a temp dir first and
+// copied into public/video + the poster only once every job has succeeded, so a failed run never leaves a mixed set.
 // Order comes from src/data/hero-video.json. Needs ffmpeg (Homebrew path below or on PATH).
-import { readFileSync, writeFileSync, mkdtempSync, rmSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, statSync, existsSync, copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const FFMPEG = existsSync('/opt/homebrew/bin/ffmpeg') ? '/opt/homebrew/bin/ffmpeg' : 'ffmpeg';
-const root = new URL('..', import.meta.url).pathname;
-const dir = process.argv[2] ?? '/private/tmp/claude-502/s/788202883622/scratchpad/clips/out';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dir = process.argv[2] ?? join(root, 'assets/hero-clips');
 const manifestUrl = new URL('../src/data/hero-video.json', import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 
@@ -65,8 +68,10 @@ try {
     { out: 'public/video/hero.webm', max: 4, crfs: [34, 36, 38, 40, 44], args: (crf) => ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', crf, '-row-mt', '1', '-pix_fmt', 'yuv420p'] },
   ];
   const report = [];
+  const done = []; // [temp file, final path]
   for (const j of jobs) {
-    const dest = join(root, j.out);
+    const dest = join(tmp, basename(j.out));
+    done.push([dest, join(root, j.out)]);
     let size = Infinity;
     for (const crf of j.crfs) {
       run(['-i', master, '-an', ...j.args(String(crf)), dest]);
@@ -75,7 +80,12 @@ try {
     }
     if (size > j.max * MB) throw new Error(`${j.out} is ${(size / MB).toFixed(2)} MB, over the ${j.max} MB limit even at the highest CRF`);
   }
-  run(['-i', master, '-frames:v', '1', '-vf', 'scale=1920:-2', '-q:v', '4', join(root, 'src/assets/images/home3d/hero-poster.jpg')]);
+  const poster = join(tmp, 'hero-poster.jpg');
+  run(['-i', master, '-frames:v', '1', '-vf', 'scale=1920:-2', '-q:v', '4', poster]);
+  done.push([poster, join(root, 'src/assets/images/home3d/hero-poster.jpg')]);
+
+  // Every job succeeded: only now replace the published files.
+  for (const [from, to] of done) copyFileSync(from, to);
 
   manifest.edit.totalSeconds = totalSeconds;
   writeFileSync(manifestUrl, JSON.stringify(manifest, null, 2) + '\n');
