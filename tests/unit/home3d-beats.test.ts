@@ -47,9 +47,12 @@ describe('home3d beats', () => {
   it('labels the hero video with its dishes from dishes.json, in edit order', () => {
     const name = (id: string) => (dishesJson as any[]).find((d) => d.id === id)!.name;
     expect(heroVideoLabel(heroVideo, name)).toBe(
-      'Silent video of dishes and drinks: Lamb chops, black bean dust; Bombay chilly prawns; Chicken momo; Guava chilli sour; Manchurian chicken; Vegetable Hakka noodles; Saffron masala tea; Snowflake Gelato sizzling brownie.',
+      'Silent film of dishes: Crackling spinach; Lamb chops, black bean dust; Bombay chilly prawns; Szechuan honey duck; Shredded chilly venison; Crunchy pepper crab; Malabar monkfish curry; Rabbit wontons; Sticky sesame vegetables; a shared table; Snowflake Gelato sizzling brownie.',
     );
-    for (const c of heroVideo.clips) expect((dishesJson as any[]).some((d) => d.id === c.dishId), c.id).toBe(true);
+    for (const c of heroVideo.clips) {
+      if ('dishId' in c) expect((dishesJson as any[]).some((d) => d.id === c.dishId), c.id).toBe(true);
+      else expect(c.label, c.id).toBeTruthy();
+    }
     expect(() => heroVideoLabel({ clips: [], edit: { order: ['99-new'] } }, name)).toThrow(/99-new/);
   });
 });

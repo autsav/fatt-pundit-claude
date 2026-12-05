@@ -75,7 +75,9 @@ const orgLd = {
   const paint = () => {
     for (const el of document.querySelectorAll<HTMLElement>('[data-open-now]')) {
       const s = openStatus(JSON.parse(el.dataset.hours!) as Hours, el.dataset.tz!);
-      el.textContent = statusLine('', s);
+      // Closed says so in words, not only by the hollow dot: "Closed · opens 12pm".
+      const line = statusLine('', s);
+      el.textContent = s.open || !s.opens ? line : `Closed · ${line[0].toLowerCase()}${line.slice(1)}`;
       el.classList.toggle('fp-badge--open', s.open);
       el.classList.toggle('fp-badge--closed', !s.open);
     }
