@@ -2,14 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { SCENE_IDS } from '../../src/lib/home3d/scene-ids';
-import { CUISINE_DISH_IDS, heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
+import { heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
 import heroVideo from '../../src/data/hero-video.json';
-import { formatPrice } from '../../src/lib/format';
 import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
 import branches from '../../src/data/branches.json';
 import world from '../../src/data/world-route.json';
 import { chapters, truthText } from '../../src/data/story';
+
+const sohoMenu = readFileSync(new URL('../../dist/soho/menu/index.html', import.meta.url), 'utf8');
 
 const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
 const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&#183;|&middot;/g, '·');
@@ -57,7 +58,7 @@ describe('homepage scenes (dist/index.html)', () => {
   });
 
   it('gives every scene but the hero layers with a depth, and pins the stamps and the route', () => {
-    for (const id of SCENE_IDS.slice(1)) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
     for (const id of ['stamps', 'route']) expect(scenes[id], id).toMatch(/class="[^"]*\bscene-track\b/);
   });
 
@@ -175,14 +176,34 @@ describe('homepage content', () => {
     }
   });
 
-  it('prints each cuisine dish with its price, and links the HTML menus', () => {
-    const cuisine = text(scenes.cuisine);
-    for (const id of CUISINE_DISH_IDS) {
-      const d = (dishes as { id: string; name: string; price?: { GBP?: number } }[]).find((x) => x.id === id)!;
-      expect(cuisine).toContain(d.name);
-      expect(cuisine).toContain(formatPrice(d.price, 'GBP')!);
+  it("links FOOD, DRINKS and DESSERTS to the room's HTML menu sections", () => {
+    const links = [...scenes.cuisine.matchAll(/<a\b[^>]*\bclass="word"[^>]*\bhref="([^"]+)"/g)].map((m) => m[1]);
+    expect(links).toEqual(['/soho/menu/#a-la-carte', '/soho/menu/#drinks', '/soho/menu/#a-la-carte-s6']);
+    expect([...scenes.cuisine.matchAll(/<span class="word-text"[^>]*>\s*(\w+)/g)].map((m) => m[1])).toEqual(['Food', 'Drinks', 'Desserts']);
+    expect(scenes.cuisine).not.toMatch(/\.pdf/i);
+    for (const l of links) expect(sohoMenu, l).toContain(`id="${l.split('#')[1]}"`);
+  });
+
+  it('repeats no menu or room detail', () => {
+    expect(scenes.cuisine).not.toMatch(/£|stack-|<abbr/);
+    for (const b of rooms) expect(text(scenes.cuisine), b.id).not.toContain(b.address.street);
+  });
+
+  it('hides each reel from assistive tech, with lazy sized photos and empty alts', () => {
+    const reels = [...scenes.cuisine.matchAll(/<span class="reel"[^>]*>([\s\S]*?)<\/span>/g)];
+    expect(reels).toHaveLength(3);
+    for (const r of reels) {
+      expect(r[0]).toContain('aria-hidden="true"');
+      const imgs = [...r[1].matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+      expect(imgs.length).toBeGreaterThanOrEqual(3);
+      for (const i of imgs) expect(i).toMatch(/alt(?:="")?(?=[^>]*loading="lazy")(?=[^>]*width=)(?=[^>]*height=)/);
     }
-    for (const b of rooms) expect(scenes.cuisine, b.id).toContain(`href="/${b.id}/menu/"`);
+  });
+
+  it('flicks slower than 3 changes a second, and stills under reduced or paused motion', () => {
+    const step = css.match(/--step:\s*([\d.]+)(m?s)/)!;
+    expect(Number(step[1]) * (step[2] === 's' ? 1000 : 1)).toBeGreaterThanOrEqual(334);
+    expect(css).toMatch(/html\[data-motion=["']?paused["']?\][^{]*\.reel[^{]*img[^{]*\{[^}]*animation:\s*none/);
   });
 
   it('has none of the old scenes', () => {
@@ -199,13 +220,9 @@ describe('homepage content', () => {
     for (const id of ['soho', 'covent-garden', 'dubai']) expect(scenes.rooms, id).toMatch(new RegExp(`<h3\\b[^>]*class="[^"]*room-name[^"]*"[^>]*>\\s*<a\\b[^>]*href="/${id}/"`));
   });
 
-  it('prints no empty price', () => {
-    expect(scenes.cuisine).not.toMatch(/<span\b[^>]*class="[^"]*stack-price[^"]*"[^>]*>\s*<\/span>/);
-  });
-
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate|plates-sticker|stamp|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(stamp|rooms-photo|book-paper)\b|\.route-map/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
