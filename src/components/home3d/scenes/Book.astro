@@ -1,0 +1,45 @@
+---
+/**
+ * Scene 6, Book (design REVISION 2, "Page, revised" 6): the greaseproof tiger pattern (guidelines p.42) as the
+ * ground, drifting at its own depth; on it a solid card with the one big Book, groups (owner: folded in from the old
+ * homepage) and pre-theatre. Words sit on the card, never on the pattern.
+ */
+import { getImage } from 'astro:assets';
+import ParallaxScene from '../ParallaxScene.astro';
+import { preTheatreText, type Branch } from '@/lib/site-data';
+import paper from '@/assets/images/brand/greaseproof-orange.png';
+
+interface Props { rooms: Branch[]; groupNote: string }
+const { rooms, groupNote } = Astro.props;
+const tile = await getImage({ src: paper, width: 300, format: 'webp' });
+const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preTheatreText(b) ? [{ b, when: preTheatreText(b) }] : []));
+---
+<ParallaxScene id="book" titleId="book-title-home">
+  <div slot="art" class="book-paper" style={`--tile:url(${tile.src})`} aria-hidden="true" data-depth="1" data-travel="16"></div>
+  <div class="wrap book-in">
+    <div class="book-card">
+      <h2 id="book-title-home" class="home-display home-display--title">Your table</h2>
+      <p class="book-cta" data-fab-hide><a class="fp-btn fp-btn--primary book-big" href="/book/" data-book="">Book a table</a></p>
+      <p class="scene-text">{groupNote}. <a class="fp-link" href="/groups/">Plan a group</a></p>
+      {preTheatre.length > 0 && (
+        <ul class="book-pre">
+          {preTheatre.map(({ b, when }) => (
+            <li><a class="fp-link fp-link--strong" href={`/${b.id}/menu/#pre-theatre`}>Pre-theatre at {b.shortName}</a>, seated {when}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</ParallaxScene>
+
+<style>
+  :global(.home-block--book .scene-stage) { position: relative; overflow: clip; }
+  /* Taller than the scene by the travel, so no edge shows while it drifts. */
+  .book-paper { position: absolute; inset: -10svh 0; background: var(--tile) 0 0 / 150px repeat; will-change: transform; }
+  .book-in { position: relative; display: grid; place-items: center; min-height: min(100svh, 52rem); padding-block: var(--space-9); }
+  .book-card { background: var(--fp-bg); color: var(--fp-fg); border: 3px solid var(--color-ink); padding: var(--space-7) var(--space-6); max-width: 38rem; width: 100%; box-shadow: var(--fp-lift-object); }
+  .book-card h2 { margin: 0; }
+  .book-cta { margin: var(--space-6) 0; }
+  .book-big { min-height: 64px; padding-inline: var(--space-7); font-size: 1.25rem; letter-spacing: normal; }
+  .book-pre { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+</style>

@@ -1,20 +1,23 @@
 ---
-// Homepage: seven beats (tasks/2026-12-05-3d-homepage-design.md, REVISION 2: strict B3, no three.js). This HTML is the
-// whole page; #home3d-root is kept for the later scroll-driven parallax layers.
+// Homepage: six full-screen scroll-driven scenes (tasks/2026-12-05-3d-homepage-design.md, REVISION 2, "Page,
+// revised"): layered brand art at different depths, no three.js. The HTML is the whole page; the parallax runtime
+// (src/components/home3d/parallax-runtime.ts) loads when the browser is idle and only moves what is already there.
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
-import BeatWok from '../components/home3d/BeatWok.astro';
-import BeatGuangdong from '../components/home3d/BeatGuangdong.astro';
-import BeatTangra from '../components/home3d/BeatTangra.astro';
-import BeatCuisine from '../components/home3d/BeatCuisine.astro';
-import BeatVoyage from '../components/home3d/BeatVoyage.astro';
-import BeatRooms from '../components/home3d/BeatRooms.astro';
-import BeatBook from '../components/home3d/BeatBook.astro';
+import Hero from '../components/home3d/scenes/Hero.astro';
+import Stamps from '../components/home3d/scenes/Stamps.astro';
+import Route from '../components/home3d/scenes/Route.astro';
+import Cuisine from '../components/home3d/scenes/Cuisine.astro';
+import Rooms from '../components/home3d/scenes/Rooms.astro';
+import Book from '../components/home3d/scenes/Book.astro';
 import BookFab from '../components/home3d/BookFab.astro';
 import { getBranches } from '../lib/site-data';
-import { getHomeBeats, HERO_DISH_ID } from '../lib/home3d/beats';
+import { getHomeBeats } from '../lib/home3d/beats';
 import { chapters, type Panel } from '../data/story';
+// Stand-in poster until the hero video's own first frame is exported (Task 7 ruling).
+import posterArt from '../assets/images/dishes/momo-chicken.jpg';
 import '../styles/home3d.css';
 
 const branches = await getBranches();
@@ -24,9 +27,7 @@ const panel = (id: string): Panel => {
   if (!p) throw new Error(`story panel ${id} missing from src/data/story.ts`);
   return p;
 };
-// BeatWok shows this dish's photo, so the name and price must be the same dish.
-const heroDish = cuisine.dishes.find((d) => d.id === HERO_DISH_ID);
-if (!heroDish) throw new Error(`hero dish ${HERO_DISH_ID} missing from CUISINE_DISH_IDS (src/lib/home3d/beats.ts)`);
+const poster = await getImage({ src: posterArt, width: 1600, format: 'webp', quality: 70 });
 // Search engines: the group, with each restaurant as its own entity.
 const orgLd = {
   '@context': 'https://schema.org',
@@ -46,18 +47,22 @@ const orgLd = {
   og="home"
 >
   <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-  <a slot="skip" class="skip" href="#wok">Skip to today's hours and booking</a>
+  <link slot="head" rel="preload" as="image" href={poster.src} fetchpriority="high" />
+  <a slot="skip" class="skip" href="#today">Skip to today's hours and booking</a>
   <SiteHeader branches={branches} home />
 
   <main id="content" class="surface-home">
-    <div id="home3d-root" aria-hidden="true"></div>
-    <BeatWok rooms={rooms} dubai={dubai} dish={heroDish} posterAlt={panel('p07-the-wok').alt} />
-    <BeatGuangdong panels={[panel('p01-harbour'), panel('p02-packing')]} />
-    <BeatTangra panels={[panel('p04-tangra'), panel('p05-first-taste'), panel('p06-spice-market')]} />
-    <BeatCuisine dishes={cuisine.dishes} drinks={cuisine.drinks} dessert={cuisine.dessert} rooms={rooms} />
-    <BeatVoyage rooms={rooms} dubai={dubai} posterAlt={panel('p03-at-sea').alt} panels={[panel('p02-packing'), panel('p05-first-taste')]} />
-    <BeatRooms rooms={rooms} dubai={dubai} />
-    <BeatBook rooms={rooms} groupNote={book.groupNote} posterAlt={panel('p13-your-table').alt} />
+    <script is:inline>
+      // Pins and parallax (html[data-px]) only when motion is allowed: set before the scenes paint, so the tall
+      // pinned tracks never arrive late. parallax-runtime.ts keeps it in step afterwards.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') document.documentElement.dataset.px = '';
+    </script>
+    <Hero rooms={rooms} dubai={dubai} poster={poster.src} />
+    <Stamps fatt={panel('p01-harbour')} pundit={panel('p05-first-taste')} />
+    <Route panels={{ harbour: panel('p01-harbour'), packing: panel('p02-packing'), atSea: panel('p03-at-sea'), tangra: panel('p04-tangra'), taste: panel('p05-first-taste'), market: panel('p06-spice-market') }} />
+    <Cuisine dishes={cuisine.dishes} drinks={cuisine.drinks} dessert={cuisine.dessert} rooms={rooms} />
+    <Rooms rooms={rooms} dubai={dubai} />
+    <Book rooms={rooms} groupNote={book.groupNote} />
     <BookFab />
   </main>
 
@@ -77,4 +82,9 @@ const orgLd = {
   };
   paint();
   setInterval(paint, 60_000);
+
+  // The parallax runtime (GSAP ScrollTrigger) waits for an idle moment: never in the way of the first paint.
+  const go = () => import('@/components/home3d/parallax-runtime').then((m) => m.initParallax());
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
+  else setTimeout(go, 300);
 </script>

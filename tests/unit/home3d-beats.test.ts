@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import branchesJson from '../../src/data/branches.json';
 import dishesJson from '../../src/data/dishes.json';
-import { getHomeBeats, heroLede, roomsIntro, CUISINE_DISH_IDS, DRINK_IDS, DESSERT_ID } from '../../src/lib/home3d/beats';
+import { getHomeBeats, heroLine, roomsIntro, CUISINE_DISH_IDS, DRINK_IDS, DESSERT_ID } from '../../src/lib/home3d/beats';
 
 // Real data, same lookup semantics as site-data (astro:content cannot run under vitest).
 const load = {
@@ -33,11 +33,10 @@ describe('home3d beats', () => {
 
   // Branch facts come from the data, never typed into the copy (Task 4 review).
   const room = (shortName: string, city = 'London') => ({ shortName, address: { city } }) as any;
-  it('hero lede names every room and the next one', () => {
-    expect(heroLede([room('Soho'), room('Covent Garden')], room('Dubai', 'Dubai'))).toBe(
-      "Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown. In Soho and Covent Garden, and soon Dubai.",
-    );
-    expect(heroLede([room('A'), room('B'), room('C')], room('Doha'))).toMatch(/In A, B and C, and soon Doha\.$/);
+  it('hero line says what it is and names every London room', () => {
+    expect(heroLine([room('Soho'), room('Covent Garden')])).toBe('Indo-Chinese restaurant · Soho & Covent Garden');
+    expect(heroLine([room('A'), room('B'), room('C')])).toBe('Indo-Chinese restaurant · A, B & C');
+    expect(heroLine([room('A')])).toBe('Indo-Chinese restaurant · A');
   });
   it('rooms intro counts the rooms and names the city', () => {
     expect(roomsIntro([room('Soho'), room('Covent Garden')], room('Dubai', 'Dubai'))).toBe('Two rooms in London. Dubai is next.');

@@ -1,10 +1,11 @@
 ---
 /**
- * Beat 6, the rooms: one card per London room (photo, address, today's status, the week's hours, menu, Book),
- * and Dubai's waiting list. Status uses [data-open-now], filled by the painter in index.astro.
+ * Scene 5, the London rooms (design REVISION 2, "Page, revised" 5): a room photo full-bleed, drifting slower than
+ * the page; then one card per room (photo, address, today's status, the week's hours, Menu, Book) and Dubai's
+ * waiting list. Status uses [data-open-now], filled by the painter in index.astro. Words sit on the solid ground.
  */
 import { Image } from 'astro:assets';
-import Beat from './Beat.astro';
+import ParallaxScene from '../ParallaxScene.astro';
 import { directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
 import { roomsIntro } from '@/lib/home3d/beats';
@@ -20,9 +21,15 @@ const photos: Record<string, { src: ImageMetadata; alt: string }> = {
 };
 const list = listCta(dubai);
 ---
-<Beat id="rooms" poster={room} alt="Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall" flip>
-  <h2 id="rooms-title" class="home-display home-display--title">Find us</h2>
-  <p class="beat-text">{roomsIntro(rooms, dubai)}</p>
+<ParallaxScene id="rooms">
+  <div class="wrap rooms-head">
+    <h2 id="rooms-title" class="home-display home-display--title">Find us</h2>
+    <p class="scene-text">{roomsIntro(rooms, dubai)}</p>
+  </div>
+  <div class="rooms-bleed">
+    <Image class="rooms-photo" src={room} alt="Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall"
+      widths={[800, 1400, 2000]} sizes="100vw" loading="lazy" data-depth="1" data-travel="12" />
+  </div>
   <ul slot="after" class="wrap room-cards" data-fab-hide>
     {rooms.map((b) => {
       const p = photos[b.id];
@@ -54,10 +61,15 @@ const list = listCta(dubai);
       <p class="room-acts"><a class="fp-btn" href={list.href} {...list.attrs}>{list.label}{list.sr && <span class="sr-only">{list.sr}</span>}</a></p>
     </li>
   </ul>
-</Beat>
+</ParallaxScene>
 
 <style>
-  .room-cards { margin: 0 auto; padding-block: 0 var(--space-9); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .rooms-head { padding-block: var(--space-9) var(--space-6); }
+  .rooms-head h2 { margin: 0; }
+  /* The photo is taller than its window by the travel, so it never shows an edge while it drifts. */
+  .rooms-bleed { position: relative; height: clamp(18rem, 70svh, 48rem); overflow: clip; }
+  .rooms-photo { position: absolute; left: 0; top: -8svh; width: 100%; height: calc(100% + 16svh); object-fit: cover; will-change: transform; }
+  .room-cards { margin: 0 auto; padding-block: var(--space-8) var(--space-9); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
   .room-card { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
   /* Long labels (the Dubai list) wrap instead of pushing past the screen. */
   .room-acts .fp-btn { white-space: normal; text-align: center; max-width: 100%; }

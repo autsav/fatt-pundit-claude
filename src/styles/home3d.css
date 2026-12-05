@@ -1,9 +1,9 @@
 /*
  * Homepage look (tasks/2026-12-05-3d-homepage-design.md, REVISION 2: strict B3 guidelines). Homepage only: import it
  * from the homepage, nowhere else. Colours are the site's own surface sets in tokens.css (.surface-home and each
- * .home-block--<beat> map onto day, gold, deep, paper, night, paper-light); no raw colours here.
+ * .home-block--<scene> map onto day, gold, night, paper, paper-light); no raw colours here.
  *   .home-display          the big headline: American Typewriter Bold caps, tracking 100 (guidelines p.21 title)
- *   .home-block--<beat>    a beat's colour block: wok, guangdong, tangra, cuisine, voyage, rooms, book
+ *   .home-block--<scene>   a scene's colour block: hero, stamps, route, cuisine, rooms, book
  *   .home-label            nav and labels: body face, sentence case, normal letter spacing (principle 8)
  */
 
@@ -15,16 +15,16 @@ html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bot
 @layer components {
   .surface-home {
     --home-step-display: var(--step-display-xl);   /* 52 → 140 */
-    --home-step-title: var(--step-display);        /* 44 → 92  a beat's headline */
+    --home-step-title: var(--step-display);        /* 44 → 92  a scene's headline */
     background: var(--fp-bg);
     color: var(--fp-fg);
   }
 
-  :is(.home-block--wok, .home-block--guangdong, .home-block--tangra, .home-block--cuisine, .home-block--voyage, .home-block--rooms, .home-block--book) {
+  :is(.home-block--hero, .home-block--stamps, .home-block--route, .home-block--cuisine, .home-block--rooms, .home-block--book) {
     background: var(--fp-bg);
     color: var(--fp-fg);
   }
-  :is(.home-block--tangra, .home-block--voyage) {
+  .home-block--route {
     color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -53,42 +53,24 @@ html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bot
     color: var(--fp-label);
   }
 
-  /* ---- Beats (src/components/home3d/Beat.astro): words on a solid block, the stage beside them. */
-  .beat { position: relative; overflow-x: clip; }
-  .beat-in { display: grid; gap: var(--space-6); align-items: center; padding-block: var(--space-9); }
-  .beat-copy { min-width: 0; }
-  .beat-copy > :first-child { margin-top: 0; }
-  .beat-stage { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); min-width: 0; }
-  .beat-poster { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .beat-kicker { margin: 0 0 var(--space-2); }
-  .beat :is(h2, h3) { margin: 0; }
-  .beat-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
-  .beat-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
+  /* ---- Scenes (src/components/home3d/ParallaxScene.astro): full-screen, words on the solid ground. */
+  .scene { position: relative; overflow-x: clip; }
+  .scene :is(h2, h3) { margin: 0; }
+  .scene-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
+  .scene-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
   /* The one spoken line: Lora Medium Italic (p.20). */
-  .beat-quote p { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); line-height: var(--lh-spoken); }
-  .beat-quote footer { margin-top: var(--space-2); font-size: var(--step-small); font-weight: 700; color: var(--fp-label); }
-  @media (min-width: 1024px) {
-    .beat-in { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-8); min-height: min(100svh, 960px); }
-    .beat--flip .beat-copy { order: 2; }
-  }
+  .scene-quote p { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); line-height: var(--lh-spoken); }
+  .scene-quote footer { margin-top: var(--space-2); font-size: var(--step-small); font-weight: 700; color: var(--fp-label); }
 
-  /* The hero: headline and stage share the first screen; the real dish sits beside the wok's poster. */
-  .home-block--wok .beat-in { padding-block: var(--space-5) var(--space-4); gap: var(--space-4); }
-  .home-block--wok .beat-stage { grid-template-columns: 3fr 2fr; align-items: start; }
-  @media (min-width: 1024px) {
-    .home-block--wok .beat-in { min-height: 0; padding-block: var(--space-7) var(--space-5); }
-  }
-
-  /* Scroll reveals: each beat's words and stage rise in as they enter (CSS only, scroll-driven). Off in calm mode,
-     under reduced motion and where the browser lacks view timelines. Longhands: the minifier drops the timeline
-     from the shorthand. The hero never waits. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      html:not([data-motion='paused']) .beat:not(.home-block--wok) :is(.beat-copy, .beat-stage, .room-card) {
-        animation-name: beat-rise; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both;
-        animation-timeline: view(); animation-range: entry 0% entry 70%;
-      }
+  /* Pinned scenes hold their stage on screen for the track's length, only while the parallax runtime may move
+     (html[data-px]: set when neither reduced motion nor Pause motion is on), and only on windows tall enough to
+     hold a stage (not a phone on its side). Otherwise: the static layout. */
+  @media (min-height: 560px) {
+    [data-px] .scene-track { height: var(--track); }
+    [data-px] .scene-track > .scene-stage {
+      position: sticky; top: var(--home-bar, 0px); height: calc(100svh - var(--home-bar, 0px)); overflow: clip;
+      display: grid; align-content: center;
     }
+    [data-px] .scene-track > .scene-stage > * { min-height: 0; }
   }
-  @keyframes beat-rise { from { opacity: 0; transform: translateY(48px); } }
 }

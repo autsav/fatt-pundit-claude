@@ -1,0 +1,118 @@
+---
+/**
+ * Scene 3, the route (design REVISION 2, "Page, revised" 3): pinned, full screen. The engraved land map
+ * (world-land.svg, the same 1295x1320 space as src/data/world-route.json) with the Canton-to-Calcutta leg; the ship
+ * sails it as the visitor scrolls, the line drawing behind it. Mountains and the compass ride their own depths.
+ * Static layout = the end state: the whole leg drawn, the ship at Calcutta. Then Fatt's and Pundit's story
+ * (story.ts captions) on solid ground beside their panels.
+ */
+import { Image, getImage } from 'astro:assets';
+import ParallaxScene from '../ParallaxScene.astro';
+import type { Panel } from '@/data/story';
+import world from '@/data/world-route.json';
+import landUrl from '@/assets/images/brand/world-land.svg?url';
+import shipArt from '@/assets/images/brand/ship.png';
+import mountainsB from '@/assets/images/brand/mountains-b.png';
+import mountainsC from '@/assets/images/brand/mountains-c.png';
+import compassArt from '@/assets/images/brand/compass.png';
+import packing from '@/assets/images/story/p02-packing.jpg';
+import tangra from '@/assets/images/story/p04-tangra.jpg';
+
+/** p01 harbour (Fatt's line), p02 packing, p03 at sea, p04 Tangra, p05 first taste (Pundit's line), p06 spice market. */
+interface Props { panels: Record<'harbour' | 'packing' | 'atSea' | 'tangra' | 'taste' | 'market', Panel> }
+const { panels: p } = Astro.props;
+const [ship, mB, mC, compass] = await Promise.all(
+  [[shipArt, 160], [mountainsB, 360], [mountainsC, 240], [compassArt, 180]].map(([src, width]) => getImage({ src: src as ImageMetadata, width: width as number, format: 'webp' })),
+);
+const [kx, ky] = world.points.kolkata;
+const [cx, cy] = world.points.canton;
+const fattSaid = p.harbour.bubbles?.[0];
+const punditSaid = p.taste.bubbles?.[0];
+---
+<ParallaxScene id="route" pin={300}>
+  <div class="route-stage">
+    <div class="route-head">
+      <div class="wrap">
+        <h2 id="route-title" class="home-display home-display--title route-title">Guangdong to Calcutta</h2>
+        <p class="route-line">{p.atSea.caption}</p>
+      </div>
+    </div>
+    <div class="route-map" aria-hidden="true">
+      {/* The leg, framed; its right edge is the art's (x 1295), so a wide window extends the map west, never into blank. */}
+      <svg viewBox="880 690 415 300" preserveAspectRatio="xMaxYMid meet" focusable="false">
+        <g data-depth="0.25" data-travel="6">
+          <image href={landUrl} width={world.w} height={world.h} />
+          <path class="route-dots" d={world.leg1} />
+          <path class="route-drawn" d={world.leg1} pathLength="1" data-route />
+          <circle class="route-pin" cx={cx} cy={cy} r="6" />
+          <circle class="route-pin" cx={kx} cy={ky} r="6" />
+          <text class="route-name" x={cx - 14} y={cy - 16} text-anchor="end">Guangdong</text>
+          <text class="route-name" x={kx + 12} y={ky + 30}>Calcutta</text>
+          <g data-ship transform={`translate(${kx} ${ky})`}>
+            <image href={ship.src} x="-34" y="-58" width="68" height="66" />
+          </g>
+        </g>
+        <g data-depth="0.6" data-travel="10">
+          <image href={mB.src} x="905" y="640" width="130" height="76" />
+          <image href={mC.src} x="1050" y="660" width="90" height="45" />
+        </g>
+        <g data-depth="1" data-travel="16">
+          <image href={compass.src} x="930" y="896" width="46" height="64" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div slot="after" class="wrap route-story">
+    <article class="route-who">
+      <Image class="route-panel" src={packing} alt={p.packing.alt} widths={[400, 700]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+      <div class="route-words">
+        <p class="home-label">Fatt</p>
+        <h3 class="route-who-name">The cook</h3>
+        <p class="scene-text">{p.packing.caption}</p>
+        {fattSaid && <blockquote class="scene-quote"><p>“{fattSaid.text}”</p><footer>{fattSaid.who}</footer></blockquote>}
+      </div>
+    </article>
+    <article class="route-who">
+      <Image class="route-panel" src={tangra} alt={p.tangra.alt} widths={[400, 700]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+      <div class="route-words">
+        <p class="home-label">Pundit</p>
+        <h3 class="route-who-name">The scholar</h3>
+        <p class="scene-text">{p.tangra.caption}</p>
+        <p class="scene-text">{p.market.caption}</p>
+        {punditSaid && <blockquote class="scene-quote"><p>“{punditSaid.text}”</p><footer>{punditSaid.who}</footer></blockquote>}
+        <p class="scene-text"><a class="fp-link fp-link--strong" href="/our-story/">Read the whole story</a></p>
+      </div>
+    </article>
+  </div>
+</ParallaxScene>
+
+<style>
+  .route-stage { display: flex; flex-direction: column; min-height: min(100svh, 56rem); }
+  /* Pinned: the stage is the window; the map takes what the heading leaves. */
+  :global([data-px] .home-block--route .scene-stage) { align-content: stretch; }
+  :global([data-px]) .route-stage { min-height: 0; }
+  .route-head { flex: none; background: var(--fp-bg); padding-block: var(--space-5) var(--space-4); }
+  .route-title { margin: 0; }
+  .route-line { margin: var(--space-2) 0 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }
+  .route-map { position: relative; flex: 1 1 auto; min-height: 22rem; overflow: clip; background: var(--color-paper-light); border-block: 3px solid var(--color-gold); }
+  .route-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .route-map g[data-depth] { will-change: transform; }
+  .route-dots { fill: none; stroke: var(--color-tiger); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0.6; }
+  .route-drawn { fill: none; stroke: var(--color-tiger); stroke-width: 5; stroke-linecap: round; }
+  .route-pin { fill: var(--color-paper-light); stroke: var(--color-tiger); stroke-width: 3; }
+  .route-name {
+    font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase;
+    fill: var(--color-ink); stroke: var(--color-paper-light); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round;
+  }
+
+  .route-story { display: grid; gap: var(--space-8); padding-block: var(--space-9); }
+  .route-who { display: grid; gap: var(--space-5); align-items: center; }
+  .route-panel { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid var(--color-gold); }
+  .route-words > :first-child { margin-top: 0; }
+  .route-who-name { margin: var(--space-1) 0 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); line-height: 1; }
+  @media (min-width: 900px) {
+    .route-who { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-8); }
+    .route-who:nth-child(2) .route-panel { order: 2; }
+  }
+</style>

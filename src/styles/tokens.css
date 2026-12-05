@@ -114,11 +114,11 @@
      Day is the page default (html is sand). Legacy containers that are dark (.ink, .bar, .foot…)
      get the night set too, so system components work inside them before those pages are redone.
      Objects (tickets, tags, postcards) are paper, so their insides use the paper sets.
-     Homepage beats (.surface-home, .home-block--*) wear these same sets: strict B3, design REVISION 2. */
+     Homepage scenes (.surface-home, .home-block--*) wear these same sets: strict B3, design REVISION 2. */
   :root,
   .surface-day,
   .surface-home,
-  .home-block--wok,
+  .home-block--hero,
   .home-block--book {
     --fp-bg: var(--color-sand);
     --fp-fg: var(--color-ink);
@@ -216,7 +216,7 @@
   /* Night: the evening sections. Legacy dark containers keep their old focus-ring rule (lesson 55):
      tokens are set on surfaces, never on a control that happens to wear the colour. */
   .surface-night,
-  .home-block--voyage,
+  .home-block--route,
   :is(.ink, .bar, .foot, .bg-ink, .bar-dark, .tonight, .rail, .voyage, .rain, .arrival, .doors, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
     --fp-bg: var(--color-ink);
     --fp-fg: var(--color-sand);
@@ -247,8 +247,7 @@
     --fp-lift-object: var(--lift-3);
   }
 
-  .surface-deep,
-  .home-block--tangra {
+  .surface-deep {
     --fp-bg: var(--color-ink-deep);
     --fp-fg: var(--color-paper);
     --fp-fg-muted: #c9bba9;
@@ -280,7 +279,7 @@
 
   /* Gold: rare (the doors' field, tickets). Tiger can't sit on gold, so the action turns ink. */
   .surface-gold,
-  .home-block--guangdong,
+  .home-block--stamps,
   :is(.gold-bg, .bg-gold, .voyage-ticket):not(a, button, input, label) {
     --fp-bg: var(--color-gold);
     --fp-fg: var(--color-ink-deep);

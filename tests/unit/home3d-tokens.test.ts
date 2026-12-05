@@ -1,9 +1,9 @@
 // Strict B3 colours on the homepage (design REVISION 2): every token block that paints .surface-home or a
-// .home-block--<beat> uses only the five brand colours (by name) or the derived tones tokens.css already had
+// .home-block--<scene> uses only the five brand colours (by name) or the derived tones tokens.css already had
 // before the homepage work (base commit 263bc13). home3d.css holds no raw colours at all.
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { BEAT_IDS } from '../../src/lib/home3d/beat-ids';
+import { SCENE_IDS } from '../../src/lib/home3d/scene-ids';
 
 const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const tokens = read('src/styles/tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -20,10 +20,10 @@ const blocks = [...tokens.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .map((m) => ({ sel: m[1].trim(), body: m[2] }));
 
 describe('homepage colours (tokens.css, home3d.css)', () => {
-  it('maps every beat and the page onto a token block', () => {
+  it('maps every scene and the page onto a token block', () => {
     const sels = blocks.map((b) => b.sel).join(',');
     expect(sels).toMatch(/\.surface-home\b/);
-    for (const id of BEAT_IDS) expect(sels, id).toMatch(new RegExp(`\\.home-block--${id}\\b`));
+    for (const id of SCENE_IDS) expect(sels, id).toMatch(new RegExp(`\\.home-block--${id}\\b`));
   });
 
   it('uses only brand colours and pre-existing derived tones', () => {

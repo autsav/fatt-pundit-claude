@@ -47,11 +47,11 @@ const list = (names: string[]) => new Intl.ListFormat('en-GB', { type: 'conjunct
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 type Named = Pick<Branch, 'shortName'> & { address: Pick<Branch['address'], 'city'> };
 
-export const heroLede = (rooms: Named[], next: Named) =>
-  `Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown. In ${list(rooms.map((r) => r.shortName))}, and soon ${next.shortName}.`;
+/** The hero band's one line (design REVISION 2 point 5; house term per docs/CLIENT-INPUTS.md #22, as used site-wide). */
+export const heroLine = (rooms: Named[]) => {
+  const n = rooms.map((r) => r.shortName);
+  return `Indo-Chinese restaurant · ${n.length > 1 ? `${n.slice(0, -1).join(', ')} & ${n[n.length - 1]}` : n[0]}`;
+};
 
 export const roomsIntro = (rooms: Named[], next: Named) =>
   `${COUNT[rooms.length] ?? rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'} in ${list([...new Set(rooms.map((r) => r.address.city))])}. ${next.shortName} is next.`;
-
-/** The hero's dish: one of the cuisine dishes, by id (its photo is imported in BeatWok.astro). */
-export const HERO_DISH_ID = 'bombay-chilly-prawns';
