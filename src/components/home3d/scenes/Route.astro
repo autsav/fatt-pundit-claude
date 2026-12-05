@@ -3,12 +3,12 @@
  * Scene 3, the route (design REVISION 2, "Page, revised" 3): pinned, full screen. The engraved land map
  * (world-land.svg, the same 1295x1320 space as src/data/world-route.json) with the Canton-to-Calcutta leg; the ship
  * sails it as the visitor scrolls, the line drawing behind it. Mountains and the compass ride their own depths.
- * Static layout = the end state: the whole leg drawn, the ship at Calcutta. Then Fatt's and Pundit's story
- * (story.ts captions) on solid ground beside their panels.
+ * Static layout = the end state: the whole leg drawn, the ship at Calcutta. Then the real history (story.ts truth
+ * notes) beside period paintings of both cities, and one way on to the illustrated tale of Fatt & Pundit.
  */
 import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
-import type { Panel } from '@/data/story';
+import { chapters, truthText, type Panel } from '@/data/story';
 import world from '@/data/world-route.json';
 // The brand land map's coastline with fine engraving strokes (derived from brand/world-land.svg, same path).
 import landUrl from '@/assets/images/home3d/world-land-fine.svg?url';
@@ -16,19 +16,23 @@ import shipArt from '@/assets/images/brand/ship.png';
 import mountainsB from '@/assets/images/brand/mountains-b.png';
 import mountainsC from '@/assets/images/brand/mountains-c.png';
 import compassArt from '@/assets/images/brand/compass.png';
-import packing from '@/assets/images/story/p02-packing.jpg';
-import tangra from '@/assets/images/story/p04-tangra.jpg';
+// Public domain (Wikimedia Commons): Thomas Daniell's Canton River (1780, CC0) and Calcutta (c. 1810).
+import cantonArt from '@/assets/images/home3d/canton-daniell.jpg';
+import calcuttaArt from '@/assets/images/home3d/calcutta-daniell.jpg';
 
-/** p01 harbour (Fatt's line), p02 packing, p03 at sea, p04 Tangra, p05 first taste (Pundit's line), p06 spice market. */
-interface Props { panels: Record<'harbour' | 'packing' | 'atSea' | 'tangra' | 'taste' | 'market', Panel> }
+/** p03 at sea: the line under the map heading. */
+interface Props { panels: Record<'atSea', Panel> }
 const { panels: p } = Astro.props;
+const truth = (id: string) => {
+  const c = chapters.find((ch) => ch.id === id);
+  if (!c) throw new Error(`story chapter ${id} missing from src/data/story.ts`);
+  return truthText(c);
+};
 const [ship, mB, mC, compass] = await Promise.all(
   [[shipArt, 160], [mountainsB, 360], [mountainsC, 240], [compassArt, 180]].map(([src, width]) => getImage({ src: src as ImageMetadata, width: width as number, format: 'webp' })),
 );
 const [kx, ky] = world.points.kolkata;
 const [cx, cy] = world.points.canton;
-const fattSaid = p.harbour.bubbles?.[0];
-const punditSaid = p.taste.bubbles?.[0];
 ---
 <ParallaxScene id="route" pin={300}>
   <div class="route-stage">
@@ -67,25 +71,29 @@ const punditSaid = p.taste.bubbles?.[0];
 
   <div slot="after" class="wrap route-story">
     <article class="route-who">
-      <Image class="route-panel" src={packing} alt={p.packing.alt} widths={[400, 700]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+      <figure class="route-art">
+        <Image class="route-panel" src={cantonArt} alt="Watercolour of the Canton River near Whampoa: a wide river with junks and a pagoda on the far shore, framed by trees, a banana plant and figures resting on a rocky bank." widths={[400, 700, 1000]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+        <figcaption>Thomas Daniell, <a class="fp-link" href="https://commons.wikimedia.org/wiki/File:Thomas_Daniell_-_View_of_the_Canton_River,_near_Whampoa,_China_-_B1977.14.6139_-_Yale_Center_for_British_Art.jpg" rel="noopener"><cite>View of the Canton River near Whampoa</cite></a>, 1780. Yale Center for British Art.</figcaption>
+      </figure>
       <div class="route-words">
-        <p class="home-label">Fatt</p>
-        <h3 class="route-who-name">The cook</h3>
-        <p class="scene-text">{p.packing.caption}</p>
-        {fattSaid && <blockquote class="scene-quote"><p>“{fattSaid.text}”</p><footer>{fattSaid.who}</footer></blockquote>}
+        <p class="home-label">Guangdong</p>
+        <h3 class="route-who-name">A long way from home</h3>
+        <p class="scene-text">{truth('canton')}</p>
       </div>
     </article>
     <article class="route-who">
-      <Image class="route-panel" src={tangra} alt={p.tangra.alt} widths={[400, 700]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+      <figure class="route-art">
+        <Image class="route-panel" src={calcuttaArt} alt="Watercolour of Calcutta from Garden Reach: tall sailing ships and small boats on the Hooghly, the white city along the far bank, and palanquin bearers on a path under palm trees." widths={[400, 700, 1000]} sizes="(min-width: 900px) 40vw, 100vw" loading="lazy" />
+        <figcaption>After Thomas and William Daniell, <a class="fp-link" href="https://commons.wikimedia.org/wiki/File:View_of_Calcutta_from_the_Garden_Reach,_by_Thomas_Daniell.jpg" rel="noopener"><cite>View of Calcutta from Garden Reach</cite></a>, c. 1810. British Library.</figcaption>
+      </figure>
       <div class="route-words">
-        <p class="home-label">Pundit</p>
-        <h3 class="route-who-name">The scholar</h3>
-        <p class="scene-text">{p.tangra.caption}</p>
-        <p class="scene-text">{p.market.caption}</p>
-        {punditSaid && <blockquote class="scene-quote"><p>“{punditSaid.text}”</p><footer>{punditSaid.who}</footer></blockquote>}
-        <p class="scene-text"><a class="fp-link fp-link--strong" href="/our-story/">Read the whole story</a></p>
+        <p class="home-label">Calcutta</p>
+        <h3 class="route-who-name">Tangra</h3>
+        <p class="scene-text">{truth('tangra')}</p>
+        <p class="scene-text">{truth('something-new')}</p>
       </div>
     </article>
+    <p class="route-more"><a class="fp-btn fp-btn--primary" href="/our-story/">Read the tale of Fatt &amp; Pundit</a></p>
   </div>
 </ParallaxScene>
 
@@ -113,10 +121,13 @@ const punditSaid = p.taste.bubbles?.[0];
   .route-story { display: grid; gap: var(--space-8); padding-block: var(--space-9); }
   .route-who { display: grid; gap: var(--space-5); align-items: center; }
   .route-panel { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid var(--color-gold); }
+  .route-art { margin: 0; }
+  .route-art figcaption { margin-top: var(--space-2); font-size: var(--step-small); color: var(--fp-label); }
+  .route-more { margin: 0; text-align: center; }
   .route-words > :first-child { margin-top: 0; }
   .route-who-name { margin: var(--space-1) 0 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem); line-height: 1; }
   @media (min-width: 900px) {
     .route-who { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-8); }
-    .route-who:nth-child(2) .route-panel { order: 2; }
+    .route-who:nth-child(2) .route-art { order: 2; }
   }
 </style>

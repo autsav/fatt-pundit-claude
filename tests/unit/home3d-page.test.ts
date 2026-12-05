@@ -9,7 +9,7 @@ import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
 import branches from '../../src/data/branches.json';
 import world from '../../src/data/world-route.json';
-import { chapters } from '../../src/data/story';
+import { chapters, truthText } from '../../src/data/story';
 
 const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
 const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&#183;|&middot;/g, '·');
@@ -217,11 +217,13 @@ describe('homepage content', () => {
     expect(unescape(scenes.rooms)).toContain(listCta({ id: 'dubai', shortName: 'Dubai' }).href);
   });
 
-  it('tells Fatt and Pundit from the story captions (stamps and route)', () => {
+  it('tells Fatt and Pundit from the story captions (stamps), the real history after the route', () => {
     expect(text(scenes.stamps)).toContain(caption('p01-harbour'));
     expect(text(scenes.stamps)).toContain(caption('p05-first-taste'));
     const r = text(scenes.route);
-    for (const id of ['p02-packing', 'p03-at-sea', 'p04-tangra', 'p06-spice-market']) expect(r, id).toContain(caption(id));
+    expect(r).toContain(caption('p03-at-sea'));
+    for (const id of ['canton', 'tangra', 'something-new']) expect(r, id).toContain(truthText(chapters.find((c) => c.id === id)!));
+    expect(scenes.route).toMatch(/href="\/our-story\/"/);
   });
 
   it('ends on the big Book with groups', () => {
