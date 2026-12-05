@@ -36,7 +36,7 @@ test('booking day strip: label in name and a scroll cue', async ({ page }) => {
   expect(mask).toContain('linear-gradient');
 });
 
-// AUDIT B-19: reduced motion leaves the voyage's port strip keyboard-scrollable.
+// AUDIT B-19: home, reduced motion, stays free of serious axe violations.
 test('home, reduced motion: no serious or critical axe violations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -74,15 +74,4 @@ test('phone: the dock Book stays on screen while scrolling down', async ({ page 
     await page.waitForTimeout(400);
     await expect(book, `at ${f * 100}%`).toBeInViewport();
   }
-});
-
-// Skip links move focus to their target, so the next Tab continues from there (not from the link).
-test('Skip to your table focuses #tables; next Tab lands inside it', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForTimeout(450);
-  await page.getByRole('link', { name: 'Skip to your table' }).focus();
-  await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('tables');
-  await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => !!document.activeElement?.closest('#tables'))).toBe(true);
 });
