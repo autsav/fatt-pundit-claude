@@ -2,7 +2,7 @@
 /**
  * Scene 1, the hero: the food film fills the first screen like a title sequence. The namemark and one line sit on
  * it, bottom left, over a dark scrim; a small round Pause/Play sits bottom right. Under it, a solid band gives each
- * London room's open-now, Menu and Book; the full essentials (addresses, the week's hours, the Dubai list) follow.
+ * London room's open-now, Menu and Book; its name leads to the room's card (address, hours, directions) in Rooms.
  * Video: muted loop, paused off screen; never autoplays under reduced motion, Pause motion or Save-Data (poster + Play).
  * Without the files (404) the poster stays and the control hides; the box has a fixed size, so nothing shifts.
  * Without JavaScript the browser's own controls show (a working pause, WCAG 2.2.2) and the band's button hides.
@@ -10,15 +10,13 @@
  */
 import ParallaxScene from '../ParallaxScene.astro';
 import Namemark from '../../site/Namemark.astro';
-import { dish, directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
-import { listCta } from '@/lib/waitlist';
+import { dish, type Branch } from '@/lib/site-data';
 import { heroLine, heroVideoLabel } from '@/lib/home3d/beats';
 import heroVideo from '@/data/hero-video.json';
 
 /** `poster`: the video's poster URL (index.astro builds it, so the page can preload it in <head>). */
-interface Props { rooms: Branch[]; dubai: Branch; poster: string }
-const { rooms, dubai, poster } = Astro.props;
-const list = listCta(dubai);
+interface Props { rooms: Branch[]; poster: string }
+const { rooms, poster } = Astro.props;
 const dishIds = heroVideo.clips.flatMap((c) => ('dishId' in c && c.dishId ? [c.dishId] : []));
 const names = new Map(await Promise.all(dishIds.map(async (id) => [id, (await dish(id)).name] as const)));
 const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
@@ -67,10 +65,10 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
         <ul class="band-rooms" aria-label="Today in London">
           {rooms.map((b) => (
             <li class="band-room">
-              <p class="band-name">{b.shortName}</p>
+              <p class="band-name"><a href={`#room-${b.id}`}>{b.shortName}<span class="sr-only">: address and hours</span></a></p>
               {b.hours && (
                 <p class="band-status fp-badge" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>
-                  <a class="fp-link" href="#essentials">Today's hours</a>
+                  <a class="fp-link" href={`#room-${b.id}`}>Today's hours</a>
                 </p>
               )}
               <p class="band-acts">
@@ -83,23 +81,6 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
       </div>
     </div>
 
-  <div slot="after" class="wrap essentials" id="essentials" data-essentials data-fab-hide>
-    <h2 id="essentials-title" class="home-label">Addresses and hours</h2>
-    <ul class="ess-list" aria-labelledby="essentials-title">
-      {rooms.map((b) => (
-        <li class="ess-room">
-          <p class="ess-name">{b.shortName}</p>
-          <p class="ess-addr">{fullAddress(b)} <a class="fp-link" href={directionsUrl(b)} target="_blank" rel="noopener">Directions<span class="sr-only"> to {b.shortName} (opens in a new tab)</span></a></p>
-          {b.hours && <dl class="ess-hours">{hoursLines(b.hours).map((l) => <><dt>{l.days}</dt><dd>{l.text}</dd></>)}</dl>}
-        </li>
-      ))}
-      <li class="ess-room ess-soon">
-        <p class="ess-name">{dubai.shortName}</p>
-        <p class="ess-addr">Opening soon, {dubai.address.street}</p>
-        <p><a class="fp-link fp-link--strong" href={list.href} {...list.attrs}>{list.short}<span class="sr-only"> for {dubai.shortName}{list.sr}</span></a></p>
-      </li>
-    </ul>
-  </div>
 </ParallaxScene>
 
 <script>
@@ -204,21 +185,12 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   .band-room + .band-room { border-top: 1px solid var(--fp-rule); }
   .band-room p { margin: 0; }
   .band-name { grid-area: name; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.1; white-space: nowrap; }
+  .band-name a { color: inherit; text-decoration: none; }
+  .band-name a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
   .band-status { grid-area: status; }
   .band-acts { grid-area: acts; display: flex; align-items: center; gap: var(--space-4); }
   @media (min-width: 720px) {
     .band-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
     .band-room + .band-room { border-top: 0; border-left: 1px solid var(--fp-rule); padding-left: var(--space-7); }
   }
-
-  .essentials { padding-block: var(--space-7) var(--space-8); }
-  .essentials h2 { margin: 0 0 var(--space-3); }
-  .ess-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
-  .ess-room { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule-strong); }
-  .ess-room p { margin: 0; }
-  .ess-name { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1; }
-  .ess-addr { font-size: var(--step-small); line-height: 1.4; }
-  .ess-hours { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-4); margin: 0; font-size: var(--step-small); font-variant-numeric: tabular-nums; }
-  .ess-hours dd { margin: 0; }
-  @media (min-width: 900px) { .ess-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

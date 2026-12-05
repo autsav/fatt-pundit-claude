@@ -34,7 +34,7 @@ const list = listCta(dubai);
     {rooms.map((b) => {
       const p = photos[b.id];
       return (
-        <li class="room-card">
+        <li class="room-card" id={`room-${b.id}`}>
           {p && <Image class="room-photo" src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 900px) 30vw, 100vw" loading="lazy" />}
           <h3 class="room-name"><a href={`/${b.id}/`}>{b.shortName}</a></h3>
           <p class="room-lines">{b.page.lines.slice(0, 2).join(' ')}</p>

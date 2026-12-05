@@ -76,7 +76,7 @@ test('phone: the header Book stays on screen while scrolling down the home page'
 });
 
 // Home's second skip link goes to the band (#today): Enter moves the focus start there, so the next Tab is the
-// first room's Menu (the video button sits on the film, before the band).
+// first room's name (to its card in Rooms), then its Menu (the video button sits on the film, before the band).
 test('home: skip to today lands in the band', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(450);
@@ -84,6 +84,8 @@ test('home: skip to today lands in the band', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveAttribute('href', '#today');
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '#room-soho');
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).toHaveAttribute('href', '/soho/menu/');
 });
