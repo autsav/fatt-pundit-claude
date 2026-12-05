@@ -61,17 +61,32 @@ test('branch Book link announces where it opens', async ({ page, browser }) => {
   await ctx.close();
 });
 
-// U-04: on phones Book stays one tap away the whole way down the home page.
-test('phone: the dock Book stays on screen while scrolling down', async ({ page }, info) => {
+// U-04: on phones Book stays one tap away the whole way down the home page (home has no dock: the sticky header's Book).
+test('phone: the header Book stays on screen while scrolling down the home page', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phones only');
-  await page.addInitScript(() => { try { localStorage.setItem('fp-arrived', '1'); } catch {} });
   await page.goto('/');
   await page.waitForTimeout(500);
-  const book = page.locator('[data-dock] .dock-book');
+  const book = page.locator('header.bar [data-book]');
   for (const f of [0.15, 0.35, 0.55, 0.75, 0.9]) {
     await page.evaluate((f) => { const y = document.documentElement.scrollHeight * f; window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); }, f);
     await page.mouse.wheel(0, 300);
     await page.waitForTimeout(400);
     await expect(book, `at ${f * 100}%`).toBeInViewport();
   }
+});
+
+// Home's second skip link goes to the band (#today): Enter moves the focus start there, so the next Tab is the
+// video button (right after the line), then the first room's Menu.
+test('home: skip to today lands in the band', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '#today');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  const first = page.locator(':focus');
+  await expect(first).toHaveAttribute('data-video-toggle', '');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '/soho/menu/');
 });

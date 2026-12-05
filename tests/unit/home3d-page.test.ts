@@ -109,6 +109,17 @@ describe('hero: video and band', () => {
     expect(hero).toMatch(/<button\b[^>]*\bdata-video-toggle\b[^>]*>\s*Pause video\s*<\/button>/);
   });
 
+  it('puts the video button right after the line in the DOM (focus order = visual order)', () => {
+    const what = band.indexOf('band-what'), toggle = band.indexOf('data-video-toggle'), list = band.indexOf('band-rooms');
+    expect(what).toBeGreaterThan(-1);
+    expect(toggle).toBeGreaterThan(what);
+    expect(toggle).toBeLessThan(list);
+  });
+
+  it('does not autoplay on Save-Data (poster + Play)', () => {
+    expect(hero).toMatch(/navigator\.connection[\s\S]{0,40}saveData/);
+  });
+
   it('lays no text on the video: the band is a sibling of the video box, and the box holds only the video', () => {
     expect(video).not.toBe('');
     expect(band).not.toBe('');
@@ -183,6 +194,21 @@ describe('homepage content', () => {
   it('ships no Bricolage', () => {
     expect(css.length).toBeGreaterThan(1000);
     expect(html + css).not.toMatch(/bricolage/i);
+  });
+
+  it('links each room card, Dubai included, to its branch page', () => {
+    for (const id of ['soho', 'covent-garden', 'dubai']) expect(scenes.rooms, id).toMatch(new RegExp(`<h3\\b[^>]*class="[^"]*room-name[^"]*"[^>]*>\\s*<a\\b[^>]*href="/${id}/"`));
+  });
+
+  it('prints no empty price', () => {
+    expect(scenes.cuisine).not.toMatch(/<span\b[^>]*class="[^"]*stack-price[^"]*"[^>]*>\s*<\/span>/);
+  });
+
+  it('asks for compositor layers only while the parallax runs ([data-px])', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
+    const home = rules.filter((r) => /\.(plate|plates-sticker|stamp|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    expect(home.length).toBeGreaterThan(0);
+    for (const r of home) expect(r).toContain('[data-px]');
   });
 
   it('builds the rooms intro from branch data, with a card per room and the Dubai list', () => {
