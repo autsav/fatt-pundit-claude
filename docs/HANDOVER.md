@@ -63,13 +63,21 @@ The Book buttons then open the plain booking page (`booking.url`) and the phone 
 
 ## Keeping it fast
 
-`npm run perf:budget` (with `npx astro preview` running) checks every page against the budgets and fails if one slips: Lighthouse mobile ≥ 85, observed LCP ≤ 1.5 s, TBT ≤ 200 ms, CLS ≤ 0.05, page weight ≤ 1.1 MB, dropped scroll frames ≤ 2 %. These are lab numbers (simulated slow 4G, 4× slower CPU); the real-user figures come from the "Vitals" events once `PUBLIC_PLAUSIBLE_DOMAIN` is set, and those are the ones to judge the Core Web Vitals targets (LCP 2.5 s, INP 200 ms, CLS 0.1 at the 75th percentile) against. `docs/qa/phase9-optimisation/REPORT.md` has the last measurements. `npm run perf:taps` (same preview) is the lab stand-in for INP: the five taps that matter (Book from the dock, a plate, a page turn, a menu chip, a passport stamp) must paint within 200 ms at 4× CPU, median of three.
+`npm run perf:budget` (with `npx astro preview` running) checks every page against the budgets and fails if one slips: Lighthouse mobile ≥ 85, observed LCP ≤ 1.5 s, TBT ≤ 200 ms, CLS ≤ 0.05, page weight ≤ 1.1 MB, dropped scroll frames ≤ 2 %. These are lab numbers (simulated slow 4G, 4× slower CPU); the real-user figures come from the "Vitals" events once `PUBLIC_PLAUSIBLE_DOMAIN` is set, and those are the ones to judge the Core Web Vitals targets (LCP 2.5 s, INP 200 ms, CLS 0.1 at the 75th percentile) against. `docs/qa/phase9-optimisation/REPORT.md` has the last measurements. `npm run perf:taps` (same preview) is the lab stand-in for INP: the five taps that matter (Book from the dock, a plate, pausing the home video, a menu chip, a passport stamp) must paint within 200 ms at 4× CPU, median of three.
 
 Rules that keep scrolling smooth (details in `tasks/lessons.md`):
 - Scroll scenes only move `transform` and `opacity`. No `filter`, big blurred shadows, width or height.
 - First screen paints finished; intros play over it.
 - Detailed vector art that zooms is shipped as a picture.
 - Rain and steam start after the page is idle and halve their frame rate on slow phones.
+
+## Homepage
+
+Six full-screen scroll scenes in `src/components/home3d/scenes/`: Hero (video), Cuisine, Rooms, Route, Stamps, Book. Copy and ids live in `src/lib/home3d/beats.ts`; each scene sits in `ParallaxScene.astro`; page is `src/pages/index.astro`.
+
+- **Hero video:** `npm run video:hero` re-cuts and encodes `public/video/` from the raw clips in `assets/hero-clips/`. That folder is NOT in git: keep a backup. `src/data/hero-video.json` lists the clips in order, each with a `dishId` (the video label comes from it); `npm run validate:data` checks it.
+- **Add a parallax layer:** give any element in a scene `data-depth` (0 still, 1 full travel), `data-travel` (px; `data-travel-sm` on phones) and optionally `data-fade="in,out"` (scroll progress 0..1). Maths in `src/lib/home3d/parallax.ts`, runtime in `src/components/home3d/parallax-runtime.ts`. Reduced motion shows the static layout.
+- **Budget:** the home page has its own, looser budget (video and parallax) in `scripts/perf-budget.mjs` (`BUDGETS['/']`).
 
 ## Hosting
 

@@ -36,7 +36,7 @@ test('booking day strip: label in name and a scroll cue', async ({ page }) => {
   expect(mask).toContain('linear-gradient');
 });
 
-// AUDIT B-19: reduced motion leaves the voyage's port strip keyboard-scrollable.
+// AUDIT B-19: home, reduced motion, stays free of serious axe violations.
 test('home, reduced motion: no serious or critical axe violations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -61,13 +61,12 @@ test('branch Book link announces where it opens', async ({ page, browser }) => {
   await ctx.close();
 });
 
-// U-04: on phones Book stays one tap away the whole way down the home page.
-test('phone: the dock Book stays on screen while scrolling down', async ({ page }, info) => {
+// U-04: on phones Book stays one tap away the whole way down the home page (home has no dock: the sticky header's Book).
+test('phone: the header Book stays on screen while scrolling down the home page', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'phones only');
-  await page.addInitScript(() => { try { localStorage.setItem('fp-arrived', '1'); } catch {} });
   await page.goto('/');
   await page.waitForTimeout(500);
-  const book = page.locator('[data-dock] .dock-book');
+  const book = page.locator('header.bar [data-book]');
   for (const f of [0.15, 0.35, 0.55, 0.75, 0.9]) {
     await page.evaluate((f) => { const y = document.documentElement.scrollHeight * f; window.__lenis ? window.__lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); }, f);
     await page.mouse.wheel(0, 300);
@@ -76,13 +75,18 @@ test('phone: the dock Book stays on screen while scrolling down', async ({ page 
   }
 });
 
-// Skip links move focus to their target, so the next Tab continues from there (not from the link).
-test('Skip to your table focuses #tables; next Tab lands inside it', async ({ page }) => {
+// Home's second skip link goes to the band (#today): Enter moves the focus start there, so the next Tab is the
+// video button (right after the line), then the first room's Menu.
+test('home: skip to today lands in the band', async ({ page }) => {
   await page.goto('/');
   await page.waitForTimeout(450);
-  await page.getByRole('link', { name: 'Skip to your table' }).focus();
-  await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('tables');
   await page.keyboard.press('Tab');
-  expect(await page.evaluate(() => !!document.activeElement?.closest('#tables'))).toBe(true);
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '#today');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  const first = page.locator(':focus');
+  await expect(first).toHaveAttribute('data-video-toggle', '');
+  await page.keyboard.press('Tab');
+  await expect(page.locator(':focus')).toHaveAttribute('href', '/soho/menu/');
 });

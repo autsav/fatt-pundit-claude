@@ -1,0 +1,45 @@
+---
+/**
+ * One full-screen homepage scene (design REVISION 2, "Page, revised"). Its moving parts are plain elements
+ * marked with data attributes, read by parallax-runtime.ts and placed by layerOffset (src/lib/home3d/parallax.ts):
+ *   data-depth="0..1"   how far it travels (0 still, 1 the full travel)
+ *   data-travel="12"    the full travel in vw (axis x) or vh (axis y); "meet": from touching the stage's centre line (x)
+ *   data-travel-sm="out"  the travel under 600px wide; "out": from just past the nearer window edge (x)
+ *   data-until="0.6"    arrives (progress 1 for this layer) at this share of the scene's progress
+ *   data-axis="x|y"     default y
+ *   data-rest="0..1"    progress at which it sits where the layout put it (default: 1 pinned, 0.5 otherwise)
+ *   data-fade="in,out"  fully shown from in to out
+ *   data-zoom="0.1"     scale change per unit of depth x progress
+ * `pin` (svh of scroll): the stage holds on screen while the visitor scrolls the track. The pin and every
+ * movement only run under html[data-px] (set when motion is allowed: not reduced motion, not Pause motion);
+ * without it the scene is its static, complete layout.
+ * Words never sit on a photo or the video: they go on the scene's solid ground.
+ */
+import type { SceneId } from '@/lib/home3d/scene-ids';
+
+interface Props {
+  id: SceneId;
+  /** The heading's id, when {scene}-title is taken (the Book drawer owns #book-title). */
+  titleId?: string;
+  /** Pinned: the track's length in svh (more than 100). */
+  pin?: number;
+  class?: string;
+}
+const { id, titleId = `${id}-title`, pin, class: cls } = Astro.props;
+---
+<section id={id} data-scene={id} class:list={['scene', `home-block--${id}`, pin && 'scene--pin', cls]} aria-labelledby={titleId}>
+  {pin ? (
+    <div class="scene-track" style={`--track:${pin}svh`}>
+      <div class="scene-stage">
+        <slot name="art" />
+        <slot />
+      </div>
+    </div>
+  ) : (
+    <div class="scene-stage">
+      <slot name="art" />
+      <slot />
+    </div>
+  )}
+  <slot name="after" />
+</section>

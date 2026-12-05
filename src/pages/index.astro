@@ -1,153 +1,34 @@
 ---
-// Homepage: the "Through the door" journey (plan: Creative concept, scenes 1–7).
+// Homepage: six full-screen scroll-driven scenes (tasks/2026-12-05-3d-homepage-design.md, REVISION 2, "Page,
+// revised"): layered brand art at different depths, no three.js. The HTML is the whole page; the parallax runtime
+// (src/components/home3d/parallax-runtime.ts) loads when the browser is idle and only moves what is already there.
 import { getImage } from 'astro:assets';
-import { stampSrc } from '../lib/stamp';
-import Arrival from '../components/scenes/Arrival.astro';
-import Doors from '../components/scenes/Doors.astro';
-import HomeHero from '../components/scenes/HomeHero.astro';
-import Voyage from '../components/scenes/Voyage.tsx';
-import MenuBook from '../components/scenes/MenuBook.tsx';
-import ThePlates from '../components/scenes/ThePlates.astro';
-import BarAfterDark from '../components/scenes/BarAfterDark.tsx';
-import RoomContactSheet from '../components/scenes/RoomContactSheet.tsx';
-import BoardingPasses from '../components/scenes/BoardingPasses.astro';
 import Base from '../layouts/Base.astro';
-import { getBranches, dish, priceOf, menuBooks, groupRules, onlineSummary } from '../lib/site-data';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
-import ChapterRail from '../components/site/ChapterRail.astro';
-
-import tigerHead from '../assets/images/brand/tiger-head-left.png';
-import stampLeft from '../assets/images/brand/logo-stamp-distressed-left.png';
-import stampRight from '../assets/images/brand/logo-stamp-distressed-right.png';
-import map from '../assets/images/brand/map.webp';
-import shipArt from '../assets/images/brand/ship.png';
-import frameArt from '../assets/images/brand/frame.png';
-import stampGoldArt from '../assets/images/brand/stamp-gold.png';
-import stampOrangeArt from '../assets/images/brand/stamp-orange.png';
-import inside from '../assets/images/covent-garden/gallery-01.jpg';
-import scPacking from '../assets/images/story/p02-packing.jpg';
-import scSpice from '../assets/images/story/p06-spice-market.jpg';
-import scWok from '../assets/images/story/p07-the-wok.jpg';
-import scSoho from '../assets/images/story/p10-soho.jpg';
-import scCovent from '../assets/images/story/p11-covent-garden.jpg';
-import scDubai from '../assets/images/story/p12-dubai.jpg';
-import scTable from '../assets/images/story/p13-your-table.jpg';
-import barSour from '../assets/images/journey/05-bar-guava-chilli-sour.jpg';
-import barCocktail from '../assets/images/journey/05-bar-cocktail.jpg';
-import imgSpinach from '../assets/images/dishes/crackling-spinach.jpg';
-import imgOkra from '../assets/images/dishes/crispy-okra-salt-n-pepper.jpg';
-import imgVegMomo from '../assets/images/dishes/momo-mix-vegetable.jpg';
-import imgBrownie from '../assets/images/dishes/sizzling-brownie.jpg';
-import g1 from '../assets/images/covent-garden/gallery-01.jpg';
-import g2 from '../assets/images/covent-garden/gallery-02.jpg';
-import g3 from '../assets/images/covent-garden/gallery-03.jpg';
-import g4 from '../assets/images/covent-garden/gallery-04.jpg';
-import g5 from '../assets/images/covent-garden/gallery-05.jpg';
-import g6 from '../assets/images/covent-garden/gallery-06.jpg';
-import g7 from '../assets/images/covent-garden/gallery-07.jpg';
-import g8 from '../assets/images/covent-garden/gallery-08.jpg';
-import { listCta } from '../lib/waitlist';
+import Hero from '../components/home3d/scenes/Hero.astro';
+import Stamps from '../components/home3d/scenes/Stamps.astro';
+import Route from '../components/home3d/scenes/Route.astro';
+import Cuisine from '../components/home3d/scenes/Cuisine.astro';
+import Rooms from '../components/home3d/scenes/Rooms.astro';
+import Book from '../components/home3d/scenes/Book.astro';
+import BookFab from '../components/home3d/BookFab.astro';
+import { getBranches } from '../lib/site-data';
+import { getHomeBeats } from '../lib/home3d/beats';
+import { chapters, type Panel } from '../data/story';
+// The hero video's poster (its opening frame): the LCP image, so preloaded with high priority.
+import posterArt from '../assets/images/home3d/hero-poster.jpg';
+import '../styles/home3d.css';
 
 const branches = await getBranches();
-const DRINK_IDS = ['guava-chilli-sour', 'white-tiger', 'hakka-garden', 'the-scholar-and-the-priest'];
-const drinks = await Promise.all(DRINK_IDS.map(dish));
-// Scene 6: the bar after dark.
-const webp = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 78 })).src;
-const webpSet = async (src: ImageMetadata, widths: number[]) => (await Promise.all(widths.map(async (w) => `${await webp(src, w)} ${w}w`))).join(', ');
-type BarPhoto = { src: string; srcset?: string; sizes?: string; alt: string };
-const barRoom: BarPhoto = { src: await webp(g3, 1400), srcset: await webpSet(g3, [800, 1100, 1400]), sizes: '100vw', alt: 'The bar at Covent Garden: copper shelves of bottles, brass lamps and arched mirrors over the booths' };
-const barPrints: [BarPhoto, BarPhoto] = [
-  { src: await webp(barSour, 800), srcset: await webpSet(barSour, [480, 800]), sizes: '(min-width: 1024px) 40vw, 90vw', alt: 'Guava chilli sour with a chilli-salt rim, fresh guavas beside it' },
-  { src: await webp(barCocktail, 700), srcset: await webpSet(barCocktail, [420, 700]), sizes: '(min-width: 1024px) 40vw, 90vw', alt: 'A deep red fruit cooler with mint and citrus' },
-];
-const barDrinks = drinks.map((d, i) => ({ id: DRINK_IDS[i], name: d.name, description: d.description, price: priceOf(d) }));
-const barTiger = await stampSrc(tigerHead, 400);
-// Scene 7: the room as a contact sheet. Thumbs for the sheet, large for the lightbox.
-const ROOM: [ImageMetadata, string][] = [
-  [g5, 'A tiger in a turban painted on the brick wall above a dining table'],
-  [g3, 'The bar, lit by brass lamps, with tables leading to it'],
-  [g2, 'Blue-and-white plates arranged on a plaster wall above green banquettes'],
-  [g8, 'Hindi and Chinese lettering painted on the dining room wall'],
-  [g4, 'Arched mirrors and pendant lights over the dining room'],
-  [g7, 'The dining room with a red door and painted lettering'],
-  [g6, 'Pink leather banquette against a green painted wall'],
-  [g1, 'Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall'],
-];
-// Thumbs: 360/480w for the phone's two-up strip at 2x, 640w for the four-up (the sheet's own `sizes`).
-const thumbSet = async (src: ImageMetadata) => (await Promise.all([360, 480, 640].map(async (w) => `${await webp(src, w)} ${w}w`))).join(', ');
-const sheet = await Promise.all(ROOM.map(async ([src, alt]) => ({ thumb: await webp(src, 640), thumbSet: await thumbSet(src), full: await webp(src, 1600), alt })));
-// Ratings come from branches.json (one source of truth with the branch pages; AUDIT B-13). Covent Garden first,
-// as the larger review count.
-const rated = ['covent-garden', 'soho'].flatMap((id) => { const b = branches.find((x) => x.id === id); return b?.page.rating ? [{ name: b.shortName, ...b.page.rating }] : []; });
-const sameScore = rated.every((r) => r.score === rated[0].score && r.source === rated[0].source);
-const stamps: Record<string, typeof stampLeft> = { soho: stampLeft, 'covent-garden': stampRight };
-const rainSrc = (await getImage({ src: inside, width: 1800, format: 'webp', quality: 82 })).src;
-// The hero still: 640w for phones, 1280w for larger screens (it is the LCP image).
-// The still sits behind fog and a 60% ink layer, so it is meant to be soft: request it at about half the
-// screen's pixels (sizes="50vw" below). It is the LCP image, so its bytes sit on the critical path (AUDIT B-26).
-const rainPoster = (await getImage({ src: inside, width: 640, format: 'webp', quality: 60 })).src;
-const rainPoster960 = (await getImage({ src: inside, width: 960, format: 'webp', quality: 55 })).src;
-const rainPosterSet = `${rainPoster} 640w, ${rainPoster960} 960w`;
-const img = async (src: Parameters<typeof getImage>[0]['src'], width: number) => (await getImage({ src, width, format: 'webp', quality: 84 })).src;
-// Every drawing in the voyage comes from the brand guidelines (p.24 menu map and stamps).
-const voyageArt = {
-  // One width per asset (shared with the menu book's map, so one file).
-  // ~750 px: shown at about 372 px in the voyage card and ~400 px in the menu book, so 2× either way.
-  map: await img(map, 750),
-  ship: await img(shipArt, 160),
-  // Shown at most ~102 px wide in the voyage: 200 px covers 2×.
-  stampGold: await stampSrc(stampGoldArt, 200),
-  stampOrange: await stampSrc(stampOrangeArt, 200),
-  // Calm mode's still globes (scripts/build-world-map.mjs): plain files, fetched only when shown.
-  stills: { guangdong: '/globe/still-guangdong.svg', calcutta: '/globe/still-calcutta.svg', london: '/globe/still-london.svg', dubai: '/globe/still-dubai.svg' },
-  // The journey's scene circle (at most ~260 px across, so 800 w covers 2× and the crop).
-  scenes: {
-    packing: await webp(scPacking, 800),
-    spice: await webp(scSpice, 800),
-    wok: await webp(scWok, 800),
-    soho: await webp(scSoho, 800),
-    'covent-garden': await webp(scCovent, 800),
-    dubai: await webp(scDubai, 800),
-    table: await webp(scTable, 800),
-  },
+const { cuisine, rooms, dubai, book } = await getHomeBeats();
+const panel = (id: string): Panel => {
+  const p = chapters.flatMap((c) => c.panels).find((x) => x.id === id);
+  if (!p) throw new Error(`story panel ${id} missing from src/data/story.ts`);
+  return p;
 };
-// The menu book opens on the signature dishes. Photos only where we have the real dish; the rest are named.
-const sigDish = async (id: string, photo?: { src: Parameters<typeof getImage>[0]['src']; alt: string; name?: string }) => {
-  const d = await dish(id);
-  const set = photo ? (await Promise.all([320, 520].map(async (w) => `${await img(photo.src, w)} ${w}w`))).join(', ') : undefined;
-  return { name: photo?.name ?? d.name, price: priceOf(d) ?? undefined, image: photo ? await img(photo.src, 520) : undefined, srcset: set, alt: photo?.alt };
-};
-const signatureDishes = await Promise.all([
-  sigDish('momo-mix-vegetable', { src: imgVegMomo, alt: 'Green spinach-dough vegetable momos with red chutney on a banana leaf' }),
-  sigDish('momo-kid-goat'),
-  sigDish('crackling-spinach', { src: imgSpinach, alt: 'Crackling spinach topped with yoghurt and pomegranate in a steel bowl' }),
-  sigDish('popcorn-cauliflower'),
-  sigDish('crispy-okra-salt-n-pepper', { src: imgOkra, alt: 'Crispy okra with chillies in a black and gold steamer pot, pink salt beside it' }),
-  sigDish('hakka-chilly-paneer-lettuce-cups'),
-  sigDish('malabar-monkfish-curry'),
-  sigDish('bombay-chilly-prawns'),
-  sigDish('snowflake-gelato-sizzling-brownie', { src: imgBrownie, alt: 'Sizzling brownie in a cast-iron skillet with vanilla ice cream and chocolate sauce', name: 'Sizzling brownie' }),
-]);
-
-// Scene 5: the menu book, straight from menus.json + dishes.json.
-// Menu by location: every menu any branch serves, and each branch's own list.
-const menuIds = [...new Set(branches.flatMap((b) => b.menus))];
-const menuBooksHome = await menuBooks(menuIds);
-const menuPlaces = await Promise.all(
-  branches.map(async (b) => ({
-    id: b.id,
-    name: b.shortName,
-    street: b.address.street,
-    menus: b.menus,
-    book: b.status === 'open' && b.booking ? { href: b.booking.url, label: `Book at ${b.shortName}` } : undefined,
-    soon: b.status === 'open' ? undefined : { dishes: (await Promise.all((b.page.teaser ?? []).map(dish))).map((d) => d.name), href: listCta(b).href, label: listCta(b).short, sr: listCta(b).sr, external: listCta(b).external },
-  })),
-);
-const menuArt = { frame: await img(frameArt, 1000), stampGold: await stampSrc(stampGoldArt, 300), stampOrange: await stampSrc(stampOrangeArt, 300), map: await img(map, 750) }; // the book's stamps stay 300 px: one shows at 46% of a page
+const poster = await getImage({ src: posterArt, width: 1600, format: 'webp', quality: 70 });
 // Search engines: the group, with each restaurant as its own entity.
-// The group rules differ by room, so each room states its own.
-const groupNotes = branches.flatMap((b) => { const g = groupRules(b); return g ? [`${b.shortName}: ${g.depositShort} ${g.setMenu}`] : []; });
 const orgLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -166,160 +47,62 @@ const orgLd = {
   og="home"
 >
   <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-  <a slot="skip" class="skip" href="#tables">Skip to your table</a>
-  <SiteHeader branches={branches} />
+  <link slot="head" rel="preload" as="image" href={poster.src} fetchpriority="high" />
+  <a slot="skip" class="skip" href="#today">Skip to today's hours and booking</a>
+  <SiteHeader branches={branches} home />
 
-  <main id="content">
-    <!-- 0 · Arrival -->
-    <Arrival />
-    <!-- 1 · The window: name, restaurant board, Book; the room behind rainy glass -->
-    <div class="slide" style="--i: 1">
-      <HomeHero branches={branches} rainSrc={rainSrc} rainPoster={rainPoster} posterSrcset={rainPosterSet} posterSizes="50vw" />
-    </div>
-    <!-- 2 · The doors -->
-    <div class="slide" style="--i: 2">
-      <Doors />
-    </div>
-
-    <!-- 3 · The voyage -->
-    <div class="slide" style="--i: 3">
-      <!-- D2: hydrates a screen before it's reached, not during page load (it was the 0.9s long task on a slow phone). -->
-      <Voyage client:visible={{ rootMargin: '100% 0px' }} art={voyageArt} />
-      <!-- The full tale of Fatt & Pundit lives on its own page -->
-      <div class="bg-ink story-more"><a class="fp-btn" href="/our-story/">Read the whole story</a></div>
-    </div>
-
-    <!-- 4.5 · Twelve plates from the pass -->
-    <div class="slide" style="--i: 4">
-      <ThePlates />
-    </div>
-
-
-    <!-- 5 · The menu book -->
-    <div class="slide" style="--i: 5">
-      <MenuBook client:visible={{ rootMargin: '100% 0px' }} menus={menuBooksHome} art={menuArt} places={menuPlaces} signatures={signatureDishes} lists={branches.filter((b) => b.status === 'open').map((b) => ({ href: `/${b.id}/menu/`, label: `${b.shortName} menus` }))} next={{ href: '#bar', label: 'Continue to the bar' }} />
-    </div>
-
-    <!-- 6 · The bar after dark -->
-    <div class="slide" style="--i: 6">
-      <BarAfterDark client:visible room={barRoom} prints={barPrints} drinks={barDrinks} tiger={barTiger} />
-    </div>
-
-    <!-- 7 · The room -->
-    <div class="slide" style="--i: 7">
-      <section id="room" class="chapter room-halftone" aria-labelledby="room-title">
-        <div class="wrap stack-lg">
-          <div class="room-words">
-            <header class="room-head fp-reveal">
-              <p class="fp-section-label"><span class="fp-section-no">05</span> The room</p>
-              <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>Pull up a chair</h2>
-              <p class="chapter-intro">Painted walls from old Tangra, a tiger on the brickwork, blue-and-white plates and warm brass light.</p>
-            </header>
-            <p class="rating fp-reveal">
-              <span class="rating-n fp-num">{rated[0].score}<span class="rating-of"> / 5</span></span>
-              <span class="rating-src">{sameScore
-                ? `on ${rated[0].source} at both restaurants: ${rated.map((r, i) => `${r.count}${i === 0 ? ' reviews' : ''} for ${r.name}`).join(' and ')} (${rated[0].asOf})`
-                : rated.map((r) => `${r.score} on ${r.source} for ${r.name} (${r.count} reviews, ${r.asOf})`).join('; ')}</span>
-            </p>
-          </div>
-          <RoomContactSheet client:visible frames={sheet} picks={[0, 2]} />
-        </div>
-      </section>
-    </div>
-
-    <!-- 8 · Your boarding pass -->
-    <div class="slide" style="--i: 8">
-      <section id="tables" class="chapter gold-bg" aria-labelledby="tables-title">
-        <div class="wrap">
-          <header class="fp-section-head chapter-head fp-reveal">
-            <p class="fp-section-label"><span class="fp-section-no">06</span> Your table</p>
-            <h2 id="tables-title" class="fp-h2"><span class="sr-only">Your table: </span>Choose your gate</h2>
-            <p class="chapter-intro">Your seat is waiting. Pick a room.</p>
-          </header>
-          <BoardingPasses branches={branches} stamps={stamps} />
-          <p class="tables-note fp-reveal">{onlineSummary(branches)}. {groupNotes.join(' ')} <a href="/groups/">Plan a group</a>.</p>
-        </div>
-      </section>
-    </div>
+  <main id="content" class="surface-home">
+    <script is:inline>
+      // Pins and parallax (html[data-px]) only when motion is allowed: set before the scenes paint, so the tall
+      // pinned tracks never arrive late. parallax-runtime.ts keeps it in step afterwards.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') document.documentElement.dataset.px = '';
+    </script>
+    <Hero rooms={rooms} dubai={dubai} poster={poster.src} />
+    <Stamps fatt={panel('p01-harbour')} pundit={panel('p05-first-taste')} />
+    <Route panels={{ harbour: panel('p01-harbour'), packing: panel('p02-packing'), atSea: panel('p03-at-sea'), tangra: panel('p04-tangra'), taste: panel('p05-first-taste'), market: panel('p06-spice-market') }} />
+    <Cuisine dishes={cuisine.dishes} drinks={cuisine.drinks} dessert={cuisine.dessert} rooms={rooms} />
+    <Rooms rooms={rooms} dubai={dubai} />
+    <Book rooms={rooms} groupNote={book.groupNote} />
+    <BookFab />
   </main>
-
-  <!-- Story rail: where you are in the visit. Lights up as you scroll, tap a stop to jump. Wide screens only;
-       phones get the thin progress line under the header instead. -->
-  <ChapterRail chapters={[['top', 'The window'], ['story', 'Our story'], ['plates', 'The plates'], ['menu', 'The menus'], ['bar', 'The bar'], ['room', 'The room'], ['tables', 'Your table']]} />
 
   <SiteFooter branches={branches} home />
 </Base>
 
 <script>
-  // The Dubai list on its boarding pass (rendered only once PUBLIC_DUBAI_LIST_ENDPOINT is set).
-  import { bindWaitlists } from '../lib/waitlist';
-  import { bindReveals } from '../lib/reveal';
-  bindWaitlists();
-  // Chapter heads rise into place as they come on screen (.fp-reveal).
-  bindReveals();
-</script>
-<script>
-  import { prewarm } from '@/lib/prewarm';
-  // Decode the long sections' pictures before the scroll gets there.
-  for (const id of ['plates', 'menu', 'bar', 'room', 'tables']) prewarm(document.getElementById(id));
-</script>
-
-<style>
-  /* Stays ink: the plates follow on ink, and they end in a hard cut to the sand menu. */
-  .story-more { position: relative; display: flex; justify-content: center; padding: clamp(28px, 5vw, 56px) 20px 0; }
-  p { margin: 0; }
-
-  /* Bar */
-  main { overflow-x: clip; }
-
-  /* Slide-over: each section slides up over the last, which holds still and dims. Stacked in order, below
-     the rail (30) and header (40). The hold translates the outgoing wrapper down by exactly what is scrolled
-     over its exit range: its own height when shorter than the screen, else the screen (hence the min()).
-     Dim (::after) and edge (::before) sit over any z-index inside the section (the menu tabs use 10); the
-     wrapper's own stacking context keeps them below the next wrapper. */
-  :global(.slide) { position: relative; z-index: var(--i); }
-  :global(.slide + .slide) { box-shadow: 0 -18px 36px rgb(0 0 0 / 0.35); }
-  :global(.slide + .slide::before) { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--color-gold); z-index: 21; pointer-events: none; }
-  :global(.slide::after) { content: ''; position: absolute; inset: 0; background: #171513; opacity: 0; z-index: 20; pointer-events: none; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      /* Inset 0px, not auto: auto is html's scroll-padding-top (header + 16px) and would end the hold early.
-         Longhands, not the animation shorthand: the CSS minifier folds the timeline into it and drops the rule.
-         No scroll anchor in the doors scene: Chrome picked one in its pinned stage and a reload mid-scene restored
-         the page 641px short (door-scene "resumes at current t"). */
-      :global(html:not([data-motion='paused']) .slide:has(> .doors)) { overflow-anchor: none; }
-      :global(html:not([data-motion='paused']) .slide:has(+ .slide)) { view-timeline: --slide block; view-timeline-inset: 0px; animation-name: slide-hold; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
-      :global(html:not([data-motion='paused']) .slide:has(+ .slide)::after) { animation-name: slide-dim; animation-timing-function: linear; animation-fill-mode: none; animation-timeline: --slide; animation-range: exit; }
+  import { openStatus, statusLine, type Hours } from '@/lib/hours';
+  // Every [data-open-now] on the page (hero strip and room cards), on the restaurant's own clock.
+  const paint = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-open-now]')) {
+      const s = openStatus(JSON.parse(el.dataset.hours!) as Hours, el.dataset.tz!);
+      el.textContent = statusLine('', s);
+      el.classList.toggle('fp-badge--open', s.open);
+      el.classList.toggle('fp-badge--closed', !s.open);
     }
-  }
-  /* No scroll anchor in a section while it is held: Chrome measures anchors with the translate and shifted the
-     page (a cold /#tables landed 109px off). Outside the exit range anchoring is untouched. */
-  @keyframes slide-hold { from { overflow-anchor: none; } to { overflow-anchor: none; translate: 0 min(100%, 100dvh); } }
-  @keyframes slide-dim { to { opacity: 0.4; } }
-  /* Tables → footer: the crisp edge only, no hold. The -1px keeps the page length unchanged by the border. */
-  :global(.foot) { position: relative; z-index: 9; margin-top: -1px; border-top: 1px solid var(--color-gold); box-shadow: 0 -18px 36px rgb(0 0 0 / 0.35); }
+  };
+  paint();
+  setInterval(paint, 60_000);
 
-  /* Room. Wide screens: the words (head, then the rating) beside the contact sheet, both from the top rule. */
-  .room-words { display: grid; gap: var(--space-7); align-content: start; }
-  #room { position: relative; background-image: none; }
-  #room > .wrap { position: relative; z-index: 1; }
-  /* Halftone dots over the sand. */
-  #room::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px; }
-
-  /* The postcard's Tangra circle sits behind the words. */
-  :global(.voyage-card svg.z-10) { z-index: -1; }
-  .room-head { display: grid; gap: var(--space-4); }
-  @media (min-width: 1024px) {
-    #room > .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--grid-gutter); align-items: start; }
-    #room > .wrap > .room-words { grid-column: 1; }
-    #room > .wrap :global(.room-sheet) { grid-column: 2; grid-row: 1; }
-    /* The words are the short column: they follow the tall film sheet down the page. */
-    #room > .wrap > .room-words { position: sticky; top: calc(var(--header-h, 72px) + 24px); }
+  // The parallax runtime (GSAP ScrollTrigger) waits for an idle moment: never in the way of the first paint.
+  // Under reduced motion or Pause motion it isn't fetched at all, until motion is allowed (then it keeps in step itself).
+  // If it can't load (offline, blocked), the pins go too: no tall, still tracks to scroll through.
+  const go = () =>
+    import('@/components/home3d/parallax-runtime')
+      .then((m) => m.initParallax())
+      .catch(() => { delete document.documentElement.dataset.px; });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const allowed = () => !reduce.matches && document.documentElement.dataset.motion !== 'paused';
+  const later = () => {
+    if (!allowed()) return;
+    reduce.removeEventListener('change', later);
+    removeEventListener('fp:motion', later);
+    go();
+  };
+  if (allowed()) {
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
+    else setTimeout(go, 300);
+  } else {
+    reduce.addEventListener('change', later);
+    addEventListener('fp:motion', later);
   }
-  /* The rating as a ledger fact: the figure in the headline face, its source right under it. */
-  .rating { display: grid; gap: var(--space-2); margin: 0; padding-block: var(--space-4); border-block: var(--border-rule) solid var(--fp-rule-strong); max-width: 30em; }
-  .rating-n { font-weight: 700; font-size: clamp(44px, 4.4vw, 64px); line-height: 1; letter-spacing: var(--tracking-title); font-variant-numeric: lining-nums proportional-nums; }
-  .rating-of { font-size: var(--step-h3); letter-spacing: var(--tracking-copy); vertical-align: baseline; }
-  .rating-src { font-size: var(--step-small); line-height: var(--lh-small); }
-  .tables-note { margin: var(--space-7) 0 0; max-width: 46em; font-size: var(--step-small); line-height: var(--lh-small); }
-</style>
+</script>

@@ -1,0 +1,59 @@
+---
+/**
+ * The Book button that stays on screen down the homepage (opens the Book drawer). It steps aside while a block with
+ * its own Book controls is on screen ([data-fab-hide]: the hero band and essentials, the room cards, the closing
+ * Book, the footer), and whenever any link or control lies under it, so it never covers one.
+ * It starts hidden (the hero band is the first screen), from the first paint: only the script shows it. Without
+ * JavaScript it always shows (html:not(.js)); the page ends with room for it.
+ */
+---
+<a class="book-fab" href="/book/" data-book="" data-fab data-hidden>Book a table</a>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('[data-fab]');
+  const zones = document.querySelectorAll('[data-fab-hide], #footer');
+  if (fab) {
+    const seen = new Set<Element>();
+    const CONTROL = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+    // Any control under the button's resting box (corners and centre)? The box is measured without its current
+    // transform (hidden drop, hover lift, mid-transition), so showing it can't flip the answer (no flicker).
+    // elementsFromPoint sees through the button itself.
+    const covers = () => {
+      const r = fab.getBoundingClientRect();
+      const t = getComputedStyle(fab).transform;
+      const dy = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
+      const top = r.top - dy, bottom = r.bottom - dy;
+      const pts: [number, number][] = [[r.left + 2, top + 2], [r.right - 2, top + 2], [r.left + 2, bottom - 2], [r.right - 2, bottom - 2], [r.left + r.width / 2, top + r.height / 2]];
+      return pts.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !fab.contains(el) && el.closest(CONTROL)));
+    };
+    let raf = 0;
+    const update = () => { raf = 0; fab.toggleAttribute('data-hidden', seen.size > 0 || covers()); };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+        queue();
+      });
+      zones.forEach((z) => io.observe(z));
+    } else queue();
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    // Keyboard focus can move the page without a scroll event reaching us first (and lands on controls).
+    addEventListener('focusin', queue);
+  }
+</script>
+
+<style>
+  .book-fab {
+    position: fixed; z-index: 35; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; min-height: 52px; padding-inline: var(--space-5);
+    background: var(--color-tiger); color: var(--color-ink-deep); border: 2px solid var(--color-ink-deep);
+    font-family: var(--font-body); font-size: 1.0625rem; font-weight: 700; letter-spacing: normal; text-decoration: none;
+    box-shadow: 0 6px 18px rgb(26 23 20 / 0.35);
+  }
+  .book-fab { transition: transform var(--dur-fast) var(--curve-out), opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
+  :global(html.js) .book-fab[data-hidden] { opacity: 0; visibility: hidden; transform: translateY(12px); }
+  @media (hover: hover) { .book-fab:hover { transform: translateY(-2px); } }
+  .book-fab:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; box-shadow: 0 0 0 6px var(--color-ink-deep); }
+  @media print { .book-fab { display: none; } }
+</style>

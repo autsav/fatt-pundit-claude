@@ -1,0 +1,241 @@
+// The built homepage (Tasks 4, 7): reads dist/index.html, so run `npm run build` first (npm run verify does).
+import { readFileSync } from 'node:fs';
+import { describe, it, expect } from 'vitest';
+import { SCENE_IDS } from '../../src/lib/home3d/scene-ids';
+import { CUISINE_DISH_IDS, heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
+import heroVideo from '../../src/data/hero-video.json';
+import { formatPrice } from '../../src/lib/format';
+import { listCta } from '../../src/lib/waitlist';
+import dishes from '../../src/data/dishes.json';
+import branches from '../../src/data/branches.json';
+import world from '../../src/data/world-route.json';
+import { chapters } from '../../src/data/story';
+
+const html = readFileSync(new URL('../../dist/index.html', import.meta.url), 'utf8');
+const unescape = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&#183;|&middot;/g, '·');
+const text = (s: string) => unescape(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+// Each scene runs from its <section data-scene> to the next scene (the last to the final </section> in <main>).
+const starts = [...html.matchAll(/<section\b[^>]*\bdata-scene="([^"]+)"/g)];
+const lastEnd = html.lastIndexOf('</section>', html.indexOf('</main>')) + '</section>'.length;
+const scenes = Object.fromEntries(starts.map((m, i) => [m[1], html.slice(m.index, starts[i + 1]?.index ?? lastEnd)]));
+// The homepage's stylesheets: every linked /_astro/*.css plus inline <style>.
+const css = [...html.matchAll(/<link\b[^>]*\bhref="(\/_astro\/[^"]+\.css)"/g)]
+  .map((m) => readFileSync(new URL(`../../dist${m[1]}`, import.meta.url), 'utf8'))
+  .concat([...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]))
+  .join('\n');
+const rooms = (branches as any[]).filter((b) => b.id === 'soho' || b.id === 'covent-garden').sort((a, b) => a.order - b.order);
+const dubai = (branches as any[]).find((b) => b.id === 'dubai');
+const caption = (id: string) => chapters.flatMap((c) => c.panels).find((p) => p.id === id)!.caption;
+const textOf = (cls: string, from = html) => text(from.match(new RegExp(`<p\\b[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</p>`))?.[1] ?? '').trim();
+// An element's outer HTML from its opening tag (balanced on the same tag name).
+const outer = (from: string, open: RegExp) => {
+  const m = from.match(open);
+  if (!m) return '';
+  const tag = m[0].match(/^<(\w+)/)![1];
+  const re = new RegExp(`<${tag}\\b|</${tag}>`, 'g');
+  re.lastIndex = m.index! + m[0].length;
+  let depth = 1;
+  for (let t; (t = re.exec(from)); ) if ((depth += t[0][1] === '/' ? -1 : 1) === 0) return from.slice(m.index, re.lastIndex);
+  return '';
+};
+
+const hero = scenes.hero ?? '';
+const video = outer(hero, /<div\b[^>]*\bdata-video-box\b[^>]*>/);
+const band = outer(hero, /<div\b[^>]*\bdata-band\b[^>]*>/);
+
+describe('homepage scenes (dist/index.html)', () => {
+  it('has the six scenes in order, each a section with its id and a heading', () => {
+    expect(starts.map((m) => m[1])).toEqual([...SCENE_IDS]);
+    for (const m of starts) expect(m[0]).toContain(`id="${m[1]}"`);
+    expect(hero).toMatch(/<h1\b/);
+    for (const id of SCENE_IDS.slice(1)) expect(scenes[id], id).toMatch(/<h2\b/);
+  });
+
+  it('has no 3D root, canvas or WebGL', () => {
+    expect(html).not.toMatch(/home3d-root|<canvas\b|three\.module|webgl/i);
+  });
+
+  it('gives every scene but the hero layers with a depth, and pins the stamps and the route', () => {
+    for (const id of SCENE_IDS.slice(1)) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    for (const id of ['stamps', 'route']) expect(scenes[id], id).toMatch(/class="[^"]*\bscene-track\b/);
+  });
+
+  it('pins and moves only when the runtime allows it ([data-px]: not reduced motion, not paused)', () => {
+    expect(css).toMatch(/\[data-px\][^{]*\.scene-stage[^{]*\{[^}]*position:\s*sticky/);
+    expect(css).not.toMatch(/(^|[},])\s*\.scene-stage\s*\{[^}]*position:\s*sticky/);
+    // The early switch (index.astro): reduced motion or Pause motion leave [data-px] off.
+    expect(html).toMatch(/prefers-reduced-motion: reduce\)'\)\.matches && document\.documentElement\.dataset\.motion !== 'paused'\) document\.documentElement\.dataset\.px = ''/);
+  });
+
+  it('sails the ship along the Canton to Calcutta leg of world-route.json', () => {
+    expect(scenes.route).toContain(`d="${world.leg1}"`);
+    expect(scenes.route).toMatch(/\bdata-ship\b/);
+    expect(scenes.route).toMatch(/\bdata-route\b/);
+    expect(scenes.route).toMatch(/href="\/_astro\/world-land-fine\.[^"]+"/);
+  });
+});
+
+describe('hero: video and band', () => {
+  it('plays a muted looping food & drinks video with a poster, mp4 + webm sources and a label', () => {
+    const tag = video.match(/<video\b[^>]*>/)?.[0] ?? '';
+    for (const a of ['muted', 'playsinline', 'loop', 'autoplay']) expect(tag, a).toMatch(new RegExp(`\\b${a}\\b`));
+    expect(tag).toMatch(/\bposter="[^"]+"/);
+    expect(tag).toMatch(/\baria-label="[^"]{12,}"/);
+    expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-1080\.mp4")(?=[^>]*type="video\/mp4")(?=[^>]*media="\(min-width: 768px\)")[^>]*>/);
+    expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero-720\.mp4")(?=[^>]*type="video\/mp4")[^>]*>/);
+    expect(video).toMatch(/<source\b(?=[^>]*src="\/video\/hero\.webm")(?=[^>]*type="video\/webm")[^>]*>/);
+    // VP9 first (browsers that can't play it skip on type); phones fall through to the 720p mp4.
+    const srcs = [...video.matchAll(/<source\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+    expect(srcs).toEqual(['/video/hero.webm', '/video/hero-1080.mp4', '/video/hero-720.mp4']);
+  });
+
+  it('labels the video with what it shows, uses the real poster, and loads only metadata up front', () => {
+    const tag = video.match(/<video\b[^>]*>/)?.[0] ?? '';
+    const name = (id: string) => (dishes as { id: string; name: string }[]).find((d) => d.id === id)!.name;
+    expect(unescape(tag)).toContain(`aria-label="${heroVideoLabel(heroVideo, name)}"`);
+    expect(tag).toMatch(/\bposter="\/_astro\/hero-poster\.[^"]+"/);
+    expect(tag).toMatch(/\bpreload="metadata"/);
+    expect(html).toMatch(/<link\b(?=[^>]*rel="preload")(?=[^>]*href="\/_astro\/hero-poster\.[^"]+")(?=[^>]*fetchpriority="high")[^>]*>/);
+  });
+
+  it('keeps a working pause without JavaScript: native controls in the HTML, removed by the inline script', () => {
+    expect(video.match(/<video\b[^>]*>/)?.[0]).toMatch(/\bcontrols\b/);
+    expect(hero).toMatch(/v\.controls = false; v\.removeAttribute\('controls'\)/);
+    expect(css).toMatch(/html:not\(\.js\)[^{]*\.band-toggle[^{]*\{[^}]*display:\s*none/);
+  });
+
+  it('has a visible pause/play button for the video', () => {
+    expect(hero).toMatch(/<button\b[^>]*\bdata-video-toggle\b[^>]*>\s*Pause video\s*<\/button>/);
+  });
+
+  it('puts the video button right after the line in the DOM (focus order = visual order)', () => {
+    const what = band.indexOf('band-what'), toggle = band.indexOf('data-video-toggle'), list = band.indexOf('band-rooms');
+    expect(what).toBeGreaterThan(-1);
+    expect(toggle).toBeGreaterThan(what);
+    expect(toggle).toBeLessThan(list);
+  });
+
+  it('does not autoplay on Save-Data (poster + Play)', () => {
+    expect(hero).toMatch(/navigator\.connection[\s\S]{0,40}saveData/);
+  });
+
+  it('lays no text on the video: the band is a sibling of the video box, and the box holds only the video', () => {
+    expect(video).not.toBe('');
+    expect(band).not.toBe('');
+    expect(video).not.toContain('data-band');
+    expect(text(video).trim()).toBe('');
+  });
+
+  it('says what Fatt Pundit is in the band: namemark, the one line, open-now per room, Menu and Book', () => {
+    expect(band).toMatch(/<h1\b[^>]*>[\s\S]*class="namemark[\s\S]*<\/h1>/);
+    expect(band).toMatch(/role="img"[^>]*aria-label="Fatt Pundit"|aria-label="Fatt Pundit"[^>]*role="img"/);
+    expect(textOf('band-what', band)).toBe(heroLine(rooms));
+    expect(heroLine(rooms)).toBe('Indo-Chinese restaurant · Soho & Covent Garden');
+    expect(band.match(/data-open-now\b/g)?.length ?? 0).toBe(rooms.length);
+    for (const b of rooms) {
+      expect(band, b.id).toContain(`href="/${b.id}/menu/"`);
+      expect(band, b.id).toMatch(new RegExp(`data-book="${b.id}"`));
+    }
+  });
+
+  it('follows the band with the full essentials: each address, the week\'s hours and the Dubai list', () => {
+    const ess = outer(hero, /<div\b[^>]*\bdata-essentials\b[^>]*>/);
+    expect(hero.indexOf('data-band')).toBeLessThan(hero.indexOf('data-essentials'));
+    for (const [id, street] of [['soho', '77 Berwick Street'], ['covent-garden', '6 Maiden Lane']]) expect(ess, id).toContain(street);
+    expect(ess.match(/<dl\b/g)?.length ?? 0).toBe(rooms.length);
+    expect(unescape(ess)).toContain(`href="${listCta({ id: 'dubai', shortName: 'Dubai' }).href}"`);
+  });
+
+  it('lets the floating Book step aside over the band and the essentials', () => {
+    expect(band).toMatch(/^<div\b[^>]*\bdata-fab-hide\b/);
+    expect(hero).toMatch(/<div\b(?=[^>]*\bdata-essentials\b)(?=[^>]*\bdata-fab-hide\b)[^>]*>/);
+  });
+});
+
+describe('homepage content', () => {
+  it('starts the floating Book hidden (the band is the first screen), shown only by its script', () => {
+    expect(html).toMatch(/<a\b(?=[^>]*\bdata-fab\b)(?=[^>]*\bdata-hidden\b)[^>]*>/);
+    expect(css).toMatch(/html\.js[^{]*\.book-fab[^{]*\[data-hidden\]\s*\{[^}]*visibility:\s*hidden/);
+  });
+
+  it('keeps a Book control outside every scene (the floating button)', () => {
+    let rest = html;
+    for (const id of SCENE_IDS) rest = rest.replace(scenes[id], '');
+    expect(rest).toMatch(/<a\b(?=[^>]*\bdata-fab\b)(?=[^>]*\bdata-book\b)[^>]*>/);
+  });
+
+  it('links no PDFs', () => {
+    expect(html).not.toMatch(/href="[^"]*\.pdf(\?[^"]*)?(#[^"]*)?"/i);
+  });
+
+  it('uses none of the banned filler words', () => {
+    const t = text(html).toLowerCase();
+    for (const w of ['made with love', 'made with care', 'freshest', 'authentic', 'crafted', 'culinary journey', 'elevated']) {
+      expect(t, w).not.toContain(w);
+    }
+  });
+
+  it('prints each cuisine dish with its price, and links the HTML menus', () => {
+    const cuisine = text(scenes.cuisine);
+    for (const id of CUISINE_DISH_IDS) {
+      const d = (dishes as { id: string; name: string; price?: { GBP?: number } }[]).find((x) => x.id === id)!;
+      expect(cuisine).toContain(d.name);
+      expect(cuisine).toContain(formatPrice(d.price, 'GBP')!);
+    }
+    for (const b of rooms) expect(scenes.cuisine, b.id).toContain(`href="/${b.id}/menu/"`);
+  });
+
+  it('has none of the old scenes', () => {
+    expect(html).not.toMatch(/data-doors|data-sweet|class="hero rain"|data-beat=/);
+  });
+
+  // Strict B3 (design REVISION 2): American Typewriter + Lora only, the five brand colours and their tones.
+  it('ships no Bricolage', () => {
+    expect(css.length).toBeGreaterThan(1000);
+    expect(html + css).not.toMatch(/bricolage/i);
+  });
+
+  it('links each room card, Dubai included, to its branch page', () => {
+    for (const id of ['soho', 'covent-garden', 'dubai']) expect(scenes.rooms, id).toMatch(new RegExp(`<h3\\b[^>]*class="[^"]*room-name[^"]*"[^>]*>\\s*<a\\b[^>]*href="/${id}/"`));
+  });
+
+  it('prints no empty price', () => {
+    expect(scenes.cuisine).not.toMatch(/<span\b[^>]*class="[^"]*stack-price[^"]*"[^>]*>\s*<\/span>/);
+  });
+
+  it('asks for compositor layers only while the parallax runs ([data-px])', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
+    const home = rules.filter((r) => /\.(plate|plates-sticker|stamp|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    expect(home.length).toBeGreaterThan(0);
+    for (const r of home) expect(r).toContain('[data-px]');
+  });
+
+  it('builds the rooms intro from branch data, with a card per room and the Dubai list', () => {
+    expect(text(scenes.rooms)).toContain(roomsIntro(rooms, dubai));
+    for (const b of rooms) expect(scenes.rooms, b.id).toMatch(new RegExp(`data-book="${b.id}"`));
+    expect(unescape(scenes.rooms)).toContain(listCta({ id: 'dubai', shortName: 'Dubai' }).href);
+  });
+
+  it('tells Fatt and Pundit from the story captions (stamps and route)', () => {
+    expect(text(scenes.stamps)).toContain(caption('p01-harbour'));
+    expect(text(scenes.stamps)).toContain(caption('p05-first-taste'));
+    const r = text(scenes.route);
+    for (const id of ['p02-packing', 'p03-at-sea', 'p04-tangra', 'p06-spice-market']) expect(r, id).toContain(caption(id));
+  });
+
+  it('ends on the big Book with groups', () => {
+    expect(scenes.book).toMatch(/<a\b(?=[^>]*\bdata-book=""\s*)[^>]*>\s*Book a table/);
+    expect(scenes.book).toContain('href="/groups/"');
+  });
+
+  it('skips to the band (today and Book) and has no Index dialog', () => {
+    expect(html).toMatch(/<a\b(?=[^>]*class="skip")(?=[^>]*href="#today")[^>]*>/);
+    expect(band).toMatch(/^<div\b[^>]*\bid="today"/);
+    expect(html).not.toMatch(/\bdata-index[\s>=]/);
+  });
+
+  it('keeps focused links clear of the floating Book', () => {
+    expect(css).toMatch(/scroll-padding-bottom/);
+  });
+});

@@ -1,0 +1,115 @@
+---
+/**
+ * Scene 4, the cuisine (design REVISION 2, "Page, revised" 4): three signature dishes as stacked words (name, price,
+ * diet marks in live HTML), the bar and one dessert; beside them the real photos in the engraved menu border
+ * (frame.png), each at its own depth. The stamp sticker sits on the paper ground, never on a photo (logo rule, p.16).
+ * Links go to the HTML menus, never PDFs.
+ */
+import { Image, getImage } from 'astro:assets';
+import ParallaxScene from '../ParallaxScene.astro';
+import { priceOf, tagName, type Branch, type Dish } from '@/lib/site-data';
+import frameArt from '@/assets/images/brand/frame.png';
+import sticker from '@/assets/images/brand/stamp-orange.png';
+import paneer from '@/assets/images/dishes/hakka-chilly-paneer-lettuce-cups.jpg';
+import goat from '@/assets/images/dishes/momo-kid-goat.jpg';
+import prawns from '@/assets/images/dishes/bombay-chilly-prawns.jpg';
+import brownie from '@/assets/images/dishes/sizzling-brownie.jpg';
+
+interface Props { dishes: Dish[]; drinks: Dish[]; dessert: Dish; rooms: Branch[] }
+const { dishes, drinks, dessert, rooms } = Astro.props;
+const frame = await getImage({ src: frameArt, width: 720, format: 'webp' });
+const photos = [
+  { src: paneer, alt: 'Chilli paneer with lettuce cups in a steel bowl', depth: 0.3 },
+  { src: goat, alt: 'Steaming kid goat momos on a wooden plate with two dipping sauces', depth: 0.7 },
+  { src: prawns, alt: 'Chopsticks lifting a chilli prawn from a bowl of peppers and spring onion', depth: 0.5 },
+  { src: brownie, alt: 'Chocolate sauce poured over gelato on a brownie in a hot iron pan', depth: 0.9 },
+];
+---
+<ParallaxScene id="cuisine">
+  <div class="wrap cuisine">
+    <div class="cuisine-copy">
+      <h2 id="cuisine-title" class="home-display home-display--title">What to order</h2>
+      <ol class="stack">
+        {dishes.map((d) => (
+          <li class="stack-item">
+            <p class="stack-word">{d.name}</p>
+            <p class="stack-meta">
+              {priceOf(d) && <span class="stack-price">{priceOf(d)}</span>}
+              {d.tags.map((t) => <abbr class="stack-tag" title={tagName(t)}>{t}</abbr>)}
+            </p>
+            <p class="stack-desc">{d.description}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="cuisine-more">
+        <div>
+          <h3 class="home-label">From the bar</h3>
+          <ul class="stack stack--small">
+            {drinks.map((d) => (
+              <li class="stack-item">
+                <p class="stack-word">{d.name}</p>
+                {priceOf(d) && <p class="stack-meta"><span class="stack-price">{priceOf(d)}</span></p>}
+                <p class="stack-desc">{d.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="home-label">Something sweet</h3>
+          <div class="stack stack--small">
+            <div class="stack-item">
+              <p class="stack-word">{dessert.name}</p>
+              {priceOf(dessert) && <p class="stack-meta"><span class="stack-price">{priceOf(dessert)}</span></p>}
+              <p class="stack-desc">{dessert.description}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cuisine-menus">
+        {rooms.map((b) => <a class="fp-link fp-link--strong" href={`/${b.id}/menu/`}>{b.shortName} menu</a>)}
+      </p>
+    </div>
+    <div class="plates" style={`--frame:url(${frame.src})`}>
+      {photos.map((ph, i) => (
+        <figure class:list={['plate', `plate--${i + 1}`]} data-depth={ph.depth} data-travel="14">
+          <Image src={ph.src} alt={ph.alt} widths={[300, 520]} sizes="(min-width: 900px) 20vw, 45vw" loading="lazy" />
+        </figure>
+      ))}
+      <Image class="plates-sticker" src={sticker} alt="" widths={[160, 240]} sizes="120px" loading="lazy" data-depth="0.4" data-travel="8" />
+    </div>
+  </div>
+</ParallaxScene>
+
+<style>
+  .cuisine { display: grid; gap: var(--space-8); padding-block: var(--space-9); }
+  .cuisine-copy { min-width: 0; }
+  .cuisine-copy h2 { margin: 0; }
+  .stack { margin: var(--space-6) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-5); }
+  .stack-item { display: grid; gap: var(--space-1); padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule); }
+  .stack-item p { margin: 0; }
+  .stack-word { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem); line-height: 1; text-transform: uppercase; overflow-wrap: break-word; }
+  .stack-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); font-weight: 700; color: var(--fp-label); }
+  .stack-price { font-variant-numeric: tabular-nums; }
+  .stack-tag { text-decoration: none; font-size: var(--step-small); border: 1px solid currentColor; padding: 0 0.4em; }
+  .stack-desc { font-size: var(--step-small); line-height: 1.4; color: var(--fp-fg-muted); max-width: 40ch; }
+  .stack--small { margin-top: var(--space-3); gap: var(--space-3); }
+  .stack--small .stack-word { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+  .cuisine-more { display: grid; gap: var(--space-7); margin-top: var(--space-8); }
+  .cuisine-more h3 { margin: 0; }
+  .cuisine-menus { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-6) 0 0; }
+
+  /* The plates: photos in the engraved border, staggered in two columns; each rides its own depth. */
+  .plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-content: start; }
+  .plate { position: relative; margin: 0; aspect-ratio: 1845 / 2575; padding: 9%; background: var(--color-paper-light); }
+  :global(html[data-px]) .plate { will-change: transform; }
+  .plate::after { content: ''; position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
+  .plate :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .plate--2, .plate--4 { margin-top: 30%; }
+  /* Under the left column (the right one starts lower), clear of every photo. */
+  .plates-sticker { grid-column: 1; justify-self: center; width: 6.5rem; height: auto; }
+  :global(html[data-px]) .plates-sticker { will-change: transform; }
+  @media (min-width: 900px) {
+    .cuisine { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-9); align-items: start; }
+    .cuisine-more { grid-template-columns: 3fr 2fr; }
+  }
+</style>

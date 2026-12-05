@@ -113,9 +113,13 @@
   /* ---- Surfaces → semantic colour tokens -------------------------------------------------------
      Day is the page default (html is sand). Legacy containers that are dark (.ink, .bar, .foot…)
      get the night set too, so system components work inside them before those pages are redone.
-     Objects (tickets, tags, postcards) are paper, so their insides use the paper sets. */
+     Objects (tickets, tags, postcards) are paper, so their insides use the paper sets.
+     Homepage scenes (.surface-home, .home-block--*) wear these same sets: strict B3, design REVISION 2. */
   :root,
-  .surface-day {
+  .surface-day,
+  .surface-home,
+  .home-block--hero,
+  .home-block--book {
     --fp-bg: var(--color-sand);
     --fp-fg: var(--color-ink);
     --fp-fg-muted: #4d463e;            /* ink 80% on sand */
@@ -145,8 +149,8 @@
   }
 
   .surface-paper,
-  .fp-postcard,
-  .voyage-postcard {
+  .home-block--cuisine,
+  .fp-postcard {
     --fp-bg: var(--color-paper);
     --fp-fg: var(--color-ink);
     --fp-fg-muted: #5b544b;
@@ -176,6 +180,7 @@
   }
 
   .surface-paper-light,
+  .home-block--rooms,
   .fp-ticket-body,
   .fp-ticket-stub,
   .fp-tag-in {
@@ -210,7 +215,8 @@
   /* Night: the evening sections. Legacy dark containers keep their old focus-ring rule (lesson 55):
      tokens are set on surfaces, never on a control that happens to wear the colour. */
   .surface-night,
-  :is(.ink, .bar, .foot, .bg-ink, .bar-dark, .tonight, .rail, .voyage, .rain, .arrival, .doors, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
+  .home-block--route,
+  :is(.ink, .bar, .foot, .bg-ink, .tonight, .rail, .arrival, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
     --fp-bg: var(--color-ink);
     --fp-fg: var(--color-sand);
     --fp-fg-muted: #c9bba9;
@@ -270,9 +276,10 @@
     --fp-lift-object: var(--lift-3);
   }
 
-  /* Gold: rare (the doors' field, tickets). Tiger can't sit on gold, so the action turns ink. */
+  /* Gold: rare (tickets, stamps). Tiger can't sit on gold, so the action turns ink. */
   .surface-gold,
-  :is(.gold-bg, .bg-gold, .voyage-ticket):not(a, button, input, label) {
+  .home-block--stamps,
+  :is(.gold-bg, .bg-gold):not(a, button, input, label) {
     --fp-bg: var(--color-gold);
     --fp-fg: var(--color-ink-deep);
     --fp-fg-muted: var(--color-ink);

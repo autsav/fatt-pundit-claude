@@ -1,0 +1,181 @@
+---
+/**
+ * Scene 1, the hero (design REVISION 2 points 4-5): the food & drinks video fills the first screen, never covered;
+ * a solid band under it says what Fatt Pundit is (namemark, one line, each London room's open-now, Menu, Book);
+ * the full essentials (addresses, the week's hours, the Dubai list) follow straight after.
+ * Video: muted loop, paused off screen; never autoplays under reduced motion, Pause motion or Save-Data (poster + Play).
+ * Without the files (404) the poster stays and the control hides; the box has a fixed size, so nothing shifts.
+ * Without JavaScript the browser's own controls show (a working pause, WCAG 2.2.2) and the band's button hides.
+ * Sources: VP9 webm first for browsers that play it, then H.264; phones (under 768px) take the 720p mp4.
+ */
+import ParallaxScene from '../ParallaxScene.astro';
+import Namemark from '../../site/Namemark.astro';
+import { dish, directionsUrl, fullAddress, hoursLines, type Branch } from '@/lib/site-data';
+import { listCta } from '@/lib/waitlist';
+import { heroLine, heroVideoLabel } from '@/lib/home3d/beats';
+import heroVideo from '@/data/hero-video.json';
+
+/** `poster`: the video's poster URL (index.astro builds it, so the page can preload it in <head>). */
+interface Props { rooms: Branch[]; dubai: Branch; poster: string }
+const { rooms, dubai, poster } = Astro.props;
+const list = listCta(dubai);
+const names = new Map(await Promise.all(heroVideo.clips.map(async (c) => [c.dishId, (await dish(c.dishId)).name] as const)));
+const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
+---
+<ParallaxScene id="hero">
+  <div class="hero-first">
+    <div class="hero-video" data-video-box>
+      <video id="hero-video" muted playsinline loop autoplay controls preload="metadata" poster={poster} aria-label={videoLabel}>
+        <source src="/video/hero.webm" type="video/webm" media="(min-width: 768px)" />
+        <source src="/video/hero-1080.mp4" type="video/mp4" media="(min-width: 768px)" />
+        <source src="/video/hero-720.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <script is:inline>
+      // Before the video can start: the band's button replaces the native controls; no autoplay under reduced motion,
+      // Pause motion or Save-Data (poster + Play).
+      (function () {
+        var v = document.getElementById('hero-video');
+        if (v) { v.controls = false; v.removeAttribute('controls'); }
+        if (v && (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused' || (navigator.connection && navigator.connection.saveData))) {
+          v.autoplay = false; v.removeAttribute('autoplay'); v.preload = 'none'; v.pause();
+        }
+      })();
+    </script>
+    <div class="hero-band" id="today" data-band data-fab-hide>
+      <div class="wrap band-in">
+        <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
+        <p class="band-what">{heroLine(rooms)}</p>
+        <button type="button" class="band-toggle" data-video-toggle>Pause video</button>
+        <ul class="band-rooms" aria-label="Today in London">
+          {rooms.map((b) => (
+            <li class="band-room">
+              <p class="band-name">{b.shortName}</p>
+              {b.hours && (
+                <p class="band-status fp-badge" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>
+                  <a class="fp-link" href="#essentials">Today's hours</a>
+                </p>
+              )}
+              <p class="band-acts">
+                <a class="fp-link fp-link--strong" href={`/${b.id}/menu/`}>Menu<span class="sr-only"> at {b.shortName}</span></a>
+                {b.booking && <a class="fp-btn fp-btn--primary fp-btn--sm" href={b.booking.url} data-book={b.id} rel="noopener">Book<span class="sr-only"> at {b.shortName}</span></a>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div slot="after" class="wrap essentials" id="essentials" data-essentials data-fab-hide>
+    <h2 id="essentials-title" class="home-label">Addresses and hours</h2>
+    <ul class="ess-list" aria-labelledby="essentials-title">
+      {rooms.map((b) => (
+        <li class="ess-room">
+          <p class="ess-name">{b.shortName}</p>
+          <p class="ess-addr">{fullAddress(b)} <a class="fp-link" href={directionsUrl(b)} target="_blank" rel="noopener">Directions<span class="sr-only"> to {b.shortName} (opens in a new tab)</span></a></p>
+          {b.hours && <dl class="ess-hours">{hoursLines(b.hours).map((l) => <><dt>{l.days}</dt><dd>{l.text}</dd></>)}</dl>}
+        </li>
+      ))}
+      <li class="ess-room ess-soon">
+        <p class="ess-name">{dubai.shortName}</p>
+        <p class="ess-addr">Opening soon, {dubai.address.street}</p>
+        <p><a class="fp-link fp-link--strong" href={list.href} {...list.attrs}>{list.short}<span class="sr-only"> for {dubai.shortName}{list.sr}</span></a></p>
+      </li>
+    </ul>
+  </div>
+</ParallaxScene>
+
+<script>
+  const v = document.getElementById('hero-video') as HTMLVideoElement | null;
+  const btn = document.querySelector<HTMLButtonElement>('[data-video-toggle]');
+  if (v && btn) {
+    const html = document.documentElement;
+    const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    // The page's own wish (the inline script above turned autoplay off for reduced motion / Pause motion / Save-Data),
+    // unless the guest has pressed the button: their Pause holds until they press Play.
+    let auto = v.autoplay;
+    let choice: 'play' | 'pause' | null = null;
+    let seen = true;
+    // The label follows what the video really does (autoplay blocked, Low Power Mode), not what was asked for.
+    const label = () => (btn.textContent = v.paused ? 'Play video' : 'Pause video');
+    // Plays only while wanted and on screen (WCAG 2.2.2: the guest can stop it; it stops itself off screen).
+    const sync = () => { if ((choice ? choice === 'play' : auto) && seen) v.play().catch(label); else v.pause(); };
+    btn.addEventListener('click', () => { choice = v.paused ? 'play' : 'pause'; sync(); });
+    v.addEventListener('play', label);
+    v.addEventListener('pause', label);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(v);
+    // Pause motion stops it (and cancels a guest's Play); lifting it plays again unless the system asks for reduced
+    // motion, Save-Data is on, or the guest paused it.
+    addEventListener('fp:motion', () => {
+      if (choice === 'play') choice = null;
+      auto = html.dataset.motion !== 'paused' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !saveData;
+      sync();
+    });
+    // No playable file (404 or no codec): the poster stays, and a control that does nothing goes.
+    v.querySelector('source:last-of-type')?.addEventListener('error', () => { btn.hidden = true; });
+    label();
+  }
+  // The first screen is the window below the header (and the preview notice above it, while it shows).
+  const bar = document.querySelector<HTMLElement>('.bar');
+  const fit = () => {
+    if (!bar) return;
+    const s = document.documentElement.style;
+    s.setProperty('--home-bar', `${bar.offsetHeight}px`);
+    s.setProperty('--home-top', `${bar.getBoundingClientRect().bottom + scrollY}px`);
+  };
+  fit();
+  addEventListener('resize', fit);
+</script>
+
+<style>
+  /* At least the first screen; the video takes the squeeze (down to a strip on landscape phones) so the band ends
+     inside it. Never a fixed height: a tall band grows the box instead of overlapping the next scene. */
+  .hero-first { display: flex; flex-direction: column; min-height: calc(100svh - var(--home-top, 4.5rem)); }
+  .hero-video { position: relative; flex: 1 1 auto; min-height: min(12rem, 30svh); background: var(--color-ink); overflow: hidden; }
+  .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .hero-band { flex: none; background: var(--fp-bg); color: var(--fp-fg); border-top: 4px solid var(--color-tiger); }
+  /* Phones: the mark, then the line beside the video control, then a row per room. Wider: the rooms side by side;
+     wide: everything on one band. */
+  .band-in {
+    display: grid; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'head head' 'what toggle' 'rooms rooms';
+  }
+  .band-mark { grid-area: head; margin: 0; line-height: 0; color: var(--fp-fg); }
+  .band-mark :global(.namemark) { width: min(100%, 24rem); height: auto; }
+  .band-mark :global(.namemark svg) { width: 100%; height: auto; }
+  .band-what { grid-area: what; margin: 0; font-size: var(--step-body); font-weight: 700; line-height: 1.3; }
+  .band-toggle {
+    grid-area: toggle; min-height: 44px; padding-inline: var(--space-4); background: transparent; color: var(--fp-fg);
+    border: 2px solid var(--fp-fg); font: inherit; font-size: var(--step-small); font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  :global(html:not(.js)) .band-toggle { display: none; }
+  .band-toggle:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 2px; }
+  .band-rooms { grid-area: rooms; margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; border-top: var(--border-rule) solid var(--fp-rule-strong); }
+  .band-room { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name acts' 'status acts'; align-items: center; gap: 0 var(--space-4); padding-block: var(--space-2); border-bottom: 1px solid var(--fp-rule); }
+  .band-room p { margin: 0; }
+  .band-name { grid-area: name; font-weight: 700; }
+  .band-status { grid-area: status; }
+  .band-acts { grid-area: acts; display: flex; align-items: center; gap: var(--space-4); }
+  @media (min-width: 720px) {
+    .band-in { grid-template-areas: 'head toggle' 'what toggle' 'rooms rooms'; }
+    .band-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-6); }
+  }
+  @media (min-width: 1200px) {
+    .band-in { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr) auto; grid-template-areas: 'head rooms toggle' 'what rooms toggle'; column-gap: var(--space-7); }
+    .band-rooms { margin: 0; border-top: 0; }
+    .band-room { border-bottom: 0; border-left: 1px solid var(--fp-rule); padding-left: var(--space-5); }
+  }
+
+  .essentials { padding-block: var(--space-7) var(--space-8); }
+  .essentials h2 { margin: 0 0 var(--space-3); }
+  .ess-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
+  .ess-room { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule-strong); }
+  .ess-room p { margin: 0; }
+  .ess-name { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1; }
+  .ess-addr { font-size: var(--step-small); line-height: 1.4; }
+  .ess-hours { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-4); margin: 0; font-size: var(--step-small); font-variant-numeric: tabular-nums; }
+  .ess-hours dd { margin: 0; }
+  @media (min-width: 900px) { .ess-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

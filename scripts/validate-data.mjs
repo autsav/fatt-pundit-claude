@@ -59,6 +59,20 @@ if (process.env.PUBLIC_LAUNCH === 'true') {
   if (!process.env.PUBLIC_SPECIALS_CSV_URL && process.env.SPECIALS_CSV_URL) errors.push('launch: SPECIALS_CSV_URL is set but PUBLIC_SPECIALS_CSV_URL is not (the board would not refresh)');
 }
 
+// Task 6: hero video outputs + manifest sources must exist (regenerate with npm run video:hero).
+for (const f of ['public/video/hero-1080.mp4', 'public/video/hero-720.mp4', 'public/video/hero.webm', 'src/assets/images/home3d/hero-poster.jpg']) {
+  if (!existsSync(new URL(`../${f}`, import.meta.url))) errors.push(`hero video: ${f} missing (npm run video:hero)`);
+}
+for (const c of load('hero-video').clips) {
+  // sourcePhoto is provenance. Photos under src/ ship with the repo and must exist; assets/ is the local,
+  // untracked source archive (absent on CI and Vercel), so a missing one there is only a warning.
+  if (!existsSync(new URL(`../${c.sourcePhoto}`, import.meta.url))) {
+    (c.sourcePhoto.startsWith('src/') ? errors : warnings).push(`hero video clip "${c.id}": sourcePhoto ${c.sourcePhoto} missing`);
+  }
+  // The video's label names each clip from dishes.json (src/lib/home3d/beats.ts heroVideoLabel).
+  if (!dishIds.has(c.dishId)) errors.push(`hero video clip "${c.id}": dishId "${c.dishId}" is not in dishes.json`);
+}
+
 for (const w of warnings) console.warn(`  warn  ${w}`);
 for (const e of errors) console.error(`  ERROR ${e}`);
 console.log(`validate-data: ${dishes.length} items, ${menus.length} menus, ${branches.length} branches — ${errors.length} errors, ${warnings.length} warnings`);

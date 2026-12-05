@@ -3,7 +3,9 @@ import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { try { localStorage.setItem('fp-arrived', '1'); } catch {} }); });
 
 // AUDIT B-03: with reduced motion there is no Lenis, and the page behind a dialog still scrolled.
-for (const path of ['/', '/soho/']) for (const [name, sel] of [['site menu', '[data-index-open]:visible'], ['menus chooser', '[data-menus-open]:visible'], ['book drawer', '[data-book]:visible']] as const) {
+// Home has no site menu (its header carries Menu, Find us, Book): the site menu runs on a branch page only.
+const CASES = [['/soho/', 'site menu', '[data-index-open]:visible'], ...['/', '/soho/'].flatMap((p) => [[p, 'menus chooser', '[data-menus-open]:visible'], [p, 'book drawer', '[data-book]:visible']])] as const;
+for (const [path, name, sel] of CASES) {
   test(`${path} ${name}: page behind stays put, Esc closes, focus returns`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 375, height: 812 });

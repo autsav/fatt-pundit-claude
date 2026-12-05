@@ -1,0 +1,78 @@
+/*
+ * Homepage look (tasks/2026-12-05-3d-homepage-design.md, REVISION 2: strict B3 guidelines). Homepage only: import it
+ * from the homepage, nowhere else. Colours are the site's own surface sets in tokens.css (.surface-home and each
+ * .home-block--<scene> map onto day, gold, night, paper, paper-light); no raw colours here.
+ *   .home-display          the big headline: American Typewriter Bold caps, tracking 100 (guidelines p.21 title)
+ *   .home-block--<scene>   a scene's colour block: hero, stamps, route, cuisine, rooms, book
+ *   .home-label            nav and labels: body face, sentence case, normal letter spacing (principle 8)
+ */
+
+/* Room at the end of the page for the floating Book button (BookFab.astro); unlayered so it beats site.css's phone
+   dock padding. Ink, so the gap reads as the footer's own. Focus and in-page jumps stop clear of the button too. */
+body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
+html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+@layer components {
+  .surface-home {
+    --home-step-display: var(--step-display-xl);   /* 52 → 140 */
+    --home-step-title: var(--step-display);        /* 44 → 92  a scene's headline */
+    background: var(--fp-bg);
+    color: var(--fp-fg);
+  }
+
+  :is(.home-block--hero, .home-block--stamps, .home-block--route, .home-block--cuisine, .home-block--rooms, .home-block--book) {
+    background: var(--fp-bg);
+    color: var(--fp-fg);
+  }
+  .home-block--route {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* The title style (p.21). */
+  .home-display {
+    font-family: var(--font-display);
+    font-size: var(--home-step-display);
+    font-weight: 700;
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-title);
+    text-transform: uppercase;
+    color: var(--fp-fg);
+    overflow-wrap: break-word;
+  }
+  .home-display--title { font-size: var(--home-step-title); }
+
+  .home-label {
+    font-family: var(--font-body);
+    font-size: var(--step-small);
+    font-weight: 700;
+    line-height: var(--lh-small);
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--fp-label);
+  }
+
+  /* ---- Scenes (src/components/home3d/ParallaxScene.astro): full-screen, words on the solid ground. */
+  .scene { position: relative; overflow-x: clip; }
+  .scene :is(h2, h3) { margin: 0; }
+  .scene-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
+  .scene-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
+  /* The one spoken line: Lora Medium Italic (p.20). */
+  .scene-quote p { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); line-height: var(--lh-spoken); }
+  .scene-quote footer { margin-top: var(--space-2); font-size: var(--step-small); font-weight: 700; color: var(--fp-label); }
+
+  /* Pinned scenes hold their stage on screen for the track's length, only while the parallax runtime may move
+     (html[data-px]: set when neither reduced motion nor Pause motion is on), and only on windows tall enough to
+     hold a stage (not a phone on its side). Otherwise: the static layout. */
+  @media (min-height: 560px) {
+    [data-px] .scene-track { height: var(--track); }
+    [data-px] .scene-track > .scene-stage {
+      position: sticky; top: var(--home-bar, 0px); height: calc(100svh - var(--home-bar, 0px)); overflow: clip;
+      display: grid; align-content: safe center; /* safe: a stage taller than the window starts at its top */
+    }
+    [data-px] .scene-track > .scene-stage > * { min-height: 0; }
+    /* Held headlines scale with the window's height too, so a short laptop screen keeps every line in view. */
+    [data-px] .scene-track .home-display--title { font-size: min(var(--home-step-title), 9svh); }
+  }
+}
