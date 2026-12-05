@@ -30,7 +30,7 @@
   --color-slate-deep: #465460;
   --color-tiger-bright: #f5836a;
   --color-ink-deep: #1a1714;
-  /* The unlit room past the doors (door dims, vignettes, flood): darker than ink-deep. */
+  /* Darker than ink-deep (the unlit room). */
   --color-night: #0d0b09;
   /* Slate lifted to the same hue (like tiger-bright): success text on ink, 7.0:1. */
   --color-slate-bright: #a9b6bf;
@@ -65,7 +65,7 @@
     scrollbar-gutter: stable;
   }
   /* Grey antialiasing thins dark-on-light text; keep it for light-on-dark only. */
-  :is(.surface-night, .surface-deep, .bg-ink, .ink, .bar, .foot, .bar-dark, .tonight, .rail, .voyage, .rain, .arrival, .doors, .room-lightbox) { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  :is(.surface-night, .surface-deep, .bg-ink, .ink, .bar, .foot, .tonight, .rail, .arrival, .room-lightbox) { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   :where(h1, h2, h3, h4) { text-wrap: balance; }
   :where(p, li, dd, blockquote) { text-wrap: pretty; }
   ::selection { background: var(--color-gold); color: var(--color-ink); }
@@ -469,67 +469,6 @@
 @keyframes fp-pill-in { from { transform: translateY(calc(var(--rise) / 2)); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fp-pulse { 50% { transform: scale(1.7); opacity: 0.45; } }
 
-.voyage-ticket { box-shadow: var(--shadow-photo);
-  -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat; }
-/* Voyage stops (touch): native touch scrolls the voyage (smooth-scroll.ts TOUCH_NATIVE), so a hard flick could sail
-   past a port. A snap point mid-way through each hold with snap-stop always halts the flick at the next port.
-   Proximity: the page outside the voyage scrolls freely. Top adds html's scroll-padding-top back (snap-align start). */
-.voyage-snap { display: none; }
-@media (pointer: coarse) {
-  :root.js:has(.voyage-snap) { scroll-snap-type: y proximity; }
-  .voyage-snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always;
-    top: calc(var(--travel) * var(--at) + var(--header-h, 72px) + 16px); }
-}
-.voyage-punch { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--color-ink); transition: background-color var(--dur-fast) var(--curve-out), transform var(--dur-spring) var(--curve-spring); }
-.voyage-hole.is-punched .voyage-punch { background: var(--color-ink); border-style: solid; transform: scale(1.1); }
-.voyage-hole.is-here { color: var(--color-tiger-deep); }
-.voyage-hole.is-here .voyage-punch { background: var(--color-tiger); border-color: var(--color-tiger); }
-.voyage-hole:focus-visible { outline: 2px solid var(--fp-ring); outline-offset: 2px; }
-
-/* Postcards arrive tilted and settle with a little weight (Direction C S6): the spring on transform only. */
-.voyage-card { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; max-height: 46%; opacity: 0; transform: translateY(var(--rise)); transition: opacity var(--dur-story) var(--curve-out), transform var(--dur-spring) var(--curve-spring); pointer-events: none; }
-.voyage-card.is-on { opacity: 1; transform: none; pointer-events: auto; }
-/* The outgoing card leaves fast so two postcards never overlap on a phone. */
-.voyage-card:not(.is-on) { transition-duration: var(--dur-fast); }
-/* Phones: a bottom sheet that ends above the dock. */
-@media (max-width: 640px) { .voyage-card { bottom: calc(var(--dock-h, 60px) + env(safe-area-inset-bottom)); max-height: calc(46% - var(--dock-h, 60px)); } }
-@media (min-width: 1024px) {
-  .voyage-card { left: 40px; right: auto; bottom: auto; top: 54%; width: min(430px, 34vw); max-height: 78%; transform: translateY(calc(-50% + var(--rise))) rotate(-4deg); }
-  .voyage-card.is-on { transform: translateY(-50%) rotate(-1.5deg); }
-}
-/* Short laptops: a slimmer card with a lower picture, so it never reaches the fold. */
-@media (min-width: 1024px) and (max-height: 860px) {
-  .voyage-card { width: min(400px, 32vw); max-height: calc(100% - 96px); }
-  .voyage-pic { aspect-ratio: 16 / 5; }
-}
-/* Phones on their side: the desktop arrangement (card left, globe right); the extras step back. */
-@media (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
-  .voyage-card { left: 12px; right: auto; top: 76px; bottom: calc(env(safe-area-inset-bottom) + 8px); width: min(340px, 44vw); max-height: none; }
-  .voyage-pic, .voyage-scene, .voyage-intro p + p { display: none; }
-  .voyage-card .voyage-postcard { gap: 8px; overflow-y: auto; } /* 300px of height can't hold Dubai: it scrolls rather than clips */
-  .voyage-bundle { top: auto; bottom: calc(env(safe-area-inset-bottom) + 8px); max-width: 40%; }
-}
-/* Small landscape phones still have the dock: end above it. */
-@media (max-width: 640px) and (max-height: 520px) and (orientation: landscape) {
-  .voyage-card, .voyage-bundle { bottom: calc(var(--dock-h, 60px) + env(safe-area-inset-bottom) + 8px); }
-}
-.voyage-card.is-static { position: relative; inset: auto; width: auto; max-height: none; transform: none; }
-/* Air-mail postcard: striped edge, paper, a postmark. */
-.voyage-postcard { display: flex; flex-direction: column; gap: 12px; height: 100%; max-height: inherit; overflow: hidden; padding: clamp(12px, min(2vw, 2.6svh), 24px); background: var(--color-paper); color: var(--color-ink);
-  border: 7px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--color-tiger) 0 10px, var(--color-paper) 10px 18px, var(--color-slate) 18px 28px, var(--color-paper) 28px 36px) 7;
-  box-shadow: var(--shadow-photo); }
-.voyage-card:not(.is-static) .voyage-postcard { max-height: 100%; }
-.voyage-title { font-family: var(--font-lora); font-style: italic; font-weight: 500; font-size: clamp(28px, min(4vw, 6svh), 52px); line-height: 1; letter-spacing: var(--tracking-copy); text-transform: none; }
-.voyage-postmark { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 3px double var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 9px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; rotate: -12deg; opacity: 0.85; }
-/* The picture is the one part that gives: it shrinks so the copy never clips on a short screen. */
-.voyage-postcard > :not(.voyage-pic) { flex-shrink: 0; }
-.voyage-pic { flex: 0 1 auto; min-height: 56px; display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; object-position: 62% 58%; border: 1px solid rgb(44 41 37 / 0.3); }
-@media (max-width: 1023px) { .voyage-pic { aspect-ratio: 16 / 5; } }
-/* The journey's scene circle opens from the port (--ox/--oy, set by JourneyOverlay) and closes when sailing. */
-.voyage-scene { clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); transition: clip-path var(--dur-story) var(--curve-out); }
-.voyage-scene.is-open { clip-path: circle(50% at 50% 50%); }
-.voyage-boarding { display: inline-block; margin-left: 4px; padding: 1px 8px; border: 2px solid var(--color-tiger); color: var(--color-tiger-deep); font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; rotate: -4deg; }
 .fp-pill-swap { display: inline-block; animation: fp-pill-in var(--dur-panel) var(--curve-out) both; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -600,37 +539,7 @@ header.bar { view-transition-name: site-header; }
 .menu-toolbar-group { display: grid; gap: var(--space-3); align-content: start; }
 .menu-toolbar-label { margin: 0; font-size: var(--step-small); line-height: var(--lh-small); }
 
-/* Scene 6 · The bar after dark. Black apron weave, embroidered title, a spotlight in the dark. */
-.bar-title svg { max-width: 760px; overflow: visible; }
-.bar-dark { background-color: #171513;
-  background-image:
-    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.028) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 1px, transparent 1px 3px),
-    radial-gradient(90% 60% at 50% 0%, rgb(203 160 82 / 0.08), transparent 70%); }
-.bar-embroidery { font-family: var(--font-display); font-size: 128px; font-weight: 700; letter-spacing: 0.12em; }
-.bar-stitch { fill: none; stroke: #f3e7d6; stroke-width: 2; stroke-dasharray: 7 4; stroke-linecap: round; }
-.bar-print { position: absolute; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border: 6px solid var(--color-paper); box-shadow: var(--shadow-photo); }
-.bar-stage { border: 2px solid var(--color-gold); cursor: none; touch-action: pan-y; }
-@media (hover: none) { .bar-stage { cursor: auto; } }
-/* Darkness with a warm hole. The veil is twice the stage each way, centred on the light (left/top -100% puts its middle at the stage's corner),
-   so one transform: translate3d(x, y, 0) moves the hole with no gradient repaint. */
-.bar-dark-veil { position: absolute; left: -100%; top: -100%; width: 200%; height: 200%; pointer-events: none; will-change: transform; transform: translate3d(0, 0, 0); background:
-    radial-gradient(circle clamp(130px, 22vw, 260px) at 50% 50%, rgb(255 190 110 / 0.16), transparent 70%),
-    radial-gradient(circle clamp(150px, 26vw, 320px) at 50% 50%, transparent 0, rgb(12 10 8 / 0.5) 45%, rgb(12 10 8 / 0.95) 80%); }
-.bar-stage.is-lit .bar-dark-veil { left: 0; top: 0; width: 100%; height: 100%; transform: none !important; will-change: auto; background: linear-gradient(180deg, rgb(12 10 8 / 0.05), rgb(12 10 8 / 0.25)); }
-/* Leather apron: brown hide, stitched edge, a tiger pressed into it. */
-.bar-apron { padding: clamp(22px, 3vw, 36px); border-radius: 6px; overflow: hidden;
-  background: radial-gradient(120% 90% at 30% 20%, #6a4631, #43291c 70%), #43291c;
-  box-shadow: inset 0 0 0 7px #43291c, inset 0 0 0 9px rgb(218 199 181 / 0.0), 0 24px 50px rgb(0 0 0 / 0.5);
-  outline: 2px dashed rgb(218 199 181 / 0.55); outline-offset: -12px; }
-.bar-apron::before { content: ''; position: absolute; inset: 0; opacity: 0.35; pointer-events: none;
-  background: radial-gradient(rgb(0 0 0 / 0.25) 1px, transparent 1.4px) 0 0 / 5px 5px, radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1.4px) 2px 3px / 7px 7px; }
-.bar-deboss { position: absolute; right: -6%; bottom: -8%; width: 58%; aspect-ratio: 643 / 967; background: #3a2318; opacity: 0.85; pointer-events: none;
-  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  filter: drop-shadow(1px 1px 0 rgb(255 255 255 / 0.12)) drop-shadow(-1px -1px 0 rgb(0 0 0 / 0.5)); }
-
-/* Scene 7 · The room: a contact sheet on halftone. */
-.room-halftone { background-color: var(--color-sand); background-image: radial-gradient(rgb(44 41 37 / 0.16) 1.1px, transparent 1.4px); background-size: 6px 6px; }
+/* The room: a contact sheet (branch pages, RoomContactSheet.tsx). */
 .room-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: #1b1917; padding: 6px 0; box-shadow: var(--shadow-photo); }
 @media (max-width: 760px) { .room-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .room-frame { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 8px; background:
@@ -663,13 +572,6 @@ header.bar { view-transition-name: site-header; }
 @media (hover: hover) { .room-lb-btn:hover { background: var(--color-tiger); border-color: var(--color-tiger); } }
 .room-lb-btn:focus-visible { background: var(--color-tiger); border-color: var(--color-tiger); }
 @media (prefers-reduced-motion: reduce) { .room-pick path { stroke-dashoffset: 0; } }
-
-/* Calm layout before the scripts run (Voyage.tsx / BarAfterDark.tsx set the same once hydrated): no tall pinned track, no dark veil waiting to be lit. */
-@media (prefers-reduced-motion: reduce) {
-  section.voyage { height: auto !important; }
-  section.voyage > h2 + div { position: relative !important; top: auto !important; height: min(80svh, 760px) !important; }
-  .bar-dark-veil { left: 0; top: 0; width: 100%; height: 100%; transform: none !important; will-change: auto; background: linear-gradient(180deg, rgb(12 10 8 / 0.05), rgb(12 10 8 / 0.25)); }
-}
 
 /* Menu by location: the restaurant choice, as the system's option chips (sentence case; chosen = ink, not tiger,
    which is kept for actions). */
@@ -730,27 +632,6 @@ html:has(.hero) { background: var(--color-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .menu-steam i { animation: menu-steam 3.2s ease-out infinite; }
   .menu-steam i:nth-child(2) { animation-delay: 1.05s; } .menu-steam i:nth-child(3) { animation-delay: 2.1s; }
-}
-
-/* The bar (Direction C scene 8): a sheen runs along the shelf as the bar comes into view, the drink list prints
-   line by line, the two prints ease in. Named view timelines on the stage and the apron (the section clips with
-   overflow: clip, so they track the page). Reduced motion: all at rest. */
-.bar-sheen { position: absolute; inset: 0 auto 40% 0; width: 38%; pointer-events: none; opacity: 0; background: linear-gradient(100deg, transparent, rgb(255 222 168 / 0.2) 45%, rgb(255 236 200 / 0.32) 50%, rgb(255 222 168 / 0.2) 55%, transparent); }
-@keyframes bar-sheen { 0% { opacity: 0; transform: translateX(-110%) skewX(-12deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(290%) skewX(-12deg); } }
-@keyframes bar-ease-in { from { scale: 1.06; opacity: 0.4; } to { scale: 1; opacity: 1; } }
-@keyframes bar-print { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .bar-stage { view-timeline-name: --bar-stage; view-timeline-axis: block; }
-    .bar-apron { view-timeline-name: --bar-apron; view-timeline-axis: block; }
-    .bar-sheen { animation-name: bar-sheen; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --bar-stage; animation-range: entry 30% cover 60%; }
-    .bar-print { animation-name: bar-ease-in; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: --bar-stage; animation-range: entry 0% cover 35%; }
-    .bar-apron li { animation-name: bar-print; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: --bar-apron; }
-    .bar-apron li:nth-child(1) { animation-range: entry 20% entry 50%; }
-    .bar-apron li:nth-child(2) { animation-range: entry 35% entry 65%; }
-    .bar-apron li:nth-child(3) { animation-range: entry 50% entry 80%; }
-    .bar-apron li:nth-child(n + 4) { animation-range: entry 65% entry 95%; }
-  }
 }
 
 /* The room (Direction C scene 9): each frame develops from sepia to colour as it comes into view (a tinted layer in

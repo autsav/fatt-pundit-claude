@@ -1,5 +1,5 @@
 /**
- * A book whose leaves bend as paper (docs/MOTION-ROADMAP.md §M6). Raw WebGL2, like rain-glass.ts.
+ * A book whose leaves bend as paper (docs/MOTION-ROADMAP.md §M6). Raw WebGL2.
  * The open book lies in the z = 0 plane, spine on x = 0, each page 1 wide and `aspect` tall; stacks of leaves hang
  * below z = 0. A turning leaf is a strip of circular arcs (constant curvature, closed form in the shader), each row
  * offset a little so the grabbed corner leads; it is lit by a warm lamp and shadows the page below.
@@ -42,7 +42,7 @@ export function mountPageCurl(canvas: HTMLCanvasElement, faceCount: number, opts
   if (faceCount < 2 || faceCount % 2) return null;
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
-  // No GPU (SwiftShader, llvmpipe): every frame on the CPU; keep the CSS book (as rain-glass.ts).
+  // No GPU (SwiftShader, llvmpipe): every frame on the CPU; keep the CSS book.
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   if (/swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return null;
 

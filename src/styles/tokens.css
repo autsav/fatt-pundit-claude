@@ -150,8 +150,7 @@
 
   .surface-paper,
   .home-block--cuisine,
-  .fp-postcard,
-  .voyage-postcard {
+  .fp-postcard {
     --fp-bg: var(--color-paper);
     --fp-fg: var(--color-ink);
     --fp-fg-muted: #5b544b;
@@ -217,7 +216,7 @@
      tokens are set on surfaces, never on a control that happens to wear the colour. */
   .surface-night,
   .home-block--route,
-  :is(.ink, .bar, .foot, .bg-ink, .bar-dark, .tonight, .rail, .voyage, .rain, .arrival, .doors, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
+  :is(.ink, .bar, .foot, .bg-ink, .tonight, .rail, .arrival, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
     --fp-bg: var(--color-ink);
     --fp-fg: var(--color-sand);
     --fp-fg-muted: #c9bba9;
@@ -277,10 +276,10 @@
     --fp-lift-object: var(--lift-3);
   }
 
-  /* Gold: rare (the doors' field, tickets). Tiger can't sit on gold, so the action turns ink. */
+  /* Gold: rare (tickets, stamps). Tiger can't sit on gold, so the action turns ink. */
   .surface-gold,
   .home-block--stamps,
-  :is(.gold-bg, .bg-gold, .voyage-ticket):not(a, button, input, label) {
+  :is(.gold-bg, .bg-gold):not(a, button, input, label) {
     --fp-bg: var(--color-gold);
     --fp-fg: var(--color-ink-deep);
     --fp-fg-muted: var(--color-ink);
