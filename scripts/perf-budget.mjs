@@ -40,6 +40,10 @@ const PW = process.env.PLAYWRIGHT ?? 'playwright';
 // in the test run (observed). The simulated LCP is printed too: it adds the
 // cost of preloaded fonts, which we keep on purpose (they stop text jumping).
 const BUDGET = { perf: 85, lcpMs: 1500, tbtMs: 200, cls: 0.05, weightKB: 1100, jankPct: 2 };
+// Homepage has a full-screen silent video hero (poster is the LCP; the video
+// streams, so only its first 4 MB count) and GSAP parallax: a looser budget.
+const BUDGETS = { '/': { perf: 75, lcpMs: 2500, tbtMs: 300, cls: 0.05, weightKB: 4096, jankPct: 3 } };
+const budgetFor = (page) => BUDGETS[page] ?? BUDGET;
 
 const out = mkdtempSync(join(tmpdir(), 'fp-budget-'));
 const fails = [];
@@ -62,11 +66,12 @@ for (const page of PAGES) {
     weightKB: Math.round(audits['total-byte-weight'].numericValue / 1024),
   };
   rows.push(r);
-  if (r.perf < BUDGET.perf) fails.push(`${page}: performance ${r.perf} < ${BUDGET.perf}`);
-  if (r.lcpMs > BUDGET.lcpMs) fails.push(`${page}: LCP ${r.lcpMs} ms > ${BUDGET.lcpMs}`);
-  if (r.tbtMs > BUDGET.tbtMs) fails.push(`${page}: TBT ${r.tbtMs} ms > ${BUDGET.tbtMs}`);
-  if (r.cls > BUDGET.cls) fails.push(`${page}: CLS ${r.cls} > ${BUDGET.cls}`);
-  if (r.weightKB > BUDGET.weightKB) fails.push(`${page}: weight ${r.weightKB} KB > ${BUDGET.weightKB}`);
+  const B = budgetFor(page);
+  if (r.perf < B.perf) fails.push(`${page}: performance ${r.perf} < ${B.perf}`);
+  if (r.lcpMs > B.lcpMs) fails.push(`${page}: LCP ${r.lcpMs} ms > ${B.lcpMs}`);
+  if (r.tbtMs > B.tbtMs) fails.push(`${page}: TBT ${r.tbtMs} ms > ${B.tbtMs}`);
+  if (r.cls > B.cls) fails.push(`${page}: CLS ${r.cls} > ${B.cls}`);
+  if (r.weightKB > B.weightKB) fails.push(`${page}: weight ${r.weightKB} KB > ${B.weightKB}`);
 }
 
 const { chromium } = await import(isAbsolute(PW) ? pathToFileURL(PW).href : PW);
@@ -90,7 +95,8 @@ for (const r of rows) {
     gaps.shift();
     return Math.round((gaps.filter((g) => g > 34).length / gaps.length) * 1000) / 10;
   });
-  if (r.jankPct > BUDGET.jankPct) fails.push(`${r.page}: dropped frames ${r.jankPct}% > ${BUDGET.jankPct}%`);
+  const B = budgetFor(r.page);
+  if (r.jankPct > B.jankPct) fails.push(`${r.page}: dropped frames ${r.jankPct}% > ${B.jankPct}%`);
   await ctx.close();
 }
 await browser.close();
