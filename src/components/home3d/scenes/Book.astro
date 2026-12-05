@@ -35,7 +35,8 @@ const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preT
 <style>
   :global(.home-block--book .scene-stage) { position: relative; overflow: clip; }
   /* Taller than the scene by the travel, so no edge shows while it drifts. */
-  .book-paper { position: absolute; inset: -10svh 0; background: var(--tile) 0 0 / 150px repeat; will-change: transform; }
+  .book-paper { position: absolute; inset: -10svh 0; background: var(--tile) 0 0 / 150px repeat; }
+  :global(html[data-px]) .book-paper { will-change: transform; }
   .book-in { position: relative; display: grid; place-items: center; min-height: min(100svh, 52rem); padding-block: var(--space-9); }
   .book-card { background: var(--fp-bg); color: var(--fp-fg); border: 3px solid var(--color-ink); padding: var(--space-7) var(--space-6); max-width: 38rem; width: 100%; box-shadow: var(--fp-lift-object); }
   .book-card h2 { margin: 0; }

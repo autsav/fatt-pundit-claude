@@ -2,7 +2,7 @@
 /**
  * Scene 5, the London rooms (design REVISION 2, "Page, revised" 5): a room photo full-bleed, drifting slower than
  * the page; then one card per room (photo, address, today's status, the week's hours, Menu, Book) and Dubai's
- * waiting list. Status uses [data-open-now], filled by the painter in index.astro. Words sit on the solid ground.
+ * waiting list. Each room's name links to its page. Status uses [data-open-now], filled by the painter in index.astro. Words sit on the solid ground.
  */
 import { Image } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
@@ -36,7 +36,7 @@ const list = listCta(dubai);
       return (
         <li class="room-card">
           {p && <Image class="room-photo" src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 900px) 30vw, 100vw" loading="lazy" />}
-          <h3 class="room-name">{b.shortName}</h3>
+          <h3 class="room-name"><a href={`/${b.id}/`}>{b.shortName}</a></h3>
           <p class="room-lines">{b.page.lines.slice(0, 2).join(' ')}</p>
           <p class="room-addr">{fullAddress(b)} <a class="fp-link" href={directionsUrl(b)} target="_blank" rel="noopener">Directions<span class="sr-only"> to {b.shortName} (opens in a new tab)</span></a></p>
           {b.hours && (
@@ -55,7 +55,7 @@ const list = listCta(dubai);
       );
     })}
     <li class="room-card room-card--soon">
-      <h3 class="room-name">{dubai.shortName}</h3>
+      <h3 class="room-name"><a href={`/${dubai.id}/`}>{dubai.shortName}</a></h3>
       <p class="room-lines">{dubai.page.lines.slice(0, 2).join(' ')}</p>
       <p class="fp-badge fp-badge--soon">Opening soon</p>
       <p class="room-acts"><a class="fp-btn" href={list.href} {...list.attrs}>{list.label}{list.sr && <span class="sr-only">{list.sr}</span>}</a></p>
@@ -68,7 +68,8 @@ const list = listCta(dubai);
   .rooms-head h2 { margin: 0; }
   /* The photo is taller than its window by the travel, so it never shows an edge while it drifts. */
   .rooms-bleed { position: relative; height: clamp(18rem, 70svh, 48rem); overflow: clip; }
-  .rooms-photo { position: absolute; left: 0; top: -8svh; width: 100%; height: calc(100% + 16svh); object-fit: cover; will-change: transform; }
+  .rooms-photo { position: absolute; left: 0; top: -8svh; width: 100%; height: calc(100% + 16svh); object-fit: cover; }
+  :global(html[data-px]) .rooms-photo { will-change: transform; }
   .room-cards { margin: 0 auto; padding-block: var(--space-8) var(--space-9); list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
   .room-card { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
   /* Long labels (the Dubai list) wrap instead of pushing past the screen. */
@@ -76,6 +77,8 @@ const list = listCta(dubai);
   .room-card p { margin: 0; }
   .room-photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
   .room-name { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1; text-transform: uppercase; }
+  .room-name a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+  .room-name a:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 2px; }
   .room-lines { color: var(--fp-fg-muted); }
   .room-hours { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--space-4); margin: 0; font-size: var(--step-small); font-variant-numeric: tabular-nums; }
   .room-hours dd { margin: 0; }

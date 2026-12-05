@@ -84,11 +84,25 @@ const orgLd = {
   setInterval(paint, 60_000);
 
   // The parallax runtime (GSAP ScrollTrigger) waits for an idle moment: never in the way of the first paint.
+  // Under reduced motion or Pause motion it isn't fetched at all, until motion is allowed (then it keeps in step itself).
   // If it can't load (offline, blocked), the pins go too: no tall, still tracks to scroll through.
   const go = () =>
     import('@/components/home3d/parallax-runtime')
       .then((m) => m.initParallax())
       .catch(() => { delete document.documentElement.dataset.px; });
-  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
-  else setTimeout(go, 300);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const allowed = () => !reduce.matches && document.documentElement.dataset.motion !== 'paused';
+  const later = () => {
+    if (!allowed()) return;
+    reduce.removeEventListener('change', later);
+    removeEventListener('fp:motion', later);
+    go();
+  };
+  if (allowed()) {
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
+    else setTimeout(go, 300);
+  } else {
+    reduce.addEventListener('change', later);
+    addEventListener('fp:motion', later);
+  }
 </script>

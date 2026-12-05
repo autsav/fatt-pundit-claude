@@ -34,7 +34,7 @@ const photos = [
           <li class="stack-item">
             <p class="stack-word">{d.name}</p>
             <p class="stack-meta">
-              <span class="stack-price">{priceOf(d)}</span>
+              {priceOf(d) && <span class="stack-price">{priceOf(d)}</span>}
               {d.tags.map((t) => <abbr class="stack-tag" title={tagName(t)}>{t}</abbr>)}
             </p>
             <p class="stack-desc">{d.description}</p>
@@ -48,7 +48,7 @@ const photos = [
             {drinks.map((d) => (
               <li class="stack-item">
                 <p class="stack-word">{d.name}</p>
-                <p class="stack-meta"><span class="stack-price">{priceOf(d)}</span></p>
+                {priceOf(d) && <p class="stack-meta"><span class="stack-price">{priceOf(d)}</span></p>}
                 <p class="stack-desc">{d.description}</p>
               </li>
             ))}
@@ -59,7 +59,7 @@ const photos = [
           <div class="stack stack--small">
             <div class="stack-item">
               <p class="stack-word">{dessert.name}</p>
-              <p class="stack-meta"><span class="stack-price">{priceOf(dessert)}</span></p>
+              {priceOf(dessert) && <p class="stack-meta"><span class="stack-price">{priceOf(dessert)}</span></p>}
               <p class="stack-desc">{dessert.description}</p>
             </div>
           </div>
@@ -100,12 +100,14 @@ const photos = [
 
   /* The plates: photos in the engraved border, staggered in two columns; each rides its own depth. */
   .plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-content: start; }
-  .plate { position: relative; margin: 0; aspect-ratio: 1845 / 2575; padding: 9%; background: var(--color-paper-light); will-change: transform; }
+  .plate { position: relative; margin: 0; aspect-ratio: 1845 / 2575; padding: 9%; background: var(--color-paper-light); }
+  :global(html[data-px]) .plate { will-change: transform; }
   .plate::after { content: ''; position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
   .plate :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .plate--2, .plate--4 { margin-top: 30%; }
   /* Under the left column (the right one starts lower), clear of every photo. */
-  .plates-sticker { grid-column: 1; justify-self: center; width: 6.5rem; height: auto; will-change: transform; }
+  .plates-sticker { grid-column: 1; justify-self: center; width: 6.5rem; height: auto; }
+  :global(html[data-px]) .plates-sticker { will-change: transform; }
   @media (min-width: 900px) {
     .cuisine { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-9); align-items: start; }
     .cuisine-more { grid-template-columns: 3fr 2fr; }

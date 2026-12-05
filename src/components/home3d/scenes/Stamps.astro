@@ -41,7 +41,8 @@ const { fatt, pundit } = Astro.props;
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'title title' 'l r' 'copy copy';
   }
   .stamps-title { grid-area: title; text-align: center; }
-  .stamp { justify-self: center; width: min(100%, 15rem, 30svh); will-change: transform; }
+  .stamp { justify-self: center; width: min(100%, 15rem, 30svh); }
+  :global(html[data-px]) .stamp { will-change: transform; }
   .stamp--l { grid-area: l; }
   .stamp--r { grid-area: r; }
   .stamp :global(img) { display: block; width: 100%; height: auto; }
