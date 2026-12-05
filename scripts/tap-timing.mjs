@@ -19,7 +19,7 @@ const RUNS = Number(process.env.RUNS ?? 3);
 const TAPS = [
   { name: 'Book from the dock', page: '/soho/', view: 'phone', ready: async (p) => dockUp(p), target: '.dock-book', after: 'dialog.book[open]' },
   { name: 'A plate', page: '/covent-garden/', view: 'desk', ready: async (p) => { await p.locator('[data-plate]').first().scrollIntoViewIfNeeded(); await p.waitForTimeout(2800); }, target: '[data-plate]', after: '[data-plate][aria-pressed="true"]' },
-  { name: 'A page turn', page: '/', view: 'desk', ready: async (p) => { await p.locator('#menu').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); }, target: 'button[aria-label="Next page"]', after: null },
+  { name: 'Pause the video', page: '/', view: 'desk', ready: async (p) => { await p.waitForTimeout(600); }, target: '[data-video-toggle]', after: null },
   // A day chip: there are always 21 of them, while a closed day has no time chips.
   // The drawer draws its chips when its own button opens it (not on showModal), so open it from the dock.
   { name: 'A menu chip', page: '/soho/', view: 'phone', ready: async (p) => { await dockUp(p); await p.locator('.dock-book').click(); await p.waitForTimeout(600); }, target: '.book-day:not([aria-checked="true"])', after: '.book-day[aria-checked="true"]' },

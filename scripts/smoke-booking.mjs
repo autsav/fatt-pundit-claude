@@ -8,7 +8,8 @@
  * Needs playwright (PLAYWRIGHT=path/to/index.mjs if it isn't resolvable) and
  * Chrome or Edge (CHROME_PATH; same defaults as perf-budget.mjs).
  *
- * For each page it opens the drawer from the header (the dock on phones), presses + and −, and
+ * For each page it opens the drawer from the header (the dock on phones; home has no dock, so its header Book, and
+ * once from the hero band's Soho Book), presses + and −, and
  * checks the page did not navigate away (the bug this guards against sent the
  * home page to /undefined). Then it picks a time, presses the booking button
  * and checks the link that would open. The booking site itself is never loaded.
@@ -21,9 +22,11 @@ const CHROME = process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Pr
 const PW = process.env.PLAYWRIGHT ?? 'playwright';
 const { chromium } = await import(isAbsolute(PW) ? pathToFileURL(PW).href : PW);
 
-// page, branch to pick in the drawer (null = leave the default), expected booking link
+// page, branch to pick in the drawer (null = leave the default), expected booking link, Book to press (default:
+// the dock on phones, the header's on home, the first visible one on desktop)
 const CASES = [
   ['/', 'soho', /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?.*covers=2/],
+  ['/', null, /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?.*covers=2/, '[data-band] [data-book="soho"]'],
   ['/', 'covent-garden', /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?rid=258864&.*covers=2/],
   ['/soho/', null, /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?.*covers=2/],
   ['/covent-garden/', null, /^https:\/\/www\.opentable\.co\.uk\/restref\/client\/\?rid=258864&.*covers=2/],
@@ -34,9 +37,9 @@ const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-san
 const fails = [];
 let runs = 0;
 for (const [view, viewport] of VIEWS) {
-  for (const [path, branch, want] of CASES) {
+  for (const [path, branch, want, from] of CASES) {
     runs++;
-    const name = `${view} ${path}${branch ? ` (${branch})` : ''}`;
+    const name = `${view} ${path}${branch ? ` (${branch})` : ''}${from ? ' from the band' : ''}`;
     const ctx = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: !!viewport.isMobile, hasTouch: !!viewport.hasTouch });
     await ctx.addInitScript(() => {
       try { localStorage.setItem('fp-arrived', '1'); } catch {}
@@ -49,8 +52,7 @@ for (const [view, viewport] of VIEWS) {
     try {
       await pg.goto(BASE + path, { waitUntil: 'load' });
       await pg.waitForTimeout(800);
-      // Phones book from the dock; wider screens from the Book in view (the header's, or on home the
-      // hero's: home hides the header's Book while the hero's is on screen).
+      // Phones book from the dock (home has none: its header Book); wider screens from the first Book in view.
       // Branch pages keep the dock out of the way until the guest scrolls past the hero (phase 8).
       if (view === 'phone' && (await pg.locator('[data-dock][data-after-hero]').count())) {
         await pg.mouse.wheel(0, 1200);
@@ -59,7 +61,8 @@ for (const [view, viewport] of VIEWS) {
         await pg.mouse.wheel(0, -200);
         await pg.waitForTimeout(600);
       }
-      await pg.locator(view === 'phone' ? '[data-dock] [data-book]' : '[data-book]:visible').first().click();
+      const book = from ?? (path === '/' ? '.bar [data-book]' : view === 'phone' ? '[data-dock] [data-book]' : '[data-book]:visible');
+      await pg.locator(book).first().click();
       const dlg = pg.locator('[data-book-drawer]');
       await dlg.waitFor({ state: 'visible', timeout: 3000 });
       if (branch) await dlg.locator(`label:has(input[name="where"][value="${branch}"])`).click();
