@@ -21,7 +21,7 @@ import posterArt from '../assets/images/home3d/hero-poster.jpg';
 import '../styles/home3d.css';
 
 const branches = await getBranches();
-const { cuisine, rooms, dubai, book } = await getHomeBeats();
+const { rooms, dubai, book } = await getHomeBeats();
 const panel = (id: string): Panel => {
   const p = chapters.flatMap((c) => c.panels).find((x) => x.id === id);
   if (!p) throw new Error(`story panel ${id} missing from src/data/story.ts`);
@@ -60,7 +60,7 @@ const orgLd = {
     <Hero rooms={rooms} poster={poster.src} />
     <Stamps fatt={panel('p01-harbour')} pundit={panel('p05-first-taste')} />
     <Route panels={{ atSea: panel('p03-at-sea') }} />
-    <Cuisine dishes={cuisine.dishes} drinks={cuisine.drinks} dessert={cuisine.dessert} rooms={rooms} />
+    <Cuisine rooms={rooms} />
     <Rooms rooms={rooms} dubai={dubai} />
     <Book rooms={rooms} groupNote={book.groupNote} />
     <BookFab />

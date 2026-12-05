@@ -1,115 +1,151 @@
 ---
 /**
- * Scene 4, the cuisine (design REVISION 2, "Page, revised" 4): three signature dishes as stacked words (name, price,
- * diet marks in live HTML), the bar and one dessert; beside them the real photos in the engraved menu border
- * (frame.png), each at its own depth. The stamp sticker sits on the paper ground, never on a photo (logo rule, p.16).
- * Links go to the HTML menus, never PDFs.
+ * Scene 4, the cuisine: three words (Food, Drinks, Desserts), each a door into that part of the room's HTML menu.
+ * Pointing at (or focusing) a word flicks a short hard-cut film of the real dishes in the engraved menu card beside it
+ * (pure CSS, 2.2 changes a second: WCAG 2.3.1). Phones have no hover: the tour plays once on scroll-in; a tap follows
+ * the link. Spec: tasks/2026-12-05-home-cuisine-flicker-design.md.
  */
 import { Image, getImage } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import ParallaxScene from '../ParallaxScene.astro';
-import { priceOf, tagName, type Branch, type Dish } from '@/lib/site-data';
+import type { Branch } from '@/lib/site-data';
 import frameArt from '@/assets/images/brand/frame.png';
-import sticker from '@/assets/images/brand/stamp-orange.png';
-import paneer from '@/assets/images/dishes/hakka-chilly-paneer-lettuce-cups.jpg';
-import goat from '@/assets/images/dishes/momo-kid-goat.jpg';
+import momoKidGoat from '@/assets/images/dishes/momo-kid-goat.jpg';
 import prawns from '@/assets/images/dishes/bombay-chilly-prawns.jpg';
+import spinach from '@/assets/images/dishes/crackling-spinach.jpg';
+import paneer from '@/assets/images/dishes/hakka-chilly-paneer-lettuce-cups.jpg';
+import lollypop from '@/assets/images/dishes/lollypop-chicken.jpg';
+import noodles from '@/assets/images/dishes/vegetable-hakka-noodles.jpg';
+import crab from '@/assets/images/dishes/crunchy-pepper-crab.jpg';
+import duck from '@/assets/images/dishes/szechuan-honey-duck.jpg';
+import cauliflower from '@/assets/images/dishes/popcorn-cauliflower.jpg';
+import guava from '@/assets/images/journey/05-bar-guava-chilli-sour.jpg';
+import cocktail from '@/assets/images/journey/05-bar-cocktail.jpg';
+import alchemist from '@/assets/images/story/food/alchemist-cocktails.png';
+import tea from '@/assets/images/story/food/saffron-masala-tea.png';
 import brownie from '@/assets/images/dishes/sizzling-brownie.jpg';
+import ladyKenny from '@/assets/images/dishes/lady-kenny.jpg';
+import brownieCut from '@/assets/images/story/food/sizzling-brownie.png';
 
-interface Props { dishes: Dish[]; drinks: Dish[]; dessert: Dish; rooms: Branch[] }
-const { dishes, drinks, dessert, rooms } = Astro.props;
+interface Props { rooms: Branch[] }
+const { rooms } = Astro.props;
+const room = rooms[0];
 const frame = await getImage({ src: frameArt, width: 720, format: 'webp' });
-const photos = [
-  { src: paneer, alt: 'Chilli paneer with lettuce cups in a steel bowl', depth: 0.3 },
-  { src: goat, alt: 'Steaming kid goat momos on a wooden plate with two dipping sauces', depth: 0.7 },
-  { src: prawns, alt: 'Chopsticks lifting a chilli prawn from a bowl of peppers and spring onion', depth: 0.5 },
-  { src: brownie, alt: 'Chocolate sauce poured over gelato on a brownie in a hot iron pan', depth: 0.9 },
+
+// The Desserts section's id is menu.astro's `${menuId}-s${n}`; find n from the menu data so a reorder cannot break the link.
+const carte = (await getEntry('menus', 'a-la-carte'))?.data;
+const sweet = carte?.sections.findIndex((s) => s.title === 'Desserts') ?? -1;
+if (sweet < 0) throw new Error('Cuisine: no "Desserts" section in the a-la-carte menu (src/data/menus.json)');
+
+// First photo is the still. More client photos: append.
+const words = [
+  { key: 'food', label: 'Food', href: `/${room.id}/menu/#a-la-carte`, what: 'à la carte menu', photos: [momoKidGoat, prawns, spinach, paneer, lollypop, noodles, crab, duck, cauliflower] },
+  { key: 'drinks', label: 'Drinks', href: `/${room.id}/menu/#drinks`, what: 'drinks menu', photos: [guava, cocktail, alchemist, tea] },
+  { key: 'desserts', label: 'Desserts', href: `/${room.id}/menu/#a-la-carte-s${sweet}`, what: 'à la carte menu', photos: [brownie, ladyKenny, brownieCut] },
 ];
 ---
 <ParallaxScene id="cuisine">
   <div class="wrap cuisine">
-    <div class="cuisine-copy">
-      <h2 id="cuisine-title" class="home-display home-display--title">What to order</h2>
-      <ol class="stack">
-        {dishes.map((d) => (
-          <li class="stack-item">
-            <p class="stack-word">{d.name}</p>
-            <p class="stack-meta">
-              {priceOf(d) && <span class="stack-price">{priceOf(d)}</span>}
-              {d.tags.map((t) => <abbr class="stack-tag" title={tagName(t)}>{t}</abbr>)}
-            </p>
-            <p class="stack-desc">{d.description}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="cuisine-more">
-        <div>
-          <h3 class="home-label">From the bar</h3>
-          <ul class="stack stack--small">
-            {drinks.map((d) => (
-              <li class="stack-item">
-                <p class="stack-word">{d.name}</p>
-                {priceOf(d) && <p class="stack-meta"><span class="stack-price">{priceOf(d)}</span></p>}
-                <p class="stack-desc">{d.description}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 class="home-label">Something sweet</h3>
-          <div class="stack stack--small">
-            <div class="stack-item">
-              <p class="stack-word">{dessert.name}</p>
-              {priceOf(dessert) && <p class="stack-meta"><span class="stack-price">{priceOf(dessert)}</span></p>}
-              <p class="stack-desc">{dessert.description}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p class="cuisine-menus">
-        {rooms.map((b) => <a class="fp-link fp-link--strong" href={`/${b.id}/menu/`}>{b.shortName} menu</a>)}
-      </p>
-    </div>
-    <div class="plates" style={`--frame:url(${frame.src})`}>
-      {photos.map((ph, i) => (
-        <figure class:list={['plate', `plate--${i + 1}`]} data-depth={ph.depth} data-travel="14">
-          <Image src={ph.src} alt={ph.alt} widths={[300, 520]} sizes="(min-width: 900px) 20vw, 45vw" loading="lazy" />
-        </figure>
+    <h2 id="cuisine-title" class="home-label">What to order</h2>
+    <ol class="menu-words" style={`--frame:url(${frame.src})`} data-menu-words>
+      {words.map((w, k) => (
+        <li style={`--k:${k}`}>
+          <a class="word" data-word={w.key} href={w.href}>
+            <span class="word-text">{w.label}<span class="reel" data-n={w.photos.length} style={`--n:${w.photos.length}`} aria-hidden="true">
+                {w.photos.map((p, i) => (
+                  <Image src={p} alt="" widths={[240, 360]} sizes="(min-width: 1100px) 16vw, 62vw" quality={60} format="webp" loading="lazy" decoding="async" style={`--i:${i}`} />
+                ))}
+              </span>
+            </span>
+            <span class="sr-only">, {w.what} at {room.shortName}</span>
+          </a>
+        </li>
       ))}
-      <Image class="plates-sticker" src={sticker} alt="" widths={[160, 240]} sizes="120px" loading="lazy" data-depth="0.4" data-travel="8" />
-    </div>
+    </ol>
   </div>
 </ParallaxScene>
 
-<style>
-  .cuisine { display: grid; gap: var(--space-8); padding-block: var(--space-9); }
-  .cuisine-copy { min-width: 0; }
-  .cuisine-copy h2 { margin: 0; }
-  .stack { margin: var(--space-6) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-5); }
-  .stack-item { display: grid; gap: var(--space-1); padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule); }
-  .stack-item p { margin: 0; }
-  .stack-word { font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem); line-height: 1; text-transform: uppercase; overflow-wrap: break-word; }
-  .stack-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); font-weight: 700; color: var(--fp-label); }
-  .stack-price { font-variant-numeric: tabular-nums; }
-  .stack-tag { text-decoration: none; font-size: var(--step-small); border: 1px solid currentColor; padding: 0 0.4em; }
-  .stack-desc { font-size: var(--step-small); line-height: 1.4; color: var(--fp-fg-muted); max-width: 40ch; }
-  .stack--small { margin-top: var(--space-3); gap: var(--space-3); }
-  .stack--small .stack-word { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
-  .cuisine-more { display: grid; gap: var(--space-7); margin-top: var(--space-8); }
-  .cuisine-more h3 { margin: 0; }
-  .cuisine-menus { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-6) 0 0; }
-
-  /* The plates: photos in the engraved border, staggered in two columns; each rides its own depth. */
-  .plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-content: start; }
-  .plate { position: relative; margin: 0; aspect-ratio: 1845 / 2575; padding: 9%; background: var(--color-paper-light); }
-  :global(html[data-px]) .plate { will-change: transform; }
-  .plate::after { content: ''; position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
-  .plate :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .plate--2, .plate--4 { margin-top: 30%; }
-  /* Under the left column (the right one starts lower), clear of every photo. */
-  .plates-sticker { grid-column: 1; justify-self: center; width: 6.5rem; height: auto; }
-  :global(html[data-px]) .plates-sticker { will-change: transform; }
-  @media (min-width: 900px) {
-    .cuisine { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--space-9); align-items: start; }
-    .cuisine-more { grid-template-columns: 3fr 2fr; }
+<script>
+  // Phones have no hover: play the tour once when the words scroll into view (4.05s, under 5s, so no pause control needed).
+  const list = document.querySelector<HTMLElement>('[data-menu-words]');
+  const off = () => matchMedia('(hover:hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
+  if (list && 'IntersectionObserver' in window && !off()) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      list.dataset.play = '';
+      setTimeout(() => delete list.dataset.play, 4050);
+    }, { threshold: 0.3 });
+    io.observe(list);
   }
+</script>
+
+<style>
+  .cuisine { padding-block: var(--space-9); text-align: center; }
+  .cuisine h2 { margin: 0; }
+  .cuisine h2::after { content: ''; display: block; width: 3rem; margin: var(--space-3) auto 0; border-top: var(--border-rule) solid var(--color-gold); }
+  .menu-words { --step: 450ms; position: relative; margin: var(--space-7) 0 0; padding: 0 0 calc(min(62vw, 260px) * 1.396 + var(--space-6)); list-style: none; }
+  .menu-words li + li::before { content: ''; display: block; width: 12ch; margin: 0 auto; border-top: var(--border-rule) solid var(--color-gold); }
+  .word {
+    display: block; min-height: 64px; padding-block: var(--space-3); color: var(--fp-fg); text-decoration: none;
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-title);
+    font-size: clamp(2.5rem, 12vw, 5rem); line-height: 0.95; white-space: nowrap;
+  }
+  .word:focus-visible { outline: 2px solid var(--fp-ring); outline-offset: 6px; }
+  .word-text { text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+
+  /* The reel: the engraved menu card, photos stacked in film order; all three share one stage under the words. */
+  .reel {
+    --film: none; --tilt: -2deg; position: absolute; bottom: 0; inset-inline: 0; margin-inline: auto; width: min(62vw, 260px);
+    aspect-ratio: 1845 / 2575; padding: 9%; box-sizing: border-box; background: var(--color-paper-light);
+    transform: rotate(var(--tilt)); opacity: 0; pointer-events: none; transition: opacity 180ms var(--curve-out);
+  }
+  .reel::after { content: ''; position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
+  .reel :global(img) { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: cover; opacity: 0; }
+  .reel :global(img:first-child) { opacity: 1; }
+  [data-word='food'] .reel { opacity: 1; }
+  .reel[data-n='9'] { --film: film-9; }
+  .reel[data-n='4'] { --film: film-4; }
+  .reel[data-n='3'] { --film: film-3; }
+  @keyframes film-9 { 0% { opacity: 1; } 11.111% { opacity: 0; } }
+  @keyframes film-4 { 0% { opacity: 1; } 25% { opacity: 0; } }
+  @keyframes film-3 { 0% { opacity: 1; } 33.333% { opacity: 0; } }
+  @keyframes tour-reel { 0%, 99% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes tour-word { 0%, 99% { color: var(--fp-accent); text-decoration-line: underline; } 100% { color: var(--fp-fg); text-decoration-line: none; } }
+
+  /* Touch tour (script sets data-play once): each word's reel for 1.35s, its first 3 frames cut at 450ms. */
+  [data-play] .reel { animation: tour-reel calc(3 * var(--step)) step-end calc(var(--k) * 3 * var(--step)); }
+  [data-play] .word-text { animation: tour-word calc(3 * var(--step)) step-end calc(var(--k) * 3 * var(--step)); }
+  [data-play] .reel :global(img:nth-child(-n + 3):not(:first-child)) { animation: film-3 calc(3 * var(--step)) step-end calc(var(--k) * 3 * var(--step) + var(--i) * var(--step)) 1; }
+
+  /* Active = pointer hover or keyboard focus (hover only where a pointer hovers: no sticky state on iOS). */
+  .word:focus-visible .reel { opacity: 1; }
+  .word:focus-visible .word-text { color: var(--fp-accent); text-decoration-line: underline; }
+  .word:focus-visible .reel :global(img:not(:first-child)) { animation: var(--film) calc(var(--n) * var(--step)) step-end calc(var(--i) * var(--step)) infinite; }
+  @media (hover: hover) {
+    .word:hover .reel { opacity: 1; }
+    .word:hover .word-text { color: var(--fp-accent); text-decoration-line: underline; }
+    .word:hover .reel :global(img:not(:first-child)) { animation: var(--film) calc(var(--n) * var(--step)) step-end calc(var(--i) * var(--step)) infinite; }
+    .menu-words:has(.word:hover) .word:not(:hover) { opacity: 0.45; }
+  }
+  .menu-words:has(.word:focus-visible) .word:not(:focus-visible) { opacity: 0.45; }
+
+  @media (min-width: 1100px) {
+    .menu-words { padding-bottom: 0; }
+    .menu-words { position: relative; }
+    .word { font-size: clamp(3.5rem, 1rem + 7vw, 9rem); }
+    .word-text { display: inline-block; }
+    .reel { --tilt: 3deg; top: 50%; bottom: auto; inset-inline: auto; left: calc(50% + 3.3em + var(--space-6)); margin: 0; width: clamp(180px, 16vw, 280px); transform: translateY(-50%) rotate(var(--tilt)); }
+    [data-word='desserts'] .reel { --tilt: 2deg; }
+    [data-word='drinks'] .reel { --tilt: -3deg; left: auto; right: calc(50% + 3.3em + var(--space-6)); }
+    [data-word='food'] .reel { opacity: 0; }
+  }
+
+  /* Reduced motion and Pause motion: one still per word, no flicker, no tour. */
+  @media (prefers-reduced-motion: reduce) {
+    .reel :global(img), .reel, .word-text { animation: none !important; transition: none; }
+  }
+  :global(html[data-motion='paused']) .reel :global(img),
+  :global(html[data-motion='paused']) .reel,
+  :global(html[data-motion='paused']) .word-text { animation: none !important; transition: none; }
 </style>

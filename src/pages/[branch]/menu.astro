@@ -185,7 +185,7 @@ const ld = {
     (function () {
       var l = document.querySelector('[data-menu-layout]'), bs = l.querySelectorAll('[data-menu-block]');
       var sel = document.getElementById(location.hash.slice(1));
-      if (!sel || !sel.hasAttribute('data-menu-block')) sel = bs[0];
+      sel = sel && sel.closest('[data-menu-block]') || bs[0];
       l.classList.add('js-one', 'js-ready'); sel.classList.add('is-sel');
     })();
   </script>
@@ -388,7 +388,8 @@ const ld = {
     let everyMenu = false;
     pick.hidden = false;
 
-    const selected = () => blocks.find((b) => b.id === location.hash.slice(1))?.id ?? blocks[0].id;
+    const hashEl = () => document.getElementById(location.hash.slice(1));
+    const selected = () => (hashEl()?.closest<HTMLElement>('[data-menu-block]') ?? blocks[0]).id;
     const run = () => {
       const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
       const need = tags.filter((t) => t.checked).map((t) => t.value);
@@ -491,6 +492,6 @@ const ld = {
     addEventListener('popstate', () => { everyMenu = false; run(); });
     addEventListener('hashchange', () => { everyMenu = false; run(); });
     run();
-    if (location.hash) { const el = document.getElementById(selected()); if (el) scrollToEl(el, { immediate: true }); }
+    if (location.hash) { const el = hashEl() ?? document.getElementById(selected()); if (el) scrollToEl(el, { immediate: true }); }
   }
 </script>
