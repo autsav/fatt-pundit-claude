@@ -151,20 +151,26 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 <script>
   import { lockScroll, unlockScroll } from '@/lib/smooth-scroll';
   const sheets = { index: document.querySelector<HTMLDialogElement>('[data-index]'), menus: document.querySelector<HTMLDialogElement>('[data-menus]') };
-  for (const d of Object.values(sheets)) d?.addEventListener('close', unlockScroll);
+  // Closing a sheet (Esc, Close, backdrop) hands focus back to the control that opened it (WCAG 2.4.3).
+  let lastOpener: HTMLElement | null = null;
+  for (const d of Object.values(sheets)) d?.addEventListener('close', () => { unlockScroll(); lastOpener?.focus({ preventScroll: true }); lastOpener = null; });
   const pop = document.querySelector<HTMLDetailsElement>('[data-menus-pop]');
   document.addEventListener('click', (e) => {
     const t = e.target as Element;
     const opener = t.closest<HTMLElement>('[data-index-open], [data-menus-open]');
     if (opener) {
       e.preventDefault();
+      lastOpener = opener;
       (opener.hasAttribute('data-menus-open') ? sheets.menus : sheets.index)?.showModal();
       lockScroll();
       return;
     }
     for (const d of Object.values(sheets)) {
       // Close, a tap on the backdrop, or choosing a destination (it may be on this page).
-      if (d?.open && (t === d || t.closest('[data-sheet-close]') || (d.contains(t) && t.closest('a')))) d.close();
+      if (!d?.open) continue;
+      // Choosing a destination moves on, so focus follows the link, not the header.
+      if (d.contains(t) && t.closest('a')) { lastOpener = null; d.close(); }
+      else if (t === d || t.closest('[data-sheet-close]')) d.close();
     }
     if (pop?.open && !pop.contains(t)) pop.open = false;
     // "Join the list": put the guest straight into the email field when it is on this page.
