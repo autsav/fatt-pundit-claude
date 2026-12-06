@@ -246,7 +246,9 @@
     --fp-lift-object: var(--lift-3);
   }
 
-  .surface-deep {
+  /* The stamps scene: museum plates on the deep ground (premium redesign, 2026-12-06). */
+  .surface-deep,
+  .home-block--stamps {
     --fp-bg: var(--color-ink-deep);
     --fp-fg: var(--color-paper);
     --fp-fg-muted: #c9bba9;
@@ -278,7 +280,6 @@
 
   /* Gold: rare (tickets, stamps). Tiger can't sit on gold, so the action turns ink. */
   .surface-gold,
-  .home-block--stamps,
   :is(.gold-bg, .bg-gold):not(a, button, input, label) {
     --fp-bg: var(--color-gold);
     --fp-fg: var(--color-ink-deep);

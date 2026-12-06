@@ -1,10 +1,10 @@
 ---
 /**
- * Scene 2, the two stamps (design REVISION 2, "Page, revised" 2): pinned. The Indian-tiger and Chinese-tiger postage
- * stamps (approved logo artwork: never rotated, cropped or laid on imagery, so never on each other) start edge to edge
- * at the centre, over the words, and pull apart as the visitor scrolls (phones: they slide in from the window's
- * edges to sit side by side), arriving by 60% of the pin; then the words fade in: Fatt the Hakka cook, Pundit the
- * Calcutta scholar (story.ts).
+ * Scene 2, the two stamps as museum plates (premium redesign, 2026-12-06): pinned, on the deep ground. Each postage
+ * stamp (approved logo artwork: never rotated, cropped or laid on imagery, so never on each other) sits on a paper
+ * mount in a fine gold frame: Fatt, the Hakka cook, with the Chinese-crown tiger; Pundit, the Calcutta scholar, with
+ * the turban tiger. The mounts start edge to edge at the centre and pull apart as the visitor scrolls (phones: they
+ * slide in from the window's edges), arriving by 60% of the pin; then each one's words fade in (story.ts).
  * Static layout (reduced motion, Pause motion) = the end state: stamps apart, words between them.
  */
 import { Image } from 'astro:assets';
@@ -19,45 +19,65 @@ const { fatt, pundit } = Astro.props;
 ---
 <ParallaxScene id="stamps" pin={240}>
   <div class="stamps wrap">
-    <h2 id="stamps-title" class="home-display home-display--title stamps-title">A cook and a scholar</h2>
-    <div class="stamp stamp--l" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.6">
-      <Image src={indian} alt="" widths={[300, 520]} sizes="(min-width: 900px) 20vw, 40vw" loading="lazy" />
-    </div>
-    <div class="stamps-copy" data-depth="0" data-fade="0.75,1">
-      <p class="home-label">Fatt</p>
-      <p class="scene-text">{fatt.caption}</p>
-      <p class="home-label">Pundit</p>
-      <p class="scene-text">{pundit.caption}</p>
-    </div>
-    <div class="stamp stamp--r" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.6">
-      <Image src={chinese} alt="" widths={[300, 520]} sizes="(min-width: 900px) 20vw, 40vw" loading="lazy" />
-    </div>
+    <header class="stamps-head">
+      <p class="stamps-kicker">Where it began</p>
+      <h2 id="stamps-title" class="home-display home-display--title stamps-title">A cook and a scholar</h2>
+      <span class="stamps-rule" aria-hidden="true"></span>
+    </header>
+    <figure class="plate plate--l">
+      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.6">
+        <div class="plate-paper"><Image src={chinese} alt="Fatt’s stamp: a tiger in a Chinese crown" widths={[300, 520]} sizes="(min-width: 900px) 220px, 46vw" loading="lazy" /></div>
+      </div>
+      <figcaption class="plate-words" data-depth="0" data-fade="0.75,1">
+        <span class="plate-no">No. 1 · Fatt</span>
+        <span class="plate-line">{fatt.caption}</span>
+      </figcaption>
+    </figure>
+    <figure class="plate plate--r">
+      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.6">
+        <div class="plate-paper"><Image src={indian} alt="Pundit’s stamp: a tiger in a turban" widths={[300, 520]} sizes="(min-width: 900px) 220px, 46vw" loading="lazy" /></div>
+      </div>
+      <figcaption class="plate-words" data-depth="0" data-fade="0.75,1">
+        <span class="plate-no">No. 2 · Pundit</span>
+        <span class="plate-line">{pundit.caption}</span>
+      </figcaption>
+    </figure>
+    <p class="stamps-more"><a class="fp-link" href="/our-story/">Read the tale of Fatt &amp; Pundit</a></p>
   </div>
 </ParallaxScene>
 
 <style>
+  /* Museum plates on the deep ground: each stamp on a paper mount inside a fine gold frame, its own words beneath. */
   .stamps {
-    display: grid; align-content: center; gap: var(--space-5) var(--space-5); padding-block: var(--space-7);
-    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'title title' 'l r' 'copy copy';
+    display: grid; justify-items: center; align-content: center; gap: var(--space-6) var(--space-4); padding-block: var(--space-8);
+    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'head head' 'l r' 'more more';
   }
-  .stamps-title { grid-area: title; text-align: center; }
-  .stamp { justify-self: center; width: min(100%, 15rem, 30svh); }
-  :global(html[data-px]) .stamp { will-change: transform; }
-  .stamp--l { grid-area: l; }
-  .stamp--r { grid-area: r; }
-  .stamp :global(img) { display: block; width: 100%; height: auto; }
-  .stamps-copy { grid-area: copy; display: grid; gap: var(--space-2); max-width: 36rem; justify-self: center; text-align: center; }
-  .stamps-copy p { margin: 0; }
-  .stamps-copy .home-label:not(:first-child) { margin-top: var(--space-3); }
+  .stamps-head { grid-area: head; display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
+  .stamps-head p { margin: 0; }
+  .stamps-kicker { font-size: var(--step-small); letter-spacing: 0.32em; text-transform: uppercase; color: var(--fp-label); }
+  .stamps-title { color: var(--fp-fg); font-size: clamp(2.25rem, 1.4rem + 2.6vw, 4rem); }
+  /* A gold rule with a diamond at its centre. */
+  .stamps-rule { position: relative; width: 13.75rem; height: 1px; background: var(--color-gold); }
+  .stamps-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--color-gold); transform: translate(-50%, -50%) rotate(45deg); }
+  .plate { margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-4); max-width: 24rem; }
+  .plate--l { grid-area: l; }
+  .plate--r { grid-area: r; }
+  /* The gold frame is a real border (not an outline), so the parallax measures it and the frames never overlap. */
+  .plate-mount { width: min(36vw, 13.75rem, 26svh); padding: clamp(6px, 1.2vw, 10px); border: 1px solid var(--color-gold); }
+  .plate-paper { padding: clamp(10px, 2.5vw, var(--space-5)); background: var(--color-paper); box-shadow: 0 24px 60px rgb(0 0 0 / 0.45); }
+  :global(html[data-px]) .plate-mount { will-change: transform; }
+  .plate-mount :global(img) { display: block; width: 100%; height: auto; }
+  .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+  .plate-no { font-size: var(--step-small); letter-spacing: 0.2em; text-transform: uppercase; color: var(--fp-label); }
+  .plate-line { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.3125rem); line-height: 1.45; color: var(--fp-fg); }
+  .stamps-more { grid-area: more; margin: 0; text-align: center; letter-spacing: 0.12em; text-transform: uppercase; }
   @media (min-width: 900px) {
-    .stamps { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem) minmax(0, 1fr); grid-template-areas: 'title title title' 'l copy r'; align-items: center; }
-    .stamp { width: min(100%, 20vw, 52svh); }
+    .stamps { grid-template-columns: repeat(2, minmax(0, 32.5rem)); justify-content: center; column-gap: var(--space-8); }
+    .plate-no { letter-spacing: 0.32em; }
+    .plate-mount { width: min(16vw, 13.75rem, 30svh); }
   }
-  /* Held on screen: everything fits the window's height (title, stamps and words). */
+  /* Held on screen: everything fits the window's height. */
   @media (min-height: 560px) {
-    :global([data-px]) .stamps { padding-block: var(--space-5); }
-  }
-  @media (min-width: 900px) and (min-height: 560px) {
-    :global([data-px]) .stamp { width: min(100%, 20vw, 34svh); }
+    :global([data-px]) .stamps { padding-block: var(--space-5); row-gap: var(--space-5); }
   }
 </style>
