@@ -57,7 +57,7 @@ const orgLd = {
       // pinned tracks never arrive late. parallax-runtime.ts keeps it in step afterwards.
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') document.documentElement.dataset.px = '';
     </script>
-    <Hero rooms={rooms} poster={poster.src} />
+    <Hero rooms={rooms} dubai={dubai} poster={poster.src} />
     <Stamps fatt={panel('p01-harbour')} pundit={panel('p05-first-taste')} />
     <Route panels={{ atSea: panel('p03-at-sea') }} />
     <Cuisine rooms={rooms} />
