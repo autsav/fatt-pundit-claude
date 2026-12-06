@@ -227,7 +227,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(stamp|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(plate-mount|rooms-photo|book-paper)\b|\.route-map/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -241,6 +241,9 @@ describe('homepage content', () => {
   it('tells Fatt and Pundit from the story captions (stamps), the real history after the route', () => {
     expect(text(scenes.stamps)).toContain(caption('p01-harbour'));
     expect(text(scenes.stamps)).toContain(caption('p05-first-taste'));
+    // Museum plates: each stamp is a figure with its own words, and the scene leads on to the full tale.
+    expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
+    expect(scenes.stamps).toContain('href="/our-story/"');
     const r = text(scenes.route);
     expect(r).toContain(caption('p03-at-sea'));
     for (const id of ['canton', 'tangra', 'something-new']) expect(r, id).toContain(truthText(chapters.find((c) => c.id === id)!));
