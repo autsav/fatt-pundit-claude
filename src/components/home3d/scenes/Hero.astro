@@ -8,11 +8,14 @@
  * Without JavaScript the browser's own controls show (a working pause, WCAG 2.2.2) and the band's button hides.
  * Sources: VP9 webm first for browsers that play it, then H.264; phones (under 768px) take the 720p mp4.
  */
+import { Image } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import Namemark from '../../site/Namemark.astro';
 import { dish, type Branch } from '@/lib/site-data';
 import { heroLine, heroVideoLabel } from '@/lib/home3d/beats';
 import heroVideo from '@/data/hero-video.json';
+// The two tigers (Fatt and Pundit): the brand's mark, over the name on the film. Decorative: the h1 names the place.
+import tigersArt from '@/assets/images/brand/token-tigers.png';
 
 /** `poster`: the video's poster URL (index.astro builds it, so the page can preload it in <head>). */
 interface Props { rooms: Branch[]; dubai: Branch; poster: string }
@@ -31,6 +34,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
       </video>
       <div class="hero-over wrap">
       <div class="hero-title">
+        <Image class="hero-tigers" src={tigersArt} alt="" widths={[200, 400]} sizes="(min-width: 720px) 200px, 150px" loading="eager" decoding="async" fetchpriority="low" />
         <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
         <p class="band-what">{heroLine(rooms)}</p>
         <p class="hero-acts">
@@ -146,20 +150,22 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   /* A scrim heaviest behind the centred title (and at the foot, for the toggle), lighter at the edges so the food shows. */
-  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 50% 55%, rgb(20 17 14 / 0.6), rgb(20 17 14 / 0.22)), linear-gradient(to top, rgb(20 17 14 / 0.45), transparent 35%); }
+  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 50% 52%, rgb(13 11 9 / 0.5), rgb(13 11 9 / 0.18)), linear-gradient(to bottom, rgb(13 11 9 / 0.25), transparent 22%, transparent 78%, rgb(13 11 9 / 0.3)); }
   /* A cinema poster: namemark, line and the two actions centred on the film, clear of the header and the toggle. */
   .hero-over { position: absolute; z-index: 1; inset: var(--home-bar, 4.5rem) 0 0; display: grid; place-items: center; padding-block: var(--space-4) calc(48px + var(--space-6)); color: var(--color-paper-light); }
   .hero-title { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
   /* Without JavaScript the browser's own controls run along the film's foot: the title sits above them. */
   :global(html:not(.js)) .hero-over { inset: 0 0 72px; }
-  .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); }
+  /* The black ink mark turned light for the film, with a soft shadow so it lifts off the dish. */
+  .hero-tigers { display: block; width: clamp(150px, 12vw, 200px); height: auto; filter: invert(1) drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)) drop-shadow(0 4px 16px rgb(0 0 0 / 0.6)); }
+  .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.55)); }
   .band-mark :global(.namemark) { width: min(90vw, 46rem); height: auto; }
   .band-mark :global(.namemark svg) { width: 100%; height: auto; }
   .band-what { margin: 0; max-width: 44rem; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.35; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
   .hero-acts { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
   .hero-ghost { --btn-bg: transparent; --btn-fg: var(--color-paper-light); --btn-border: var(--color-paper-light); --btn-hover-bg: var(--color-paper-light); --btn-hover-fg: var(--color-ink); }
   /* Small screens: the poster fits by shrinking its gaps, never by clipping. */
-  @media (max-height: 560px) { .hero-title { gap: var(--space-2); } .hero-acts { margin-top: 0; } }
+  @media (max-height: 560px) { .hero-title { gap: var(--space-2); } .hero-acts { margin-top: 0; } .hero-tigers { width: 96px; } }
   .video-toggle {
     position: absolute; z-index: 2; right: max(clamp(16px, 4vw, 40px), calc((100% - 1240px) / 2 + 40px)); bottom: var(--space-5); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; cursor: pointer;
     background: rgb(20 17 14 / 0.55); color: var(--color-paper-light); border: 2px solid rgb(250 246 239 / 0.8);
