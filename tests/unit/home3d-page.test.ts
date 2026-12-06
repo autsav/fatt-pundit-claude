@@ -128,16 +128,21 @@ describe('hero: video and band', () => {
     expect(css).toMatch(/\.hero-video[^{]*::?after\s*\{[^}]*linear-gradient/);
   });
 
-  it('says what Fatt Pundit is on the film, and gives each room open-now, Menu and Book in the band', () => {
+  it('says what Fatt Pundit is on the film, with Book a table and Menus; the band gives each room open-now', () => {
     expect(video).toMatch(/<h1\b[^>]*>[\s\S]*class="namemark[\s\S]*<\/h1>/);
     expect(video).toMatch(/role="img"[^>]*aria-label="Fatt Pundit"|aria-label="Fatt Pundit"[^>]*role="img"/);
     expect(textOf('band-what', video)).toBe(heroLine(rooms));
     expect(heroLine(rooms)).toBe('Indo-Chinese restaurant · Soho & Covent Garden');
+    // One Book and one Menus on the film (the booking panel and the Menus sheet), not one per room in the band.
+    expect(video).toMatch(/<a\b(?=[^>]*\bdata-book="")[^>]*>Book a table<\/a>/);
+    expect(video).toMatch(/<a\b(?=[^>]*\bdata-menus-open\b)[^>]*>Menus<\/a>/);
+    expect(band).not.toMatch(/data-book=/);
     expect(band.match(/data-open-now\b/g)?.length ?? 0).toBe(rooms.length);
-    for (const b of rooms) {
-      expect(band, b.id).toContain(`href="/${b.id}/menu/"`);
-      expect(band, b.id).toMatch(new RegExp(`data-book="${b.id}"`));
-    }
+  });
+
+  it('names Dubai in the band as opening soon, linked to its page', () => {
+    expect(band).toContain('href="/dubai/"');
+    expect(band).toContain('Opening soon');
   });
 
   it('links each room name in the band to its card in Rooms (address and hours live there only)', () => {
