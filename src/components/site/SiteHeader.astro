@@ -219,16 +219,16 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
   .bar--home .nav--home { display: flex; gap: 8px clamp(16px, 3vw, 28px); font-size: 16px; letter-spacing: normal; }
   .bar--home .nav--home > a:not(.nav-book) { display: inline-flex; align-items: center; min-height: 44px; }
   .bar--home .nav--home .nav-book { letter-spacing: normal; font-size: 16px; padding-inline: 16px; }
-  /* Narrow phones: a smaller namemark and tighter labels keep one line down to 351px; below that the labels
-     take a second line (never a sideways scroll). */
+  /* Narrow phones: a smaller namemark and tighter labels keep one line down to about 340px of bar; when that
+     still doesn't fit (a narrower window, or a desktop scrollbar eating the width) the labels take a second line,
+     never a sideways scroll. */
   @media (max-width: 400px) {
-    .bar--home .bar-in { gap: 8px 10px; }
+    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; }
     .bar--home .brand { font-size: 13px; }
-    .bar--home .nav--home { gap: 12px; font-size: 15px; }
-    .bar--home .nav--home .nav-book { padding-inline: 12px; font-size: 15px; }
+    .bar--home .nav--home { gap: 10px; font-size: 15px; }
+    .bar--home .nav--home .nav-book { padding-inline: 10px; font-size: 15px; }
   }
   @media (max-width: 350px) {
-    .bar--home .bar-in { flex-wrap: wrap; }
     .bar--home .nav--home { margin-left: 0; }
   }
   @media (max-width: 640px) {
