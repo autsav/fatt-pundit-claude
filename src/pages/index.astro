@@ -58,7 +58,7 @@ const orgLd = {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') document.documentElement.dataset.px = '';
     </script>
     <Hero rooms={rooms} dubai={dubai} poster={poster.src} />
-    <Stamps fatt={panel('p01-harbour')} pundit={panel('p05-first-taste')} />
+    <Stamps />
     <Route panels={{ atSea: panel('p03-at-sea') }} />
     <Cuisine rooms={rooms} />
     <Rooms rooms={rooms} dubai={dubai} />
