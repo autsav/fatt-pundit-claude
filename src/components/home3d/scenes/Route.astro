@@ -45,7 +45,7 @@ const stops = [
   .route-in { display: grid; gap: var(--space-7); align-items: center; }
   .route-copy { display: grid; justify-items: start; gap: var(--space-3); }
   .route-label { margin: 0; font-size: var(--step-small); letter-spacing: 0.36em; text-transform: uppercase; color: var(--color-gold); }
-  .route-title { margin: 0; }
+  .route-title { margin: 0; min-width: 0; }
   .route-line { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }
   .route-link { color: var(--color-gold); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 0.35s ease; }
   .route-link:is(:hover, :focus-visible) { background-size: 100% 2px; }
@@ -59,6 +59,8 @@ const stops = [
   .stop-what { font-size: var(--step-body); color: var(--fp-fg-muted); }
   @media (min-width: 1024px) {
     .route-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-9); }
+    /* Half-width column: cap the step so GUANGDONG (9 caps, tracked) stays inside it from 1024 up. */
+    .route .route-title { font-size: min(var(--step-display), 4.5vw); }
   }
 </style>
 

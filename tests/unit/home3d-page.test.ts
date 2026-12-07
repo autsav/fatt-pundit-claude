@@ -275,6 +275,9 @@ describe('homepage content', () => {
     // Each stop is backed by a story.ts truth note.
     for (const t of ['Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', 'Nanking']) expect(r, t).toContain(t);
     for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
+    // The title sits in a half-width column: capped, never the hero-size step.
+    expect(css).toMatch(/\.route-title[^{]*\{[^}]*font-size:\s*min\(var\(--step-display\)/);
+    expect(css).not.toMatch(/\.route-title[^{]*\{[^}]*--step-display-xl/);
     expect(scenes.route).toMatch(/href="\/our-story\/"/);
     expect(scenes.route).not.toMatch(/data-ship|data-route|history-art/);
   });
