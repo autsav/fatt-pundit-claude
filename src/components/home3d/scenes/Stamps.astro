@@ -61,7 +61,7 @@ const tile = await getImage({ src: paper, width: 300, format: 'webp' });
 <style>
   /* Minimal: a title, two stamps on plain paper mounts with their meanings, two small vintage stickers, one link. */
   .stamps {
-    display: grid; justify-items: center; align-content: center; gap: var(--space-7) var(--space-4); padding-block: var(--space-8);
+    position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-7) var(--space-4); padding-block: var(--space-8);
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'head head' 'l r' 'more more';
   }
   .stamps-wrap { position: absolute; inset: -40px; background: var(--tile) 0 0 / 150px repeat; }

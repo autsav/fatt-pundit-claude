@@ -250,6 +250,9 @@ describe('homepage content', () => {
     // The logo stamps are never rotated; every text plate has a paper surface, never the bare tile.
     const rule = (sel: string) => [...css.replace(/\[data-astro-cid-\w+\]/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel)).map((m) => m[2]).join(';');
     expect(rule('.plate-mount')).not.toMatch(/(^|;)\s*(rotate|transform|scale)\s*:/);
+    // The wrap is positioned, so the content wrapper must be too, or the tile paints over the title and link.
+    expect(rule('.stamps')).toMatch(/(^|;)\s*position:\s*relative/);
+    expect(rule('.stamps-wrap')).toMatch(/position:\s*absolute/);
     for (const sel of ['.plate-words', '.stamps-title', '.stamps-more a']) expect(rule(sel), sel).toMatch(/background:\s*var\(--color-paper(-light)?\)/);
   });
 
