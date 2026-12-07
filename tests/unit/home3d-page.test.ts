@@ -244,6 +244,7 @@ describe('homepage content', () => {
     expect(wrap).toContain('aria-hidden="true"');
     expect(wrap).toContain('data-depth="0.2"');
     expect(wrap).toMatch(/data-cap=(""|'')/);
+    expect(Number(wrap.match(/data-travel="([^"]+)"/)?.[1])).toBeGreaterThan(0);
     expect(wrap).toContain('--tile:url(');
     expect(st.match(/\bdata-counter\b/g)?.length ?? 0).toBe(1);
     expect(outer(st, /<div\b[^>]*class="[^"]*\bsticker--r\b[^"]*"[^>]*>/)).toContain('data-counter');

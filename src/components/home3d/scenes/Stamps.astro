@@ -18,7 +18,7 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
 const tile = await getImage({ src: paper, width: 300, format: 'webp' });
 ---
 <ParallaxScene id="stamps" pin={240}>
-  <div slot="art" class="stamps-wrap" aria-hidden="true" data-depth="0.2" data-cap="" style={`--tile:url(${tile.src})`}></div>
+  <div slot="art" class="stamps-wrap" aria-hidden="true" data-depth="0.2" data-travel="25" data-cap="" style={`--tile:url(${tile.src})`}></div>
   <div class="stamps wrap">
     <h2 id="stamps-title" class="home-display home-display--title stamps-title surface-paper-light">One name, two worlds</h2>
     <figure class="plate plate--l surface-paper-light">

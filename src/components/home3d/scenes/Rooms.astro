@@ -38,7 +38,7 @@ const list = listCta(dubai);
           <div class="room-plate">
             <h3 class="room-name"><a href={`/${b.id}/`}>{b.shortName}</a></h3>
             <p class="room-addr">{fullAddress(b)}</p>
-            {b.hours && <p class="fp-badge" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>Hours below</p>}
+            {b.hours && <p class="fp-badge" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>Today's hours</p>}
             {b.booking && <a class="fp-btn fp-btn--primary" href={b.booking.url} data-book={b.id} rel="noopener">Book {b.shortName}</a>}
           </div>
         </article>
