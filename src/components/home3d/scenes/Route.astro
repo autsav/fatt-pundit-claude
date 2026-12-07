@@ -59,8 +59,10 @@ const stops = [
   .stop-what { font-size: var(--step-body); color: var(--fp-fg-muted); }
   @media (min-width: 1024px) {
     .route-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-9); }
-    /* Half-width column: cap the step so GUANGDONG (9 caps, tracked) stays inside it from 1024 up. */
-    .route .route-title { font-size: min(var(--step-display), 4.5vw); }
+    /* Size the title from its own column, not the viewport: .wrap stops growing, vw does not.
+       GUANGDONG (9 tracked caps) is ~6.2em wide, so 12cqi keeps it inside the column with room to spare. */
+    .route-copy { container-type: inline-size; }
+    .route .route-title { font-size: min(var(--step-display), 12cqi); }
   }
 </style>
 
