@@ -1,188 +1,68 @@
 ---
 /**
- * Scene 3, the route (design canvas "A · Crisp raised relief", 2026-12-07): pinned, full screen, on paper. The brand
- * land map (world-land-top.svg, the same 1295x1320 space as src/data/world-route.json), framed on the Canton-to-Calcutta
- * leg in a gold-edged card, stands as a raised relief: a solid sand edge (world-land-edge.svg, stacked a few pixels
- * deep) under a sharp cream top with an ink coast. No blur, no mask, no 3D rotation, so it stays crisp. As the visitor
- * scrolls the land lifts off its edge while the line draws behind the ship. Static layout (reduced motion, Pause
- * motion) = the end state: the land raised, the leg drawn, the ship at Calcutta. Then the real history (the story.ts truth notes, cut to four dated stops) between period paintings of both cities, and one way on.
+ * Scene 3, the route ("E · Four dates", client-picked 2026-12-07): minimal, on the deep ground, not pinned. Left, the
+ * label, the title, the story caption and the link to the full tale; right, a thin gold rule holding the four real
+ * dated stops (the story.ts truth notes). No map, ship or paintings, no parallax layers: the motion is the one-shot
+ * row reveals (src/lib/reveal.ts).
  */
-import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import type { Panel } from '@/data/story';
-import world from '@/data/world-route.json';
-// The brand land map's coastline with fine engraving strokes (derived from brand/world-land.svg, same path).
-import landUrl from '@/assets/images/home3d/world-land-top.svg?url';
-import edgeUrl from '@/assets/images/home3d/world-land-edge.svg?url';
-import shipArt from '@/assets/images/brand/ship.png';
-// Public domain (Wikimedia Commons): Thomas Daniell's Canton River (1780, CC0) and Calcutta (c. 1810).
-import cantonArt from '@/assets/images/home3d/canton-daniell.jpg';
-import calcuttaArt from '@/assets/images/home3d/calcutta-daniell.jpg';
 
-/** p03 at sea: the line under the map heading. */
+/** p03 at sea: the line under the heading. */
 interface Props { panels: Record<'atSea', Panel> }
 const { panels: p } = Astro.props;
-const ship = await getImage({ src: shipArt, width: 120, format: 'webp' });
-// The frame on the leg, in world-route.json space: Guangdong, the Malay peninsula and Calcutta with a margin.
-const VB = '880 690 340 300';
-const [kx, ky] = world.points.kolkata;
-const [cx, cy] = world.points.canton;
+const stops = [
+  ['1770s', 'Settlers reach Bengal'],
+  ['1800s', 'Chinatown at Tiretta Bazar'],
+  ['Early 1900s', 'Hakka families in Tangra'],
+  ['1924', 'Nanking, the first Chinese restaurant'],
+];
 ---
-<ParallaxScene id="route" pin={300}>
-  <div class="route-stage">
-    <div class="route-head">
-      <div class="wrap">
+<ParallaxScene id="route">
+  <div class="route surface-deep">
+    <div class="wrap route-in">
+      <div class="route-copy">
+        <p class="route-label">The route</p>
         <h2 id="route-title" class="home-display home-display--title route-title">Guangdong to Calcutta</h2>
         <p class="route-line">{p.atSea.caption}</p>
+        <a class="route-link" href="/our-story/">Read our story <span aria-hidden="true">→</span></a>
       </div>
-    </div>
-    <div class="route-map" aria-hidden="true">
-      {/* A raised relief in a card: the edge sheets stay put; the top and the route lift off them as the visitor
-          scrolls (parallax-runtime.ts, rest = the raised end state). */}
-      <div class="map-card">
-        <svg class="sheet sheet--edge" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
-        <svg class="sheet sheet--edge sheet--edge2" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
-        <svg class="sheet sheet--edge sheet--edge3" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
-        <svg class="sheet sheet--top" viewBox={VB} focusable="false" data-depth="1" data-travel="-1.2">
-          <image href={landUrl} width={world.w} height={world.h} />
-        </svg>
-        <svg class="sheet sheet--top sheet--route" viewBox={VB} focusable="false" data-depth="1" data-travel="-1.2">
-          <path class="route-dots" d={world.leg1} />
-          <path class="route-drawn" d={world.leg1} pathLength="1" data-route />
-          <circle class="route-pin route-pin--from" cx={cx} cy={cy} r="4" />
-          <circle class="route-pin" cx={kx} cy={ky} r="4" />
-          <text class="route-name" x={cx} y={cy - 14} text-anchor="middle">Guangdong</text>
-          <text class="route-name" x={kx} y={ky - 14} text-anchor="middle">Calcutta</text>
-          <g data-ship transform={`translate(${kx} ${ky})`}>
-            <image href={ship.src} x="-13" y="-24" width="26" height="25" />
-          </g>
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <div slot="after" class="route-history">
-    <div class="wrap history-in">
-      <header class="history-head fp-reveal">
-        <p class="history-kicker">The real history</p>
-        <h3 class="history-title">From Canton to Tangra</h3>
-        <span class="history-rule" aria-hidden="true"></span>
-      </header>
-      <div class="history-row">
-        <figure class="history-art fp-reveal">
-          <div class="history-mat"><div class="history-crop"><Image class="history-img" src={cantonArt} alt="Watercolour of the Canton River near Whampoa: a wide river with junks and a pagoda on the far shore, framed by trees, a banana plant and figures resting on a rocky bank." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 34vw, 100vw" loading="lazy" /></div></div>
-          <figcaption>Canton · 1780</figcaption>
-        </figure>
-        <div class="history-spine">
-          <ol class="history-stops">
-            <li class="fp-reveal" style="--i:2"><span class="stop-dot" aria-hidden="true"></span><span class="stop-year">1770s</span><span class="stop-what">Settlers reach Bengal</span></li>
-            <li class="fp-reveal" style="--i:4"><span class="stop-dot" aria-hidden="true"></span><span class="stop-year">1800s</span><span class="stop-what">Chinatown at Tiretta Bazar</span></li>
-            <li class="fp-reveal" style="--i:6"><span class="stop-dot" aria-hidden="true"></span><span class="stop-year">Early 1900s</span><span class="stop-what">Hakka families in Tangra</span></li>
-            <li class="fp-reveal" style="--i:8"><span class="stop-dot stop-dot--now" aria-hidden="true"></span><span class="stop-year">1924</span><span class="stop-what">Nanking, the first Chinese restaurant</span></li>
-          </ol>
-        </div>
-        <figure class="history-art fp-reveal" style="--i:3">
-          <div class="history-mat"><div class="history-crop"><Image class="history-img history-img--b" src={calcuttaArt} alt="Watercolour of Calcutta from Garden Reach: tall sailing ships and small boats on the Hooghly, the white city along the far bank, and palanquin bearers on a path under palm trees." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 34vw, 100vw" loading="lazy" /></div></div>
-          <figcaption>Calcutta · c. 1810</figcaption>
-        </figure>
-      </div>
-      <div class="history-foot">
-        <a class="history-btn" href="/our-story/">Read the tale of Fatt &amp; Pundit</a>
-        <p class="history-credit">Paintings by <a href="https://commons.wikimedia.org/wiki/File:Thomas_Daniell_-_View_of_the_Canton_River,_near_Whampoa,_China_-_B1977.14.6139_-_Yale_Center_for_British_Art.jpg" rel="noopener">Thomas Daniell</a> and <a href="https://commons.wikimedia.org/wiki/File:View_of_Calcutta_from_the_Garden_Reach,_by_Thomas_Daniell.jpg" rel="noopener">Thomas and William Daniell</a></p>
-      </div>
+      <ol class="route-stops">
+        {stops.map(([year, what], i) => (
+          <li class="fp-reveal" style={`--i:${i + 1}`}>
+            <span class:list={['stop-dot', i === stops.length - 1 && 'stop-dot--now']} aria-hidden="true"></span>
+            <span class="stop-year">{year}</span>
+            <span class="stop-what">{what}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   </div>
 </ParallaxScene>
 
 <style>
-  .route-stage { display: flex; flex-direction: column; min-height: min(100svh, 56rem); }
-  /* Pinned: the stage is the window; the map takes what the heading leaves. */
-  :global([data-px] .home-block--route .scene-stage) { align-content: stretch; }
-  :global([data-px]) .route-stage { min-height: 0; }
-  /* Held: the map gives up height first, so the heading and its line always fit. */
-  @media (min-height: 560px) { :global([data-px]) .route-map { min-height: 0; } }
-  .route-head { flex: none; background: var(--color-sand); padding-block: var(--space-5) var(--space-4); }
+  .route { padding-block: var(--space-9); }
+  .route-in { display: grid; gap: var(--space-7); align-items: center; }
+  .route-copy { display: grid; justify-items: start; gap: var(--space-3); }
+  .route-label { margin: 0; font-size: var(--step-small); letter-spacing: 0.36em; text-transform: uppercase; color: var(--color-gold); }
   .route-title { margin: 0; }
-  .route-line { margin: var(--space-2) 0 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }
-  /* The map: a crisp raised relief on a framed card. Depth comes from solid stacked layers, never blur or 3D rotation. */
-  .route-map { position: relative; flex: 1 1 auto; min-height: 22rem; overflow: clip; display: grid; place-items: center; background: #ece1d0; }
-  .map-card {
-    position: relative; width: min(88%, 48rem, calc((100% - 3rem) * 1.13)); aspect-ratio: 340 / 300; max-height: 90%; overflow: hidden;
-    background: #e2d3bd; border: 1px solid var(--color-gold); box-shadow: 0 30px 60px -30px rgb(44 41 37 / 0.35);
-  }
-  .sheet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-  /* The land's edge: the same shape in solid sand, stepped down; the top sits raised above it. */
-  .sheet--edge { translate: 0 2px; }
-  .sheet--edge2 { translate: 0 5px; }
-  .sheet--edge3 { translate: 0 8px; }
-  .sheet--top { translate: 0 -2px; }
-  .sheet--route { overflow: visible; }
-  :global(html[data-px]) .route-map .sheet--top { will-change: transform; }
-  /* Wide windows: heading beside the map, so the map's box is near the leg's own shape and the route fills it
-     (full width, it shrank to a corner of a whole Indian Ocean). The title steps down to fit its column. */
-  @media (min-width: 1100px) {
-    .route-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-    .route-head { display: grid; align-content: center; padding-block: var(--space-6); }
-    .route-head .wrap { width: auto; max-width: none; margin: 0; padding-inline: clamp(24px, 4vw, 72px) var(--space-6); }
-    .route-head .route-title, :global([data-px]) .route-head .route-title { font-size: min(clamp(2.25rem, 0.9rem + 2.6vw, 4rem), 9svh); }
-    .route-map { border-left: 1px solid var(--color-gold); }
-  }
-  /* Fine lines: a faint gold dotted course under the tiger line that draws behind the ship. */
-  .route-dots { fill: none; stroke: var(--color-gold); stroke-width: 1.2; stroke-dasharray: 1.5 3; stroke-linecap: round; }
-  .route-drawn { fill: none; stroke: var(--color-tiger); stroke-width: 2.4; stroke-linecap: round; }
-  .route-pin { fill: var(--color-ink); }
-  .route-pin--from { fill: var(--color-paper-light); stroke: var(--color-ink); stroke-width: 1.6; }
-  .route-name { font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; fill: var(--color-ink); stroke: var(--color-paper-light); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
-
-  /* The real history, a gallery at night: deep ink, two framed watercolours either side of a gold timeline that
-     draws itself as it comes on screen (src/lib/reveal.ts); the paintings drift slowly in their mats. */
-  .route-history { --fp-bg: var(--color-ink-deep); --fp-fg: var(--color-paper); background: radial-gradient(ellipse 80% 70% at 50% 45%, #241f1b, var(--color-ink-deep) 70%); color: var(--color-paper); }
-  .history-in { display: grid; justify-items: center; gap: var(--space-7); padding-block: var(--space-9); }
-  .history-head { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
-  .history-kicker { margin: 0; font-size: var(--step-small); letter-spacing: 0.36em; text-transform: uppercase; color: var(--color-gold); }
-  .history-title { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1; }
-  .history-rule { position: relative; width: 13.75rem; height: 1px; background: var(--color-gold); }
-  .history-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--color-gold); transform: translate(-50%, -50%) rotate(45deg); }
-  .history-row { width: 100%; display: grid; gap: var(--space-7); align-items: center; }
-  .history-art { margin: 0; display: grid; gap: var(--space-4); }
-  .history-mat { padding: 12px; background: var(--color-paper); outline: 1px solid var(--color-gold); outline-offset: 6px; box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.7); }
-  .history-crop { overflow: hidden; }
-  .history-crop :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .history-art figcaption { text-align: center; font-size: var(--step-small); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-gold); }
-  .history-spine { position: relative; justify-self: center; width: min(100%, 15rem); }
-  .history-stops { position: relative; margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-6); }
-  .history-stops li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; }
-  /* The gold line between stops: a short segment under each one but the last. */
-  .history-stops li:not(:last-child)::after { content: ''; position: absolute; left: 50%; top: calc(100% + 6px); height: calc(var(--space-6) - 12px); width: 1px; background: var(--color-gold); transform-origin: top; }
-  .stop-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-gold); }
-  .stop-dot--now { width: 11px; height: 11px; background: var(--color-tiger); box-shadow: 0 0 18px 6px rgb(241 93 61 / 0.45); }
-  .stop-year { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; letter-spacing: 0.06em; }
-  .stop-what { font-size: var(--step-small); line-height: 1.45; color: #c9bba9; }
-  .history-foot { display: grid; justify-items: center; gap: var(--space-3); }
-  .history-btn {
-    display: inline-flex; align-items: center; min-height: 46px; padding: 0 var(--space-5); border: 1.5px solid var(--color-gold); color: var(--color-paper);
-    font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none;
-    background: linear-gradient(var(--color-gold), var(--color-gold)) left bottom / 0 2px no-repeat; transition: background-size 0.35s ease;
-  }
-  .history-btn:is(:hover, :focus-visible) { background-size: 100% 2px; }
-  .history-btn:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
-  .history-credit { margin: 0; font-size: 0.75rem; color: #c9bba9; }
-  .history-credit a { color: inherit; }
-  /* Motion: the timeline draws down as it arrives; the paintings drift slowly. Still under reduced motion / Pause motion. */
-  :global(:root[data-reveal]) .history-stops li::after { transform: scaleY(0); transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 60ms + 0.35s); }
-  :global(:root[data-reveal]) .history-stops li.is-in::after { transform: scaleY(1); }
-  @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
-  .history-crop :global(.history-img) { animation: drift 14s ease-in-out infinite alternate; }
-  .history-crop :global(.history-img--b) { animation-direction: alternate-reverse; }
-  @media (prefers-reduced-motion: reduce) { .history-crop :global(img) { animation: none; } }
-  :global(html[data-motion='paused']) .history-crop :global(img) { animation: none; }
-  @media (min-width: 1000px) {
-    .history-row { grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 1fr); gap: var(--space-8); }
+  .route-line { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }
+  .route-link { color: var(--color-gold); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size 0.35s ease; }
+  .route-link:is(:hover, :focus-visible) { background-size: 100% 2px; }
+  .route-link:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+  .route-stops { margin: 0; padding: 0 0 0 var(--space-6); list-style: none; display: grid; gap: var(--space-6); border-left: 1px solid var(--color-gold); }
+  .route-stops li { position: relative; display: grid; gap: 4px; }
+  /* The dot sits on the rule: 13px, centred on the 1px border. */
+  .stop-dot { position: absolute; left: calc(-1 * var(--space-6) - 7px); top: 0.5em; width: 13px; height: 13px; border-radius: 50%; background: var(--color-gold); }
+  .stop-dot--now { background: var(--color-tiger); }
+  .stop-year { font-family: var(--font-display); font-weight: 700; font-size: var(--step-h3); letter-spacing: 0.06em; }
+  .stop-what { font-size: var(--step-body); color: var(--fp-fg-muted); }
+  @media (min-width: 1024px) {
+    .route-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-9); }
   }
 </style>
 
 <script>
   import { bindReveals } from '@/lib/reveal';
-  // The history's entrance: each block rises in as it comes on screen, and the gold line draws down from each stop.
-  bindReveals('.route-history .fp-reveal');
+  bindReveals('.route .fp-reveal');
 </script>

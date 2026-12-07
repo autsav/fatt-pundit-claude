@@ -7,7 +7,6 @@ import heroVideo from '../../src/data/hero-video.json';
 import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
 import branches from '../../src/data/branches.json';
-import world from '../../src/data/world-route.json';
 import { chapters, truthText } from '../../src/data/story';
 
 const sohoMenu = readFileSync(new URL('../../dist/soho/menu/index.html', import.meta.url), 'utf8');
@@ -57,9 +56,10 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(html).not.toMatch(/home3d-root|<canvas\b|three\.module|webgl/i);
   });
 
-  it('gives every scene but the hero layers with a depth, and pins the stamps and the route', () => {
-    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
-    for (const id of ['stamps', 'route']) expect(scenes[id], id).toMatch(/class="[^"]*\bscene-track\b/);
+  it('gives every scene but the hero layers with a depth, and pins the stamps', () => {
+    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'route')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    expect(scenes.stamps).toMatch(/class="[^"]*\bscene-track\b/);
+    expect(scenes.route).not.toMatch(/\bscene-track\b/);
   });
 
   it('pins and moves only when the runtime allows it ([data-px]: not reduced motion, not paused)', () => {
@@ -67,13 +67,6 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(css).not.toMatch(/(^|[},])\s*\.scene-stage\s*\{[^}]*position:\s*sticky/);
     // The early switch (index.astro): reduced motion or Pause motion leave [data-px] off.
     expect(html).toMatch(/prefers-reduced-motion: reduce\)'\)\.matches && document\.documentElement\.dataset\.motion !== 'paused'\) document\.documentElement\.dataset\.px = ''/);
-  });
-
-  it('sails the ship along the Canton to Calcutta leg of world-route.json', () => {
-    expect(scenes.route).toContain(`d="${world.leg1}"`);
-    expect(scenes.route).toMatch(/\bdata-ship\b/);
-    expect(scenes.route).toMatch(/\bdata-route\b/);
-    expect(scenes.route).toMatch(/href="\/_astro\/world-land-top\.[^"]+"/);
   });
 });
 
@@ -227,7 +220,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|sticker|sheet--top|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(plate-mount|sticker|rooms-photo|book-paper)\b/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -266,13 +259,24 @@ describe('homepage content', () => {
     expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
     for (const m of scenes.stamps.match(/<div\b[^>]*class="[^"]*\bsticker\b[^"]*"[^>]*>/g) ?? []) expect(m).toContain('aria-hidden="true"');
     expect(scenes.stamps).toContain('href="/our-story/"');
+    // The route is four dates on a deep ground: title, the story.ts caption, a gold timeline; no map, ship or paintings.
     const r = text(scenes.route);
+    expect(scenes.route).toContain('surface-deep');
+    expect(text(outer(scenes.route, /<h2\b[^>]*>/)).trim()).toBe('Guangdong to Calcutta');
+    expect(outer(scenes.route, /<h2\b[^>]*>/)).not.toContain('fp-reveal');
     expect(r).toContain(caption('p03-at-sea'));
-    // The real history as four dated stops, each backed by a story.ts truth note, between the two paintings.
-    for (const t of ['1770s', 'Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', '1924', 'Nanking']) expect(r, t).toContain(t);
+    const ol = outer(scenes.route, /<ol\b[^>]*class="[^"]*\broute-stops\b[^"]*"[^>]*>/);
+    const lis = ol.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
+    expect(lis.length).toBe(4);
+    expect(lis.map((l) => text(l.match(/class="stop-year"[^>]*>([^<]*)</)![1]))).toEqual(['1770s', '1800s', 'Early 1900s', '1924']);
+    lis.forEach((l, i) => expect(l).toMatch(new RegExp(`class="[^"]*\\bfp-reveal\\b[^"]*"[^>]*style="--i:${i + 1}"`)));
+    expect(scenes.route.match(/stop-dot--now/g)?.length).toBe(1);
+    expect(lis[3]).toContain('stop-dot--now');
+    // Each stop is backed by a story.ts truth note.
+    for (const t of ['Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', 'Nanking']) expect(r, t).toContain(t);
     for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
-    expect(scenes.route.match(/<figure\b[^>]*class="[^"]*\bhistory-art\b/g)?.length ?? 0).toBe(2);
     expect(scenes.route).toMatch(/href="\/our-story\/"/);
+    expect(scenes.route).not.toMatch(/data-ship|data-route|history-art/);
   });
 
   it('ends on the big Book with groups', () => {
