@@ -337,9 +337,9 @@ describe('rooms: three strips', () => {
     });
   });
 
-  it('nests no link in a link, and keeps the token tiger decorative', () => {
+  it('nests no link in a link, and gives every strip its storefront art with alt text', () => {
     for (const s of strips) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
-    expect(strips[2]).toMatch(/<img\b(?=[^>]*\balt(?:="")?[\s>])(?=[^>]*aria-hidden="true")[^>]*token-tiger/);
+    for (const s of strips) expect(s).toMatch(/<img\b(?=[^>]*class="room-strip-photo")(?=[^>]*\balt="Illustration of [^"]+")[^>]*>/);
     expect(scenes.rooms).not.toContain('rooms-photo');
   });
 

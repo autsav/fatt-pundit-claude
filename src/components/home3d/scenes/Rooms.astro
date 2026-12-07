@@ -11,15 +11,15 @@ import ParallaxScene from '../ParallaxScene.astro';
 import { fullAddress, type Branch } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
 import { roomsIntro } from '@/lib/home3d/beats';
-import sohoFront from '@/assets/images/story/photos/soho-front-77-berwick-street.jpg';
-import cgRoom from '@/assets/images/covent-garden/gallery-05.jpg';
-import tokenTiger from '@/assets/images/brand/token-tiger.png';
+import sohoArt from '@/assets/images/rooms/art-soho.jpg';
+import cgArt from '@/assets/images/rooms/art-covent-garden.jpg';
+import dubaiArt from '@/assets/images/rooms/art-dubai.jpg';
 
 interface Props { rooms: Branch[]; dubai: Branch }
 const { rooms, dubai } = Astro.props;
 const photos: Record<string, { src: ImageMetadata; alt: string }> = {
-  soho: { src: sohoFront, alt: 'The Fatt Pundit front on Berwick Street in daylight' },
-  'covent-garden': { src: cgRoom, alt: 'A tiger in a turban painted on the brick wall above a dining table' },
+  soho: { src: sohoArt, alt: 'Illustration of the Fatt Pundit shopfront at 77 Berwick Street, Soho, on a rainy evening' },
+  'covent-garden': { src: cgArt, alt: 'Illustration of the red Fatt Pundit shopfront at 6 Maiden Lane, Covent Garden' },
 };
 const list = listCta(dubai);
 ---
@@ -45,9 +45,8 @@ const list = listCta(dubai);
       );
     })}
     <article class="room-strip room-strip--soon" id={`room-${dubai.id}`}>
-      <div class="room-strip-photo room-strip-ink">
-        <Image src={tokenTiger} alt="" aria-hidden="true" widths={[140, 280]} sizes="140px" loading="lazy" />
-      </div>
+      {/* Placeholder art until the real Dubai shopfront is photographed. */}
+      <Image class="room-strip-photo" src={dubaiArt} alt="Illustration of a Fatt Pundit shopfront with the Dubai skyline behind" widths={[600, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />
       <span class="room-vert" aria-hidden="true">{dubai.shortName}</span>
       <div class="room-plate">
         <h3 class="room-name"><a href={`/${dubai.id}/`}>{dubai.shortName}</a></h3>
@@ -65,9 +64,7 @@ const list = listCta(dubai);
   @media (min-width: 1024px) { .room-strips { min-height: 100svh; } }
   .room-strip { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--color-ink); }
   .room-strip + .room-strip { border-left: 1px solid var(--color-gold); }
-  .room-strip-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .room-strip-ink { display: grid; place-items: center; background: var(--color-ink); }
-  .room-strip-ink img { width: min(60%, 140px); height: auto; }
+  .room-strip-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
   /* The name set upright up the strip, on a solid chip so it never sits bare on the photo. */
   .room-vert { position: absolute; top: 0; left: 0; padding: var(--space-4) var(--space-2); background: var(--color-ink-deep); color: var(--color-gold); writing-mode: vertical-rl; white-space: nowrap; transform: rotate(180deg); font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: min(var(--step-display), 4.5svh); line-height: 1; }
   /* The plate: solid, always shown, never animated (DESIGN.md 4). */
