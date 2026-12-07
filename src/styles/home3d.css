@@ -24,11 +24,6 @@ html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bot
     background: var(--fp-bg);
     color: var(--fp-fg);
   }
-  .home-block--route {
-    color-scheme: dark;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
 
   /* The title style (p.21). */
   .home-display {

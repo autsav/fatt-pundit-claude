@@ -150,6 +150,7 @@
 
   .surface-paper,
   .home-block--cuisine,
+  .home-block--route,
   .fp-postcard {
     --fp-bg: var(--color-paper);
     --fp-fg: var(--color-ink);
@@ -215,7 +216,6 @@
   /* Night: the evening sections. Legacy dark containers keep their old focus-ring rule (lesson 55):
      tokens are set on surfaces, never on a control that happens to wear the colour. */
   .surface-night,
-  .home-block--route,
   :is(.ink, .bar, .foot, .bg-ink, .tonight, .rail, .arrival, [data-dock], .room-lightbox, .room-strip, .gallery-sec):not(a, button, input, label) {
     --fp-bg: var(--color-ink);
     --fp-fg: var(--color-sand);
