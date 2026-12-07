@@ -1,18 +1,19 @@
 ---
 /**
- * Scene 3, the route (design canvas "C · Stacked paper", 2026-12-06): pinned, full screen, on paper. The brand land map
- * (world-land-paper.svg, the same 1295x1320 space as src/data/world-route.json), framed on the Canton-to-Calcutta leg,
- * lies tilted like a cut-paper relief: three stacked sheets (a soft shadow, a sand sheet, the cream land with the
- * route), each on its own depth, so as the visitor scrolls they settle into one stack while the line draws behind the
- * ship. Static layout (reduced motion, Pause motion) = the end state: the stack settled, the leg drawn, the ship at
- * Calcutta. Then the real history (story.ts truth notes) beside period paintings of both cities, and one way on.
+ * Scene 3, the route (design canvas "A · Crisp raised relief", 2026-12-07): pinned, full screen, on paper. The brand
+ * land map (world-land-top.svg, the same 1295x1320 space as src/data/world-route.json), framed on the Canton-to-Calcutta
+ * leg in a gold-edged card, stands as a raised relief: a solid sand edge (world-land-edge.svg, stacked a few pixels
+ * deep) under a sharp cream top with an ink coast. No blur, no mask, no 3D rotation, so it stays crisp. As the visitor
+ * scrolls the land lifts off its edge while the line draws behind the ship. Static layout (reduced motion, Pause
+ * motion) = the end state: the land raised, the leg drawn, the ship at Calcutta. Then the real history (story.ts truth notes) beside period paintings of both cities, and one way on.
  */
 import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import { chapters, truthText, type Panel } from '@/data/story';
 import world from '@/data/world-route.json';
 // The brand land map's coastline with fine engraving strokes (derived from brand/world-land.svg, same path).
-import landUrl from '@/assets/images/home3d/world-land-paper.svg?url';
+import landUrl from '@/assets/images/home3d/world-land-top.svg?url';
+import edgeUrl from '@/assets/images/home3d/world-land-edge.svg?url';
 import shipArt from '@/assets/images/brand/ship.png';
 // Public domain (Wikimedia Commons): Thomas Daniell's Canton River (1780, CC0) and Calcutta (c. 1810).
 import cantonArt from '@/assets/images/home3d/canton-daniell.jpg';
@@ -41,27 +42,24 @@ const [cx, cy] = world.points.canton;
       </div>
     </div>
     <div class="route-map" aria-hidden="true">
-      {/* Three sheets of the same land, stacked and tilted. Each moves on its own depth (parallax-runtime.ts), so the
-          stack assembles as the visitor scrolls; the top sheet carries the route, the pins, the names and the ship. */}
-      <div class="map-tilt">
-        <svg class="sheet sheet--shadow" viewBox={VB} focusable="false" data-depth="0.25" data-travel="-3">
+      {/* A raised relief in a card: the edge sheets stay put; the top and the route lift off them as the visitor
+          scrolls (parallax-runtime.ts, rest = the raised end state). */}
+      <div class="map-card">
+        <svg class="sheet sheet--edge" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
+        <svg class="sheet sheet--edge sheet--edge2" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
+        <svg class="sheet sheet--edge sheet--edge3" viewBox={VB} focusable="false"><image href={edgeUrl} width={world.w} height={world.h} /></svg>
+        <svg class="sheet sheet--top" viewBox={VB} focusable="false" data-depth="1" data-travel="-1.2">
           <image href={landUrl} width={world.w} height={world.h} />
         </svg>
-        <svg class="sheet sheet--sand" viewBox={VB} focusable="false" data-depth="0.5" data-travel="-6">
-          <image href={landUrl} width={world.w} height={world.h} />
-        </svg>
-        <svg class="sheet sheet--top" viewBox={VB} focusable="false" data-depth="1" data-travel="-10">
-          <image href={landUrl} width={world.w} height={world.h} />
-        </svg>
-        <svg class="sheet sheet--route" viewBox={VB} focusable="false" data-depth="1" data-travel="-10">
+        <svg class="sheet sheet--top sheet--route" viewBox={VB} focusable="false" data-depth="1" data-travel="-1.2">
           <path class="route-dots" d={world.leg1} />
           <path class="route-drawn" d={world.leg1} pathLength="1" data-route />
-          <circle class="route-pin route-pin--from" cx={cx} cy={cy} r="3.2" />
-          <circle class="route-pin" cx={kx} cy={ky} r="3.2" />
+          <circle class="route-pin route-pin--from" cx={cx} cy={cy} r="4" />
+          <circle class="route-pin" cx={kx} cy={ky} r="4" />
           <text class="route-name" x={cx} y={cy - 14} text-anchor="middle">Guangdong</text>
           <text class="route-name" x={kx} y={ky - 14} text-anchor="middle">Calcutta</text>
           <g data-ship transform={`translate(${kx} ${ky})`}>
-            <image href={ship.src} x="-11" y="-20" width="22" height="21" />
+            <image href={ship.src} x="-13" y="-24" width="26" height="25" />
           </g>
         </svg>
       </div>
@@ -106,17 +104,20 @@ const [cx, cy] = world.points.canton;
   .route-head { flex: none; background: var(--color-sand); padding-block: var(--space-5) var(--space-4); }
   .route-title { margin: 0; }
   .route-line { margin: var(--space-2) 0 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: var(--step-spoken); }
-  /* The map: a cut-paper relief on a warm ground, tilted back so it reads in depth. */
-  .route-map { position: relative; flex: 1 1 auto; min-height: 22rem; overflow: clip; display: grid; place-items: center; perspective: 1400px; background: #ece1d0; }
-  .map-tilt { position: relative; width: min(82%, 46rem, calc((100% - 4rem) * 1.13)); aspect-ratio: 340 / 300; max-height: 92%; transform: rotateX(24deg) rotateZ(-4deg); transform-style: preserve-3d; }
+  /* The map: a crisp raised relief on a framed card. Depth comes from solid stacked layers, never blur or 3D rotation. */
+  .route-map { position: relative; flex: 1 1 auto; min-height: 22rem; overflow: clip; display: grid; place-items: center; background: #ece1d0; }
+  .map-card {
+    position: relative; width: min(88%, 48rem, calc((100% - 3rem) * 1.13)); aspect-ratio: 340 / 300; max-height: 90%; overflow: hidden;
+    background: #e2d3bd; border: 1px solid var(--color-gold); box-shadow: 0 30px 60px -30px rgb(44 41 37 / 0.35);
+  }
   .sheet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-  /* The land fades out towards the frame, so no sheet shows a hard cut edge; the route layer above stays crisp. */
-  .sheet:not(.sheet--route) { mask-image: radial-gradient(ellipse 58% 56% at 50% 52%, #000 50%, transparent 100%); }
+  /* The land's edge: the same shape in solid sand, stepped down; the top sits raised above it. */
+  .sheet--edge { translate: 0 2px; }
+  .sheet--edge2 { translate: 0 5px; }
+  .sheet--edge3 { translate: 0 8px; }
+  .sheet--top { translate: 0 -2px; }
   .sheet--route { overflow: visible; }
-  /* The sheets beneath: a soft shadow and a darker sand sheet, offset down so the top one stands on them. */
-  .sheet--shadow { translate: 10px 22px; opacity: 0.12; filter: brightness(0) blur(4px); }
-  .sheet--sand { translate: 4px 10px; filter: brightness(0.88) sepia(0.15); }
-  :global(html[data-px]) .route-map .sheet { will-change: transform; }
+  :global(html[data-px]) .route-map .sheet--top { will-change: transform; }
   /* Wide windows: heading beside the map, so the map's box is near the leg's own shape and the route fills it
      (full width, it shrank to a corner of a whole Indian Ocean). The title steps down to fit its column. */
   @media (min-width: 1100px) {
@@ -127,11 +128,11 @@ const [cx, cy] = world.points.canton;
     .route-map { border-left: 1px solid var(--color-gold); }
   }
   /* Fine lines: a faint gold dotted course under the tiger line that draws behind the ship. */
-  .route-dots { fill: none; stroke: var(--color-gold); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
-  .route-drawn { fill: none; stroke: var(--color-tiger); stroke-width: 1.8; stroke-linecap: round; }
+  .route-dots { fill: none; stroke: var(--color-gold); stroke-width: 1.2; stroke-dasharray: 1.5 3; stroke-linecap: round; }
+  .route-drawn { fill: none; stroke: var(--color-tiger); stroke-width: 2.4; stroke-linecap: round; }
   .route-pin { fill: var(--color-ink); }
-  .route-pin--from { fill: var(--color-paper-light); stroke: var(--color-ink); stroke-width: 1.2; }
-  .route-name { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; fill: var(--color-ink); stroke: #ece1d0; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+  .route-pin--from { fill: var(--color-paper-light); stroke: var(--color-ink); stroke-width: 1.6; }
+  .route-name { font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; fill: var(--color-ink); stroke: var(--color-paper-light); stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
 
   .route-story { display: grid; gap: var(--space-8); padding-block: var(--space-9); }
   .route-who { display: grid; gap: var(--space-5); align-items: center; }
