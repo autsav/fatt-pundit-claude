@@ -238,6 +238,21 @@ describe('homepage content', () => {
     expect(unescape(scenes.rooms)).toContain(listCta({ id: 'dubai', shortName: 'Dubai' }).href);
   });
 
+  it('stamps use the greaseproof wrap: tiled ground, square labels, one counter tag', () => {
+    const st = scenes.stamps;
+    const wrap = outer(st, /<div\b[^>]*class="[^"]*\bstamps-wrap\b[^"]*"[^>]*>/);
+    expect(wrap).toContain('aria-hidden="true"');
+    expect(wrap).toContain('data-depth="0.2"');
+    expect(wrap).toMatch(/data-cap=(""|'')/);
+    expect(wrap).toContain('--tile:url(');
+    expect(st.match(/\bdata-counter\b/g)?.length ?? 0).toBe(1);
+    expect(outer(st, /<div\b[^>]*class="[^"]*\bsticker--r\b[^"]*"[^>]*>/)).toContain('data-counter');
+    // The logo stamps are never rotated; every text plate has a paper surface, never the bare tile.
+    const rule = (sel: string) => [...css.replace(/\[data-astro-cid-\w+\]/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel)).map((m) => m[2]).join(';');
+    expect(rule('.plate-mount')).not.toMatch(/(^|;)\s*(rotate|transform|scale)\s*:/);
+    for (const sel of ['.plate-words', '.stamps-title', '.stamps-more a']) expect(rule(sel), sel).toMatch(/background:\s*var\(--color-paper(-light)?\)/);
+  });
+
   it('says what the name really means (stamps), the real history after the route', () => {
     // The restaurant's own explanation (fattpundit.co.uk, About), not the illustrated tale's captions.
     const st = text(scenes.stamps);

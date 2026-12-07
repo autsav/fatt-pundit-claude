@@ -1,6 +1,6 @@
 ---
 /**
- * Scene 2, "One name, two worlds" (design canvas direction B, 2026-12-06): pinned, on the deep ground. What the name
+ * Scene 2, "One name, two worlds" (design canvas direction C, "The wrap", 2026-12-07): pinned; greaseproof-gold paper covers the scene and every word sits on a paper plate. What the name
  * really means, as the restaurant itself tells it (fattpundit.co.uk, About): 'Fatt' is a common Chinese surname,
  * 'Pundit' the Indian word for a scholar (Hindi paṇḍit, from Sanskrit paṇḍita: Etymonline, Dictionary.com).
  * Each postage stamp (approved logo artwork: never rotated, cropped or laid on imagery, so never on each other) sits on
@@ -10,15 +10,18 @@
  * and glide apart (phones: in from the window's edges); each name and meaning rises in; the stickers drop in last,
  * like labels slapped on. Static layout (reduced motion, Pause motion, no JS) = the end state.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import indian from '@/assets/images/brand/logo-stamp-distressed-left.png';
+import paper from '@/assets/images/brand/greaseproof-gold.png';
 import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
+const tile = await getImage({ src: paper, width: 300, format: 'webp' });
 ---
 <ParallaxScene id="stamps" pin={240}>
+  <div slot="art" class="stamps-wrap" aria-hidden="true" data-depth="0.2" data-cap="" style={`--tile:url(${tile.src})`}></div>
   <div class="stamps wrap">
-    <h2 id="stamps-title" class="home-display home-display--title stamps-title">One name, two worlds</h2>
-    <figure class="plate plate--l">
+    <h2 id="stamps-title" class="home-display home-display--title stamps-title surface-paper-light">One name, two worlds</h2>
+    <figure class="plate plate--l surface-paper-light">
       <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
         <Image src={chinese} alt="Fatt’s stamp: a tiger in a Chinese crown" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
@@ -35,11 +38,11 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
         <span class="plate-line">A common Chinese surname.</span>
       </figcaption>
     </figure>
-    <figure class="plate plate--r">
+    <figure class="plate plate--r surface-paper-light">
       <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
         <Image src={indian} alt="Pundit’s stamp: a tiger in a turban" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
-      <div class="sticker sticker--r" aria-hidden="true" data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
+      <div class="sticker sticker--r" aria-hidden="true" data-counter data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
         <div class="oval">
           <span class="tag-small">Howrah Jn.</span>
           <span class="tag-big">Calcutta</span>
@@ -51,7 +54,7 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
         <span class="plate-line">Hindi <i lang="hi-Latn">paṇḍit</i>, from Sanskrit <i lang="sa-Latn">paṇḍita</i>: a learned man, a scholar.</span>
       </figcaption>
     </figure>
-    <p class="stamps-more"><a class="fp-link" href="/our-story/">Read the tale</a></p>
+    <p class="stamps-more"><a class="fp-link surface-paper-light" href="/our-story/">Read the tale</a></p>
   </div>
 </ParallaxScene>
 
@@ -61,17 +64,20 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
     display: grid; justify-items: center; align-content: center; gap: var(--space-7) var(--space-4); padding-block: var(--space-8);
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'head head' 'l r' 'more more';
   }
-  .stamps-title { grid-area: head; text-align: center; color: var(--fp-fg); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); letter-spacing: 0.1em; }
-  .plate { position: relative; margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-5); width: 100%; max-width: 32rem; }
+  .stamps-wrap { position: absolute; inset: -40px; background: var(--tile) 0 0 / 150px repeat; }
+  :global(html[data-px]) .stamps-wrap { will-change: transform; }
+  .stamps-title { grid-area: head; text-align: center; color: var(--fp-fg); background: var(--color-paper-light); padding: var(--space-3) var(--space-5); box-shadow: var(--lift-2); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); letter-spacing: 0.1em; }
+  .plate { position: relative; margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-5); width: 100%; max-width: 32rem; padding: var(--space-5); background: var(--color-paper-light); box-shadow: var(--lift-2); }
   .plate--l { grid-area: l; }
   .plate--r { grid-area: r; }
-  .plate-mount { width: min(30vw, 12.5rem, 26svh); padding: clamp(8px, 1.6vw, var(--space-4)); background: var(--color-paper); box-shadow: 0 20px 50px rgb(0 0 0 / 0.5); }
+  .plate-mount { width: min(30vw, 12.5rem, 26svh); padding: clamp(8px, 1.6vw, var(--space-4)); background: var(--color-paper); }
   .plate-mount :global(img) { display: block; width: 100%; height: auto; }
   :global(html[data-px]) :is(.plate-mount, .plate-words, .sticker) { will-change: transform, opacity; }
-  .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; max-width: 22rem; }
+  .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; max-width: 22rem; background: var(--color-paper-light); }
   .plate-no { font-size: var(--step-small); letter-spacing: 0.32em; text-transform: uppercase; color: var(--fp-label); }
   .plate-line { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem); line-height: 1.45; color: var(--fp-fg); }
   .plate-line i { font-style: normal; }
+  .stamps-more a { display: inline-block; padding: var(--space-3) var(--space-5); background: var(--color-paper-light); box-shadow: var(--lift-2); }
   .stamps-more { grid-area: more; margin: 0; text-align: center; letter-spacing: 0.14em; text-transform: uppercase; font-size: var(--step-small); }
 
   /* The stickers: the outer element moves with the scroll (the runtime owns its transform), the inner one keeps the tilt. */
