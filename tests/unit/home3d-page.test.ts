@@ -250,7 +250,10 @@ describe('homepage content', () => {
     expect(scenes.stamps).toContain('href="/our-story/"');
     const r = text(scenes.route);
     expect(r).toContain(caption('p03-at-sea'));
-    for (const id of ['canton', 'tangra', 'something-new']) expect(r, id).toContain(truthText(chapters.find((c) => c.id === id)!));
+    // The real history as four dated stops, each backed by a story.ts truth note, between the two paintings.
+    for (const t of ['1770s', 'Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', '1924', 'Nanking']) expect(r, t).toContain(t);
+    for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
+    expect(scenes.route.match(/<figure\b[^>]*class="[^"]*\bhistory-art\b/g)?.length ?? 0).toBe(2);
     expect(scenes.route).toMatch(/href="\/our-story\/"/);
   });
 
