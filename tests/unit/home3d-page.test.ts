@@ -73,7 +73,7 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(scenes.route).toContain(`d="${world.leg1}"`);
     expect(scenes.route).toMatch(/\bdata-ship\b/);
     expect(scenes.route).toMatch(/\bdata-route\b/);
-    expect(scenes.route).toMatch(/href="\/_astro\/world-land-paper\.[^"]+"/);
+    expect(scenes.route).toMatch(/href="\/_astro\/world-land-top\.[^"]+"/);
   });
 });
 
@@ -227,7 +227,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|sticker|sheet|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(plate-mount|sticker|sheet--top|rooms-photo|book-paper)\b|\.route-map/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
