@@ -57,7 +57,7 @@ describe('homepage scenes (dist/index.html)', () => {
   });
 
   it('gives every scene but the hero layers with a depth, and pins the stamps', () => {
-    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'route')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'route' && x !== 'rooms')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
     expect(scenes.stamps).toMatch(/class="[^"]*\bscene-track\b/);
     expect(scenes.route).not.toMatch(/\bscene-track\b/);
   });
@@ -142,7 +142,7 @@ describe('hero: video and band', () => {
     expect(hero).not.toContain('data-essentials');
     for (const b of rooms) {
       expect(band, b.id).toContain(`href="#room-${b.id}"`);
-      expect(html, b.id).toMatch(new RegExp(`<li\\b[^>]*\\bid="room-${b.id}"`));
+      expect(html, b.id).toMatch(new RegExp(`<(li|article)\\b[^>]*\\bid="room-${b.id}"`));
     }
   });
 
@@ -220,7 +220,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|sticker|rooms-photo|book-paper)\b/.test(r));
+    const home = rules.filter((r) => /\.(plate-mount|sticker|book-paper)\b/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -295,5 +295,54 @@ describe('homepage content', () => {
 
   it('keeps focused links clear of the floating Book', () => {
     expect(css).toMatch(/scroll-padding-bottom/);
+  });
+});
+
+describe('rooms: three strips', () => {
+  const strips = [...scenes.rooms.matchAll(/<article\b[^>]*\bclass="room-strip\b[^"]*"[^>]*>/g)].map((m) => outer(scenes.rooms, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
+  const flat = css.replace(/\[data-astro-cid-\w+\]/g, '');
+  const rulesFor = (sel: string) => [...flat.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel));
+
+  it('has exactly three strips, soho, covent-garden, dubai, each with a plate holding name, address, status and booking', () => {
+    expect(strips).toHaveLength(3);
+    expect(strips.map((s) => s.match(/\bid="room-([\w-]+)"/)?.[1])).toEqual(['soho', 'covent-garden', 'dubai']);
+    const list = listCta({ id: 'dubai', shortName: 'Dubai' });
+    strips.forEach((s, i) => {
+      const b = i < 2 ? rooms[i] : dubai;
+      const plate = outer(s, /<div\b[^>]*class="[^"]*\broom-plate\b[^"]*"[^>]*>/);
+      expect(plate, b.id).not.toBe('');
+      const t = text(plate);
+      expect(t.toLowerCase(), b.id).toContain(b.shortName.toLowerCase());
+      expect(plate, b.id).toMatch(new RegExp(`<h3\\b[^>]*>\\s*<a\\b[^>]*href="/${b.id}/"`));
+      if (i < 2) {
+        expect(t, b.id).toContain(b.address.street);
+        expect(plate.match(/data-open-now\b/g)?.length, b.id).toBe(1);
+        expect(plate.match(new RegExp(`<a\\b[^>]*data-book="${b.id}"`, 'g'))?.length, b.id).toBe(1);
+        expect(t, b.id).toContain(`Book ${b.shortName}`);
+      } else {
+        expect(t).toContain(list.label);
+        expect(t).toContain('Opening soon');
+      }
+    });
+  });
+
+  it('nests no link in a link, and keeps the token tiger decorative', () => {
+    for (const s of strips) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
+    expect(strips[2]).toMatch(/<img\b(?=[^>]*\balt(?:="")?[\s>])(?=[^>]*aria-hidden="true")[^>]*token-tiger/);
+    expect(scenes.rooms).not.toContain('rooms-photo');
+  });
+
+  it('widens a strip on hover and focus-within, but never animates the plate', () => {
+    for (const s of [':hover', ':focus-within']) expect(rulesFor(`.room-strip${s}`).some((m) => /flex-grow/.test(m[2])), s).toBe(true);
+    for (const m of rulesFor('.room-plate')) expect(m[2], m[1]).not.toMatch(/(^|;)\s*(opacity|transform|transition|translate|scale)\b/);
+  });
+
+  it('transitions flex-grow only when motion is allowed', () => {
+    expect(flat).toMatch(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^{}]*\{[^}]*transition:[^}]*flex-grow/);
+    expect(flat.replace(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^}]*\})*\}/g, '')).not.toMatch(/\.room-strip[^{]*\{[^}]*transition/);
+  });
+
+  it('stacks the strips as bands on phones', () => {
+    expect(flat).toMatch(/@media[^{]*(max-width:\s*639(\.98)?px|width\s*<=?\s*639(\.98)?px|width\s*<\s*640px)[^{]*\{[^@]*\.room-strips[^{]*\{[^}]*flex-direction:\s*column/);
   });
 });
