@@ -342,6 +342,10 @@ describe('rooms: three strips', () => {
     expect(flat.replace(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^}]*\})*\}/g, '')).not.toMatch(/\.room-strip[^{]*\{[^}]*transition/);
   });
 
+  it('keeps each vertical name on one line', () => {
+    expect(rulesFor('.room-vert').some((m) => /white-space:\s*nowrap/.test(m[2]))).toBe(true);
+  });
+
   it('stacks the strips as bands on phones', () => {
     expect(flat).toMatch(/@media[^{]*(max-width:\s*639(\.98)?px|width\s*<=?\s*639(\.98)?px|width\s*<\s*640px)[^{]*\{[^@]*\.room-strips[^{]*\{[^}]*flex-direction:\s*column/);
   });

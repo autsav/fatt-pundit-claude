@@ -69,7 +69,7 @@ const list = listCta(dubai);
   .room-strip-ink { display: grid; place-items: center; background: var(--color-ink); }
   .room-strip-ink img { width: min(60%, 140px); height: auto; }
   /* The name set upright up the strip, on a solid chip so it never sits bare on the photo. */
-  .room-vert { position: absolute; top: 0; left: 0; padding: var(--space-4) var(--space-2); background: var(--color-ink-deep); color: var(--color-gold); writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: var(--step-display); line-height: 1; }
+  .room-vert { position: absolute; top: 0; left: 0; padding: var(--space-4) var(--space-2); background: var(--color-ink-deep); color: var(--color-gold); writing-mode: vertical-rl; white-space: nowrap; transform: rotate(180deg); font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: min(var(--step-display), 4.5svh); line-height: 1; }
   /* The plate: solid, always shown, never animated (DESIGN.md 4). */
   .room-plate { position: relative; display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); background: var(--color-ink-deep); color: var(--color-paper); overflow-wrap: anywhere; }
   .room-plate p { margin: 0; }
