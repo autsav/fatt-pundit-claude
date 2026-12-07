@@ -204,6 +204,13 @@ describe('homepage content', () => {
     expect(css).toMatch(/html\[data-motion=["']?paused["']?\][^{]*\.reel[^{]*img[^{]*\{[^}]*animation:\s*none/);
   });
 
+  it('no scene has more than 8 moving layers or more than one counter', () => {
+    for (const [id, h] of Object.entries(scenes)) {
+      expect(h.match(/\bdata-depth=/g)?.length ?? 0, id).toBeLessThanOrEqual(8);
+      expect(h.match(/\bdata-counter\b/g)?.length ?? 0, id).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('has none of the old scenes', () => {
     expect(html).not.toMatch(/data-doors|data-sweet|class="hero rain"|data-beat=/);
   });
