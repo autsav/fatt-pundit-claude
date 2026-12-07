@@ -7,12 +7,15 @@
 import { getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
 import { preTheatreText, type Branch } from '@/lib/site-data';
+import { approvedFaq } from '@/lib/home3d/beats';
+import faq from '@/data/faq.json';
 import paper from '@/assets/images/brand/greaseproof-orange.png';
 
 interface Props { rooms: Branch[]; groupNote: string }
 const { rooms, groupNote } = Astro.props;
 const tile = await getImage({ src: paper, width: 300, format: 'webp' });
 const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preTheatreText(b) ? [{ b, when: preTheatreText(b) }] : []));
+const faqs = approvedFaq(faq);
 ---
 <ParallaxScene id="book" titleId="book-title-home">
   <div slot="art" class="book-paper" style={`--tile:url(${tile.src})`} aria-hidden="true" data-depth="1" data-travel="16"></div>
@@ -21,6 +24,11 @@ const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preT
       <h2 id="book-title-home" class="home-display home-display--title">Your table</h2>
       <p class="book-cta" data-fab-hide><a class="fp-btn fp-btn--primary book-big" href="/book/" data-book="">Book a table</a></p>
       <p class="scene-text">{groupNote}. <a class="fp-link" href="/groups/">Plan a group</a></p>
+      {faqs.length > 0 && (
+        <dl class="book-faq">
+          {faqs.map(({ q, a }) => (<><dt>{q}</dt><dd>{a}</dd></>))}
+        </dl>
+      )}
       {preTheatre.length > 0 && (
         <ul class="book-pre">
           {preTheatre.map(({ b, when }) => (
@@ -42,5 +50,6 @@ const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preT
   .book-card h2 { margin: 0; }
   .book-cta { margin: var(--space-6) 0; }
   .book-big { min-height: 64px; padding-inline: var(--space-7); font-size: 1.25rem; letter-spacing: normal; }
+  .book-faq { margin: var(--space-5) 0 0; }
   .book-pre { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
 </style>

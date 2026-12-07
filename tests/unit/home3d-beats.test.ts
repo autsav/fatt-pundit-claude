@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import branchesJson from '../../src/data/branches.json';
 import dishesJson from '../../src/data/dishes.json';
 import heroVideo from '../../src/data/hero-video.json';
-import { getHomeBeats, heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
+import { approvedFaq, getHomeBeats, heroLine, heroVideoLabel, roomsIntro } from '../../src/lib/home3d/beats';
 
 // Real data, same lookup semantics as site-data (astro:content cannot run under vitest).
 const load = {
@@ -42,5 +42,13 @@ describe('home3d beats', () => {
       else expect(c.label, c.id).toBeTruthy();
     }
     expect(() => heroVideoLabel({ clips: [], edit: { order: ['99-new'] } }, name)).toThrow(/99-new/);
+  });
+  it('keeps only FAQ entries the client approved', () => {
+    const picked = approvedFaq([
+      { q: 'a', a: 'b', approved: false },
+      { q: 'c', a: 'd', approved: true },
+    ]);
+    expect(picked).toEqual([{ q: 'c', a: 'd', approved: true }]);
+    expect(approvedFaq([])).toEqual([]);
   });
 });

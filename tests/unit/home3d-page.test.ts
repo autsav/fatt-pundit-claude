@@ -286,6 +286,9 @@ describe('homepage content', () => {
     expect(scenes.book).toMatch(/<a\b(?=[^>]*\bdata-book=""\s*)[^>]*>\s*Book a table/);
     expect(scenes.book).toContain('href="/groups/"');
   });
+  it('book renders only approved FAQ entries (none approved yet, so no list)', () => {
+    expect(scenes.book).not.toContain('book-faq');
+  });
 
   it('skips to the band (today and Book) and has no Index dialog', () => {
     expect(html).toMatch(/<a\b(?=[^>]*class="skip")(?=[^>]*href="#today")[^>]*>/);
