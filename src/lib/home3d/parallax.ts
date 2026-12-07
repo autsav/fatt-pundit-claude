@@ -7,19 +7,32 @@
  * `fade` = data-fade="in,out": fully shown from `in` to `out`, fading over FADE_SPAN before and after.
  */
 export type Axis = 'x' | 'y';
-export type LayerOpts = { axis?: Axis; rest?: number; fade?: readonly [number, number]; zoom?: number };
+export type LayerOpts = { axis?: Axis; rest?: number; fade?: readonly [number, number]; zoom?: number; cap?: number };
 export type Offset = { x: number; y: number; scale: number; opacity: number };
 
 export const FADE_SPAN = 0.15;
 const clamp01 = (n: number) => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
 
 export function layerOffset(progress: number, depth: number, travel: number, opts: LayerOpts = {}): Offset {
-  const { axis = 'y', rest = 0, fade, zoom = 0 } = opts;
+  const { axis = 'y', rest = 0, fade, zoom = 0, cap } = opts;
   const p = clamp01(progress);
   const d = depth * (p - rest);
-  const shift = d * travel || 0; // || 0: no -0
+  const raw = d * travel;
+  const shift = (cap === undefined ? raw : Math.max(-cap, Math.min(cap, raw))) || 0; // || 0: no -0
   const opacity = fade ? Math.min(clamp01((p - fade[0]) / FADE_SPAN + 1), clamp01(1 - (p - fade[1]) / FADE_SPAN)) : 1;
   return { x: axis === 'x' ? shift : 0, y: axis === 'y' ? shift : 0, scale: 1 + d * zoom || 1, opacity };
+}
+
+/** data-cap (px) → the layer's travel cap; undefined attribute = no cap, "" or junk = 40 (30 narrow), narrow never above 30. */
+export function capFor(attr: string | undefined, narrow: boolean): number | undefined {
+  if (attr === undefined) return undefined;
+  const n = attr.trim() !== '' && Number.isFinite(+attr) ? +attr : 40;
+  return narrow ? Math.min(n, 30) : n;
+}
+
+/** data-counter: drift against the scroll (negated depth); still on phones. */
+export function depthFor(depth: number, counter: boolean, narrow: boolean): number {
+  return counter ? (narrow ? 0 : -Math.abs(depth)) : depth;
 }
 
 /** data-fade="in,out" → [in, out], or undefined when missing or malformed. */
