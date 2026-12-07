@@ -73,7 +73,7 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(scenes.route).toContain(`d="${world.leg1}"`);
     expect(scenes.route).toMatch(/\bdata-ship\b/);
     expect(scenes.route).toMatch(/\bdata-route\b/);
-    expect(scenes.route).toMatch(/href="\/_astro\/world-land-fine\.[^"]+"/);
+    expect(scenes.route).toMatch(/href="\/_astro\/world-land-paper\.[^"]+"/);
   });
 });
 
@@ -227,7 +227,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(plate-mount|sticker|sheet|rooms-photo|book-paper)\b|\.route-map/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -238,11 +238,15 @@ describe('homepage content', () => {
     expect(unescape(scenes.rooms)).toContain(listCta({ id: 'dubai', shortName: 'Dubai' }).href);
   });
 
-  it('tells Fatt and Pundit from the story captions (stamps), the real history after the route', () => {
-    expect(text(scenes.stamps)).toContain(caption('p01-harbour'));
-    expect(text(scenes.stamps)).toContain(caption('p05-first-taste'));
-    // Museum plates: each stamp is a figure with its own words, and the scene leads on to the full tale.
+  it('says what the name really means (stamps), the real history after the route', () => {
+    // The restaurant's own explanation (fattpundit.co.uk, About), not the illustrated tale's captions.
+    const st = text(scenes.stamps);
+    expect(st).toContain('A common Chinese surname');
+    expect(st).toContain('a learned man, a scholar');
+    expect(st).not.toContain(caption('p01-harbour'));
+    // Each stamp is a figure with its own words; the stickers are decoration; the scene leads on to the full tale.
     expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
+    for (const m of scenes.stamps.match(/<div\b[^>]*class="[^"]*\bsticker\b[^"]*"[^>]*>/g) ?? []) expect(m).toContain('aria-hidden="true"');
     expect(scenes.stamps).toContain('href="/our-story/"');
     const r = text(scenes.route);
     expect(r).toContain(caption('p03-at-sea'));
