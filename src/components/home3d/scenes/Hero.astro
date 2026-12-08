@@ -169,9 +169,9 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   }
   .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* "Cinema title card" (H1, 2026-12-08): a deeper, even ink scrim over the whole film, a touch heavier at the head
-     (for the header) and the foot (for the toggle), so the title reads like an opening card. */
-  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(26 23 20 / 0.68), rgb(26 23 20 / 0.55) 22%, rgb(26 23 20 / 0.55) 78%, rgb(26 23 20 / 0.68)); }
+  /* Main's scrim, restored (client, 2026-12-08: the film looked dimmed): heaviest behind the centred title (and at
+     the foot, for the toggle), lighter at the edges so the food shows. */
+  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 50% 52%, rgb(13 11 9 / 0.5), rgb(13 11 9 / 0.18)), linear-gradient(to bottom, rgb(13 11 9 / 0.25), transparent 22%, transparent 78%, rgb(13 11 9 / 0.3)); }
   /* A cinema poster: namemark, line and the two actions centred on the film, clear of the header and the toggle. */
   .hero-over { position: absolute; z-index: 1; inset: var(--home-bar, 4.5rem) 0 0; display: grid; place-items: center; padding-block: var(--space-4) calc(48px + var(--space-6)); color: var(--color-paper-light); }
   .hero-title { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
