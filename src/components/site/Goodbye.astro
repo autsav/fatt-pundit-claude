@@ -1,47 +1,34 @@
 ---
-import { stampSrc } from '@/lib/stamp';
 /**
- * Scene 9: goodbye. The black bill holder from the brand guidelines (p.38–39): linen, a gold-foil
- * stamp, "Thank you!" in gold. When it comes into view it opens and a receipt prints the opening hours.
- * Calm mode: already open, receipt in place. No JS: same, nothing hidden.
+ * Scene 9: goodbye, "Bill on the plate" (client pick G1, 2026-12-08). The receipt rests on a round ink plate
+ * with a gold rim under a soft gold glow. When the plate comes into view the receipt slides up onto it.
+ * Calm mode (reduced motion): already in place. No JS: same, nothing hidden.
  */
 import type { Branch } from '@/lib/site-data';
+import { Image } from 'astro:assets';
 import Namemark from './Namemark.astro';
-import stampArt from '@/assets/images/brand/logo-stamp-distressed-left.png';
+import tigersArt from '@/assets/images/brand/token-tigers.png';
 
 interface Props {
   branches: Branch[];
 }
-const stamp = await stampSrc(stampArt, 300);
 const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 1];
 ---
 <div class="bill" data-bill>
-  <div class="bill-pocket">
-    <div class="receipt-slot" aria-hidden="true"></div>
-    <div class="receipt-clip">
-      <div class="receipt" aria-hidden="true">
-        <p class="r-c r-big"><Namemark /></p>
-        <p class="r-c">Hakka cooking from Tangra</p>
-        <p class="r-c r-date" data-receipt-date>&nbsp;</p>
-        <p class="r-rule" aria-hidden="true"></p>
-        <p class="r-row"><span>Table</span><span>For you</span></p>
-        <p class="r-row r-total"><span>Total</span><span>A good night</span></p>
-        <p class="r-rule" aria-hidden="true"></p>
-        <p class="r-c">Thank you for travelling with Fatt Pundit</p>
-        <svg class="r-bars" viewBox="0 0 90 18" preserveAspectRatio="none" aria-hidden="true">
-          {BARS.reduce<{ x: number; w: number }[]>((acc, w) => [...acc, { x: (acc.at(-1)?.x ?? -2) + (acc.at(-1)?.w ?? 0) + 1, w }], []).map((r) => <rect x={r.x} width={r.w} height="18" />)}
-        </svg>
-      </div>
-    </div>
-  </div>
-  <div class="bill-cover" aria-hidden="true">
-    <div class="bill-face bill-front">
-      <span class="foil foil-stamp" style={`-webkit-mask-image: url(${stamp}); mask-image: url(${stamp});`}></span>
-      <span class="foil-thanks">Thank you!</span>
-    </div>
-    <div class="bill-face bill-back">
-      <span class="lining">Hakka cooking from Tangra, Calcutta's Hakka Chinatown.</span>
-    </div>
+  <div class="plate" aria-hidden="true"></div>
+  <div class="receipt" aria-hidden="true">
+    <Image class="r-tigers" src={tigersArt} alt="" width={144} />
+    <p class="r-c r-big"><Namemark /></p>
+    <p class="r-c">Hakka cooking from Tangra</p>
+    <p class="r-c r-date" data-receipt-date>&nbsp;</p>
+    <p class="r-rule" aria-hidden="true"></p>
+    <p class="r-row"><span>Table</span><span>For you</span></p>
+    <p class="r-row r-total"><span>Total</span><span>A good night</span></p>
+    <p class="r-rule" aria-hidden="true"></p>
+    <p class="r-c">Thank you for travelling with Fatt Pundit</p>
+    <svg class="r-bars" viewBox="0 0 90 18" preserveAspectRatio="none" aria-hidden="true">
+      {BARS.reduce<{ x: number; w: number }[]>((acc, w) => [...acc, { x: (acc.at(-1)?.x ?? -2) + (acc.at(-1)?.w ?? 0) + 1, w }], []).map((r) => <rect x={r.x} width={r.w} height="18" />)}
+    </svg>
   </div>
 </div>
 
@@ -54,7 +41,7 @@ const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 
       bill.classList.add('is-open');
       continue;
     }
-    // Closed until it is on screen; then the cover swings open and the receipt prints.
+    // Hidden until the plate is on screen; then the receipt slides up onto it.
     bill.classList.add('is-closed');
     const io = new IntersectionObserver(
       ([e]) => {
@@ -69,43 +56,24 @@ const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 
 </script>
 
 <style>
-  /* Two panels side by side when open: the cover's inside (left) and the pocket with the receipt (right).
-     Closed, the cover sits over the pocket and the folder is centred. */
-  /* Two panels of --p must fit a 320px phone with its 16px gutters, or the page scrolls sideways. */
-  .bill { --p: clamp(min(160px, 50vw - 24px), 20vw, 240px); position: relative; width: calc(var(--p) * 2); margin-inline: auto; perspective: 1600px; transition: translate var(--dur-story) var(--curve-panel); }
-  .bill.is-closed { translate: calc(var(--p) * -0.5) 0; }
-  .bill-pocket { position: relative; margin-left: var(--p); width: var(--p); aspect-ratio: 4 / 5; max-height: 60svh; padding: 26px 12px 18px; border-radius: 3px; box-sizing: border-box;
-    background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px), #141210;
-    box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(203 160 82 / 0.25); }
-  /* The slot the receipt prints out of. */
-  .receipt-slot { position: absolute; left: 8px; right: 8px; top: 16px; height: 6px; border-radius: 3px; background: #000; box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.9), 0 1px 0 rgb(203 160 82 / 0.3); }
-  .receipt-clip { position: relative; clip-path: inset(0 -20px -100vh -20px); }
-  .receipt { --ink: #2c2925; text-align: left; background: #fbf8f2; color: var(--ink); padding: 12px 10px 18px; font-family: var(--font-label); font-size: 12.5px; line-height: 1.35; letter-spacing: var(--tracking-copy);
-    box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+  /* The plate: a round ink dish with a gold rim, a gold glow behind it; the receipt sits on it, centred. */
+  .bill { --plate: clamp(300px, 30vw, 400px); position: relative; display: grid; place-items: center; width: var(--plate); min-height: var(--plate); margin-inline: auto; isolation: isolate; }
+  .bill::before { content: ''; position: absolute; left: 50%; top: 50%; z-index: -2; width: 190%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgb(203 160 82 / 0.3), rgb(203 160 82 / 0) 60%); pointer-events: none; }
+  .plate { position: absolute; inset: 0; z-index: -1; border-radius: 50%; aspect-ratio: 1; align-self: center; background: radial-gradient(circle at 50% 40%, #34302b, var(--color-ink) 70%);
+    box-shadow: inset 0 0 0 10px var(--color-ink), inset 0 0 0 11px rgb(203 160 82 / 0.7), 0 30px 60px rgb(0 0 0 / 0.6); }
+  .receipt { --ink: #2c2925; width: clamp(230px, 74%, 250px); box-sizing: border-box; text-align: left; background: #fbf8f2; color: var(--ink); padding: 18px 16px 20px; font-family: var(--font-label); font-size: 12.5px; line-height: 1.4; letter-spacing: var(--tracking-copy);
+    box-shadow: 0 18px 30px rgb(0 0 0 / 0.45);
     -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) bottom / 10px 6px repeat-x;
     mask: linear-gradient(#000, #000) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) bottom / 10px 6px repeat-x; }
-  .bill.is-closed .receipt { translate: 0 -105%; }
-  /* Prints in steps, like a till, once the cover is on its way. */
-  .bill.is-open .receipt { translate: 0 0; transition: translate var(--dur-story-long) steps(12, end) var(--dur-panel); }
-  .receipt p, .receipt dl { margin: 0; }
+  .bill.is-closed .receipt { translate: 0 32px; opacity: 0; }
+  .bill.is-open .receipt { translate: 0 0; opacity: 1; transition: translate var(--dur-story) var(--curve-panel), opacity var(--dur-story) ease; }
+  .receipt p { margin: 0; }
+  .receipt :global(.r-tigers) { display: block; width: 64px; height: auto; margin: 0 auto 10px; }
   .r-c { text-align: center; }
   .r-big { font-size: 18px; line-height: 0; } /* the approved namemark (guidelines p.8), not typed */
   .r-date { margin-top: 4px !important; }
-  .r-rule { height: 0; margin: 8px 0 !important; border-top: 1.5px dashed var(--ink); }
+  .r-rule { height: 0; margin: 10px 0 !important; border-top: 1.5px dashed var(--ink); }
   .r-row { display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; }
   .r-total { font-weight: 700; }
-  .r-bars { display: block; width: 100%; height: 22px; margin-top: 10px; fill: var(--ink); }
-
-  /* The cover: front has the foil; turning it shows the lining. Hinge on its left edge. */
-  .bill-cover { position: absolute; top: 0; bottom: 0; left: var(--p); width: var(--p); transform-origin: 0 50%; transform-style: preserve-3d; transition: transform var(--dur-story) var(--curve-panel); }
-  .bill.is-open .bill-cover { transform: rotateY(-178deg); }
-  .bill-face { position: absolute; inset: 0; border-radius: 3px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px), #1b1916;
-    box-shadow: inset 0 0 0 1px rgb(203 160 82 / 0.2), 0 20px 40px rgb(0 0 0 / 0.45); }
-  .bill-back { transform: rotateY(180deg); background-color: #2a2621; }
-  .foil { background: linear-gradient(135deg, #8a6a2c 0%, #e9cf8f 30%, #b88e42 50%, #f3dca6 68%, #9a7735 100%); }
-  .foil-stamp { width: 62%; aspect-ratio: 0.764; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
-  .foil-thanks { font-family: var(--font-note); font-style: italic; font-size: clamp(18px, 2vw, 24px); background: linear-gradient(135deg, #b88e42, #f3dca6 50%, #a8803a); -webkit-background-clip: text; background-clip: text; color: transparent; rotate: -6deg; }
-  .lining { padding: 18px; text-align: center; font-family: var(--font-note); font-style: italic; font-size: 15px; color: var(--color-gold); }
-
+  .r-bars { display: block; width: 100%; height: 22px; margin-top: 12px; fill: var(--ink); }
 </style>

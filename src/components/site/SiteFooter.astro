@@ -21,11 +21,15 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 ---
 <footer class="foot" id="footer">
   {home && <div class="wrap goodbye">
-    <Goodbye branches={branches} />
     <div class="stack goodbye-text">
       <p class="kicker gold">Goodbye, for now</p>
       <p class="goodbye-h fp-h2">Thank you for travelling with us</p>
-      <p class="note gold">Hakka cooking from Tangra, Calcutta's Hakka Chinatown.</p>
+      <span class="goodbye-rule" aria-hidden="true"></span>
+    </div>
+    <Goodbye branches={branches} />
+    <div class="stack goodbye-side">
+      <p class="goodbye-note">Hakka cooking from Tangra, Calcutta's Hakka Chinatown.</p>
+      <a class="goodbye-book" href="/book/" data-book="">Book your next table <span aria-hidden="true">→</span></a>
     </div>
   </div>}
 
@@ -171,10 +175,24 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
   .foot a[aria-current='page'] { text-decoration: underline; text-underline-offset: 5px; }
 
   /* Goodbye (home only) */
-  .goodbye { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding-bottom: clamp(40px, 5vw, 72px); }
+  /* G1 "Bill on the plate": the farewell, the plate, then the Tangra line and a way back in. */
+  .goodbye { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); padding-block: clamp(24px, 3vw, 48px) clamp(48px, 6vw, 88px); }
   .goodbye > * { min-width: 0; }
-  .goodbye-h { max-width: 14ch; text-transform: none; color: var(--color-sand); }
-  @media (max-width: 760px) { .goodbye { grid-template-columns: minmax(0, 1fr); text-align: center; } .goodbye-text { order: -1; align-items: center; } .goodbye-h { margin-inline: auto; } }
+  .goodbye-text { align-items: flex-end; text-align: right; }
+  .goodbye-h { max-width: 13ch; margin: 0; text-transform: none; color: var(--color-paper); font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.75rem); line-height: 1.15; }
+  .goodbye-rule { width: 5.5rem; height: 1px; background: var(--color-gold); }
+  .goodbye-side { align-items: flex-start; max-width: 20rem; }
+  .goodbye-note { margin: 0; font-family: var(--font-note); font-style: italic; font-size: clamp(1.0625rem, 0.9rem + 0.4vw, 1.25rem); line-height: 1.5; color: var(--color-sand); }
+  .foot .goodbye-book { display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-gold); text-decoration: underline; text-underline-offset: 6px; }
+  .foot .goodbye-book:hover { color: var(--color-paper); }
+  .goodbye-book span { display: inline-block; }
+  /* The plate's glow is wider than a phone; keep it from scrolling the page sideways. */
+  .foot:has(.goodbye) { overflow-x: clip; }
+  @media (max-width: 900px) {
+    .goodbye { grid-template-columns: minmax(0, 1fr); text-align: center; }
+    .goodbye-text, .goodbye-side { align-items: center; text-align: center; margin-inline: auto; }
+    .goodbye-h { margin-inline: auto; }
+  }
 
   /* 1 · The rooms */
   .rooms { padding-block: clamp(40px, 5vw, 72px); border-top: 1px solid rgb(203 160 82 / 0.3); }
