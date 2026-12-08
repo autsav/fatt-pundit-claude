@@ -35,6 +35,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
       <div class="hero-over wrap">
       <div class="hero-title">
         <Image class="hero-tigers" src={tigersArt} alt="" widths={[200, 400]} sizes="(min-width: 720px) 200px, 150px" loading="eager" decoding="async" fetchpriority="low" />
+        <span class="hero-rule" aria-hidden="true"></span>
         <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
         <p class="band-what">{heroLine(rooms)}</p>
         <p class="hero-acts">
@@ -150,15 +151,16 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
 </script>
 
 <style>
-  /* Phones: the film is the first screen (below the header); the band follows it. Landscape phones keep a usable strip. */
+  /* Phones: the film is the whole first screen (below the header); the restaurant band follows it. */
   .hero-first { display: flex; flex-direction: column; height: calc(100svh - var(--home-top, 4.5rem)); min-height: 20rem; }
-  /* Wide screens: a cinematic 2.4:1 strip, never so tall that the restaurant bar below drops out of the first view. */
+  /* From 720px the film and the restaurant band together fill the first screen (the band is about 9.4375rem tall). */
   @media (min-width: 720px) {
-    .hero-first { height: max(20rem, min(calc(100vw / 2.4), calc(100svh - var(--home-top, 4.5rem) - 7rem))); }
+    .hero-first { height: calc(100svh - var(--home-top, 4.5rem) - 9.4375rem); }
   }
   .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* A scrim heaviest behind the centred title (and at the foot, for the toggle), lighter at the edges so the food shows. */
+  /* Main's scrim, restored (client, 2026-12-08: the film looked dimmed): heaviest behind the centred title (and at
+     the foot, for the toggle), lighter at the edges so the food shows. */
   .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 50% 52%, rgb(13 11 9 / 0.5), rgb(13 11 9 / 0.18)), linear-gradient(to bottom, rgb(13 11 9 / 0.25), transparent 22%, transparent 78%, rgb(13 11 9 / 0.3)); }
   /* A cinema poster: namemark, line and the two actions centred on the film, clear of the header and the toggle. */
   .hero-over { position: absolute; z-index: 1; inset: var(--home-bar, 4.5rem) 0 0; display: grid; place-items: center; padding-block: var(--space-4) calc(48px + var(--space-6)); color: var(--color-paper-light); }
@@ -167,6 +169,8 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   :global(html:not(.js)) .hero-over { inset: 0 0 72px; }
   /* The black ink mark turned light for the film, with a soft shadow so it lifts off the dish. */
   .hero-tigers { display: block; width: clamp(150px, 12vw, 200px); height: auto; filter: invert(1) drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)) drop-shadow(0 4px 16px rgb(0 0 0 / 0.6)); }
+  /* A short gold rule between the tigers and the name, like the divider on a title card. */
+  .hero-rule { display: block; width: 5rem; height: 1px; background: var(--color-gold); }
   .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.55)); }
   .band-mark :global(.namemark) { width: min(90vw, 46rem); height: auto; }
   .band-mark :global(.namemark svg) { width: 100%; height: auto; }
@@ -205,7 +209,10 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   /* visibility too: hidden from the tab order, not just transparent. */
   :global(html.js:not([data-bar-solid]) .bar--home .brand) { opacity: 0; visibility: hidden; }
 
-  .hero-band { background: var(--fp-bg); color: var(--fp-fg); border-top: 6px solid var(--color-tiger); }
+  /* "Sand credits" (S1, 2026-12-08): the rooms as a credits line on sand under the film, a black hairline above,
+     ink caps, small tiger-orange dots between (a fill, never text), today's status in ink. */
+  .hero-band { background: var(--fp-bg); color: var(--fp-fg); border-top: 1px solid var(--color-ink); }
+  .band-status { color: var(--fp-fg); }
   /* The rooms as big words, each with its open-now (or "Opening soon") under it; a dot between them on wide screens. */
   .band-rooms { max-width: 1400px; margin-block: 0; padding-block: var(--space-6); list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-5) clamp(24px, 4vw, 64px); }
   .band-room { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
@@ -219,6 +226,6 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   /* A dot between the names on wide screens; a name that wraps to a new line ([data-line-start]) has none. */
   @media (min-width: 720px) {
     .band-room { position: relative; }
-    .band-room + .band-room:not([data-line-start])::before { content: ''; position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px) / 2 - 7px); top: calc(clamp(2rem, 0.5rem + 3vw, 3.25rem) / 2 - 7px); width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+    .band-room + .band-room:not([data-line-start])::before { content: ''; position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px) / 2 - 4px); top: calc(clamp(2rem, 0.5rem + 3vw, 3.25rem) / 2 - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--color-tiger); }
   }
 </style>

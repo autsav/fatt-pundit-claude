@@ -90,6 +90,19 @@ body { font-size: 17px; line-height: 1.55; }
 /* Index: every destination, numbered. Shown wherever the bar's text links have stepped aside. */
 .idx { display: none; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-sand); font: inherit; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 @media (max-width: 919px) { .idx { display: inline-flex; } }
+
+/* "Gilded rail" (N1, 2026-12-08): the ink bar with a double gold hairline at its foot; the text links in small,
+   widely spaced capitals, each with a gold underline that grows from the left on hover and focus (transform only)
+   and stays drawn for the page you're on; Book a slim tiger button. */
+.bar { border-bottom: 1px solid var(--color-gold); box-shadow: 0 3px 0 var(--color-ink), 0 4px 0 rgb(203 160 82 / 0.6); }
+.bar .nav a:not(.nav-book), .bar .nav-menus > summary { position: relative; text-transform: uppercase; letter-spacing: 0.22em; font-size: 13px; }
+.bar .nav a:not(.nav-book)::after { content: ''; position: absolute; left: 0; right: 0.22em; bottom: 8px; height: 1px; background: var(--color-gold); transform: scaleX(0); transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) { .bar .nav a:not(.nav-book)::after { transition: transform var(--dur-fast) var(--curve-out); } }
+.bar .nav a:not(.nav-book):is(:hover, :focus-visible)::after, .bar .nav a[aria-current]:not(.nav-book)::after { transform: scaleX(1); }
+.bar .nav a[aria-current]:not(.nav-book) { text-decoration: none; }
+.bar .nav .nav-book { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; min-height: 40px; }
+.bar .nav .nav-pop a:not(.nav-book) { text-transform: none; letter-spacing: var(--tracking-title); font-size: 15px; }
+.bar .nav .nav-pop a:not(.nav-book)::after { content: none; }
 /* Menus dropdown: a native disclosure (works without JavaScript); Escape and outside clicks close it. */
 .nav-menus { position: relative; }
 .nav-menus > summary { list-style: none; cursor: pointer; color: var(--color-sand); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }

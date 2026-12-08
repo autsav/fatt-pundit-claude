@@ -6,6 +6,13 @@ export type HomeBeats = {
   book: { groupNote: string };
 };
 
+export type Faq = { q: string; a: string; approved: boolean };
+
+/** Only the client-approved FAQ entries show (src/data/faq.json ships empty until they approve). */
+export function approvedFaq(items: Faq[]): Faq[] {
+  return items.filter((f) => f.approved === true);
+}
+
 export type BeatLoaders = {
   getBranches: () => Promise<Branch[]>;
   onlineSummary: (branches: Branch[]) => string;

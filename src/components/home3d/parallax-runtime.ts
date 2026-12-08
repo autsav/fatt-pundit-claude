@@ -10,11 +10,11 @@
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { layerOffset, parseFade, type Axis } from '@/lib/home3d/parallax';
+import { layerOffset, parseFade, capFor, depthFor, type Axis } from '@/lib/home3d/parallax';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Layer = { el: HTMLElement | SVGElement; depth: number; axis: Axis; rest: number; fade?: [number, number]; zoom: number; travel: string; travelSm?: string; until: number; px: number };
+type Layer = { el: HTMLElement | SVGElement; depth: number; axis: Axis; rest: number; fade?: [number, number]; zoom: number; travel: string; travelSm?: string; until: number; px: number; capAttr?: string; counter: boolean };
 type Scene = { stage: Element; layers: Layer[]; route?: SVGPathElement; ship?: SVGGElement; shipAt?: string };
 
 const html = document.documentElement;
@@ -36,7 +36,7 @@ function collect(): Scene[] {
     if (section.querySelector('.scene-track') && !pinned) return [];
     const layers = [...section.querySelectorAll<HTMLElement | SVGElement>('[data-depth]')].map((el): Layer => {
       const d = el.dataset;
-      return { el, depth: num(d.depth, 0), axis: d.axis === 'x' ? 'x' : 'y', rest: num(d.rest, pinned ? 1 : 0.5), fade: parseFade(d.fade), zoom: num(d.zoom, 0), travel: d.travel ?? '0', travelSm: d.travelSm, until: num(d.until, 1), px: 0 };
+      return { el, depth: num(d.depth, 0), axis: d.axis === 'x' ? 'x' : 'y', rest: num(d.rest, pinned ? 1 : 0.5), fade: parseFade(d.fade), zoom: num(d.zoom, 0), travel: d.travel ?? '0', travelSm: d.travelSm, until: num(d.until, 1), px: 0, capAttr: d.cap, counter: 'counter' in d };
     }).filter((l) => l.depth || l.fade);
     const route = section.querySelector<SVGPathElement>('[data-route]') ?? undefined;
     const ship = section.querySelector<SVGGElement>('[data-ship]') ?? undefined;
@@ -63,7 +63,7 @@ function measure(s: Scene) {
 
 function apply(s: Scene, p: number) {
   for (const l of s.layers) {
-    const o = layerOffset(Math.min(1, p / l.until), l.depth, l.px, l);
+    const o = layerOffset(Math.min(1, p / l.until), depthFor(l.depth, l.counter, narrow.matches), l.px, { ...l, cap: capFor(l.capAttr, narrow.matches) });
     l.el.style.transform = `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0)${o.scale === 1 ? '' : ` scale(${o.scale.toFixed(4)})`}`;
     if (l.fade) l.el.style.opacity = o.opacity.toFixed(3);
   }

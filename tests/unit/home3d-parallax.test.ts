@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { layerOffset, parseFade, FADE_SPAN } from '../../src/lib/home3d/parallax';
+import { layerOffset, parseFade, capFor, depthFor, FADE_SPAN } from '../../src/lib/home3d/parallax';
 
 describe('layerOffset', () => {
   it('moves the full travel at depth 1, from 0 at progress 0 to travel at progress 1', () => {
@@ -63,5 +63,28 @@ describe('parseFade', () => {
     expect(parseFade('')).toBeUndefined();
     expect(parseFade('0.3')).toBeUndefined();
     expect(parseFade('a,b')).toBeUndefined();
+  });
+});
+
+describe('cap and counter-drift', () => {
+  it('clamps the shift to [-cap, cap] and leaves smaller shifts alone', () => {
+    expect(layerOffset(1, 1, 500, { cap: 40 }).y).toBe(40);
+    expect(layerOffset(0, 1, 500, { rest: 1, cap: 40 }).y).toBe(-40);
+    expect(layerOffset(1, 1, 20, { cap: 40 }).y).toBe(20);
+  });
+
+  it('capFor: opt-in, default 40 (30 narrow), narrow never exceeds 30', () => {
+    expect(capFor(undefined, false)).toBeUndefined();
+    expect(capFor('', false)).toBe(40);
+    expect(capFor('', true)).toBe(30);
+    expect(capFor('abc', true)).toBe(30);
+    expect(capFor('80', false)).toBe(80);
+    expect(capFor('80', true)).toBe(30);
+  });
+
+  it('depthFor: counter reverses depth, and stills it when narrow', () => {
+    expect(depthFor(0.5, true, false)).toBe(-0.5);
+    expect(depthFor(0.5, true, true)).toBe(0);
+    expect(depthFor(0.5, false, true)).toBe(0.5);
   });
 });

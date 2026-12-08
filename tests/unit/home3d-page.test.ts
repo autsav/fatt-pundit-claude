@@ -7,7 +7,6 @@ import heroVideo from '../../src/data/hero-video.json';
 import { listCta } from '../../src/lib/waitlist';
 import dishes from '../../src/data/dishes.json';
 import branches from '../../src/data/branches.json';
-import world from '../../src/data/world-route.json';
 import { chapters, truthText } from '../../src/data/story';
 
 const sohoMenu = readFileSync(new URL('../../dist/soho/menu/index.html', import.meta.url), 'utf8');
@@ -58,7 +57,7 @@ describe('homepage scenes (dist/index.html)', () => {
   });
 
   it('gives every scene but the hero layers with a depth, and pins the stamps and the route', () => {
-    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'rooms')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
     for (const id of ['stamps', 'route']) expect(scenes[id], id).toMatch(/class="[^"]*\bscene-track\b/);
   });
 
@@ -67,13 +66,6 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(css).not.toMatch(/(^|[},])\s*\.scene-stage\s*\{[^}]*position:\s*sticky/);
     // The early switch (index.astro): reduced motion or Pause motion leave [data-px] off.
     expect(html).toMatch(/prefers-reduced-motion: reduce\)'\)\.matches && document\.documentElement\.dataset\.motion !== 'paused'\) document\.documentElement\.dataset\.px = ''/);
-  });
-
-  it('sails the ship along the Canton to Calcutta leg of world-route.json', () => {
-    expect(scenes.route).toContain(`d="${world.leg1}"`);
-    expect(scenes.route).toMatch(/\bdata-ship\b/);
-    expect(scenes.route).toMatch(/\bdata-route\b/);
-    expect(scenes.route).toMatch(/href="\/_astro\/world-land-top\.[^"]+"/);
   });
 });
 
@@ -149,7 +141,7 @@ describe('hero: video and band', () => {
     expect(hero).not.toContain('data-essentials');
     for (const b of rooms) {
       expect(band, b.id).toContain(`href="#room-${b.id}"`);
-      expect(html, b.id).toMatch(new RegExp(`<li\\b[^>]*\\bid="room-${b.id}"`));
+      expect(html, b.id).toMatch(new RegExp(`<(li|article)\\b[^>]*\\bid="room-${b.id}"`));
     }
   });
 
@@ -211,6 +203,13 @@ describe('homepage content', () => {
     expect(css).toMatch(/html\[data-motion=["']?paused["']?\][^{]*\.reel[^{]*img[^{]*\{[^}]*animation:\s*none/);
   });
 
+  it('no scene has more than 8 moving layers or more than one counter', () => {
+    for (const [id, h] of Object.entries(scenes)) {
+      expect(h.match(/\bdata-depth=/g)?.length ?? 0, id).toBeLessThanOrEqual(8);
+      expect(h.match(/\bdata-counter\b/g)?.length ?? 0, id).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('has none of the old scenes', () => {
     expect(html).not.toMatch(/data-doors|data-sweet|class="hero rain"|data-beat=/);
   });
@@ -227,7 +226,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|sticker|sheet--top|rooms-photo|book-paper)\b|\.route-map/.test(r));
+    const home = rules.filter((r) => /\.(plate|plate-mount|sticker|book-paper)\b/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -236,6 +235,31 @@ describe('homepage content', () => {
     expect(text(scenes.rooms)).toContain(roomsIntro(rooms, dubai));
     for (const b of rooms) expect(scenes.rooms, b.id).toMatch(new RegExp(`data-book="${b.id}"`));
     expect(unescape(scenes.rooms)).toContain(listCta({ id: 'dubai', shortName: 'Dubai' }).href);
+  });
+
+  it('stamps use the greaseproof wrap: tiled ground, square labels, one counter tag', () => {
+    const st = scenes.stamps;
+    const wrap = outer(st, /<div\b[^>]*class="[^"]*\bstamps-wrap\b[^"]*"[^>]*>/);
+    expect(wrap).toContain('aria-hidden="true"');
+    expect(wrap).toContain('data-depth="0.2"');
+    expect(wrap).toMatch(/data-cap=(""|'')/);
+    expect(Number(wrap.match(/data-travel="([^"]+)"/)?.[1])).toBeGreaterThan(0);
+    expect(wrap).toContain('--tile:url(');
+    expect(st.match(/\bdata-counter\b/g)?.length ?? 0).toBe(1);
+    expect(outer(st, /<div\b[^>]*class="[^"]*\bsticker--r\b[^"]*"[^>]*>/)).toContain('data-counter');
+    // The logo stamps are never rotated; every text block sits on a solid surface (brand black for the negative logos), never the bare tile.
+    const rule = (sel: string) => [...css.replace(/\[data-astro-cid-\w+\]/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel)).map((m) => m[2]).join(';');
+    expect(rule('.plate-mount')).not.toMatch(/(^|;)\s*(rotate|transform|scale)\s*:/);
+    // The logo never leaves its black stamp: the glide is on the stamp card, never on the logo mount (guidelines p.16).
+    expect(st.match(/<figure\b[^>]*class="plate plate--[lr]"[^>]*data-travel="meet"/g)?.length).toBe(2);
+    for (const m of st.match(/<div\b[^>]*class="plate-mount"[^>]*>/g) ?? []) expect(m).not.toMatch(/data-travel|data-depth/);
+    // The wrap is positioned, so the content wrapper must be too, or the tile paints over the title and link.
+    expect(rule('.stamps')).toMatch(/(^|;)\s*position:\s*relative/);
+    expect(rule('.stamps-wrap')).toMatch(/position:\s*absolute/);
+    for (const sel of ['.plate-words', '.stamps-title', '.stamps-more a']) expect(rule(sel), sel).toMatch(/background:\s*var\(--color-(paper(-light)?|ink)\)/);
+    // Negative (tiger orange) logos on the dark ground, as the B3 guidelines require (p.15).
+    expect(st).toMatch(/<img\b[^>]*logo-stamp-negative-fatt/);
+    expect(st).toMatch(/<img\b[^>]*logo-stamp-negative-pundit/);
   });
 
   it('says what the name really means (stamps), the real history after the route', () => {
@@ -248,18 +272,39 @@ describe('homepage content', () => {
     expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
     for (const m of scenes.stamps.match(/<div\b[^>]*class="[^"]*\bsticker\b[^"]*"[^>]*>/g) ?? []) expect(m).toContain('aria-hidden="true"');
     expect(scenes.stamps).toContain('href="/our-story/"');
+    // The route is the real history on gold land over an ink sea (G2): two framed paintings, then a gold voyage line
+    // across the sea band with four dated stops; the ship sails it to 1924 (its static place), the line draws behind.
     const r = text(scenes.route);
-    expect(r).toContain(caption('p03-at-sea'));
-    // The real history as four dated stops, each backed by a story.ts truth note, between the two paintings.
-    for (const t of ['1770s', 'Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', '1924', 'Nanking']) expect(r, t).toContain(t);
+    expect(text(outer(scenes.route, /<h2\b[^>]*>/)).trim()).toBe('From Canton to Tangra');
+    expect(outer(scenes.route, /<h2\b[^>]*>/)).toContain('id="route-title"');
+    const arts = scenes.route.match(/<figure\b[^>]*class="[^"]*\bhistory-art\b[^"]*"[^>]*>/g) ?? [];
+    expect(arts.length).toBe(2);
+    for (const f of arts) expect(f).toMatch(/data-axis="x"/);
+    expect(scenes.route.match(/<img\b[^>]*alt="Watercolour of [^"]+"/g)?.length).toBe(2);
+    expect(scenes.route).toMatch(/class="[^"]*\bhistory-sea\b[^"]*"[^>]*data-depth=/);
+    const ol = outer(scenes.route, /<ol\b[^>]*class="[^"]*\bhistory-stops\b[^"]*"[^>]*>/);
+    const lis = ol.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
+    expect(lis.map((l) => text(l.match(/class="stop-year"[^>]*>([^<]*)</)![1]))).toEqual(['1770s', '1800s', 'Early 1900s', '1924']);
+    expect(lis[3]).toContain('is-now');
+    expect(scenes.route.match(/<circle\b[^>]*class="[^"]*\bline-stop\b/g)?.length).toBe(4);
+    expect(scenes.route.match(/line-stop--now/g)?.length).toBe(1);
+    expect(scenes.route).toMatch(/<path\b[^>]*data-route/);
+    const shipAt = scenes.route.match(/<g\b[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*data-ship/) ?? scenes.route.match(/<g\b[^>]*data-ship[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/);
+    expect(shipAt).not.toBeNull();
+    expect(Number(shipAt![1])).toBeGreaterThan(700); // at the 1924 stop, the line's far end
+    // Each stop is backed by a story.ts truth note.
+    for (const t of ['Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', 'Nanking']) expect(r, t).toContain(t);
     for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
-    expect(scenes.route.match(/<figure\b[^>]*class="[^"]*\bhistory-art\b/g)?.length ?? 0).toBe(2);
     expect(scenes.route).toMatch(/href="\/our-story\/"/);
+    expect(r).toContain('Thomas Daniell');
   });
 
   it('ends on the big Book with groups', () => {
     expect(scenes.book).toMatch(/<a\b(?=[^>]*\bdata-book=""\s*)[^>]*>\s*Book a table/);
     expect(scenes.book).toContain('href="/groups/"');
+  });
+  it('book renders only approved FAQ entries (none approved yet, so no list)', () => {
+    expect(scenes.book).not.toContain('book-faq');
   });
 
   it('skips to the band (today and Book) and has no Index dialog', () => {
@@ -270,5 +315,49 @@ describe('homepage content', () => {
 
   it('keeps focused links clear of the floating Book', () => {
     expect(css).toMatch(/scroll-padding-bottom/);
+  });
+});
+
+describe('rooms: gallery wall', () => {
+  const prints = [...scenes.rooms.matchAll(/<article\b[^>]*\bclass="room-print\b[^"]*"[^>]*>/g)].map((m) => outer(scenes.rooms, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
+  const flat = css.replace(/\[data-astro-cid-\w+\]/g, '');
+  const rulesFor = (sel: string) => [...flat.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel));
+
+  it('hangs exactly three prints, soho, covent-garden, dubai, each with a caption holding name, address, status and booking', () => {
+    expect(prints).toHaveLength(3);
+    expect(prints.map((s) => s.match(/\bid="room-([\w-]+)"/)?.[1])).toEqual(['soho', 'covent-garden', 'dubai']);
+    const list = listCta({ id: 'dubai', shortName: 'Dubai' });
+    prints.forEach((s, i) => {
+      const b = i < 2 ? rooms[i] : dubai;
+      const cap = outer(s, /<div\b[^>]*class="[^"]*\broom-caption\b[^"]*"[^>]*>/);
+      expect(cap, b.id).not.toBe('');
+      const t = text(cap);
+      expect(t.toLowerCase(), b.id).toContain(b.shortName.toLowerCase());
+      expect(cap, b.id).toMatch(new RegExp(`<h3\\b[^>]*>\\s*<a\\b[^>]*href="/${b.id}/"`));
+      if (i < 2) {
+        expect(t, b.id).toContain(b.address.street);
+        expect(cap.match(/data-open-now\b/g)?.length, b.id).toBe(1);
+        expect(cap.match(new RegExp(`<a\\b[^>]*data-book="${b.id}"`, 'g'))?.length, b.id).toBe(1);
+        expect(t, b.id).toContain(`Book ${b.shortName}`);
+      } else {
+        expect(t).toContain(list.label);
+        expect(t).toContain('Opening soon');
+      }
+    });
+  });
+
+  it('nests no link in a link, and frames every storefront illustration whole, with alt text', () => {
+    for (const s of prints) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
+    for (const s of prints) expect(s).toMatch(/<img\b(?=[^>]*class="room-art")(?=[^>]*\balt="Illustration of [^"]+")[^>]*>/);
+    expect(rulesFor('.room-art').some((m) => /height:\s*auto/.test(m[2]))).toBe(true);
+    expect(flat).not.toMatch(/\.room-art[^{]*\{[^}]*object-fit:\s*cover/);
+  });
+
+  it('never animates the caption', () => {
+    for (const m of rulesFor('.room-caption')) expect(m[2], m[1]).not.toMatch(/(^|;)\s*(opacity|transform|transition|translate|scale|animation)\b/);
+  });
+
+  it('stacks the prints in one column below 900px', () => {
+    expect(flat).toMatch(/@media[^{]*(max-width:\s*899px|width\s*<=?\s*899px|width\s*<\s*900px)[^{]*\{[^@]*\.room-wall[^{]*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   });
 });

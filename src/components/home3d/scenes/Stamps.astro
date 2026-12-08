@@ -1,25 +1,33 @@
 ---
 /**
- * Scene 2, "One name, two worlds" (design canvas direction B, 2026-12-06): pinned, on the deep ground. What the name
+ * Scene 2, "One name, two worlds" (design canvas W1, "Real postage stamps", 2026-12-08): pinned; greaseproof-gold paper covers the
+ * scene, the title rides a black ribbon, and each stamp sits on a large perforated black postage stamp. On this dark ground the
+ * guidelines' NEGATIVE logos are used (B3 guidelines p.15: tiger orange, "only on darker backgrounds"), always on solid black,
+ * never on the pattern (p.16). What the name
  * really means, as the restaurant itself tells it (fattpundit.co.uk, About): 'Fatt' is a common Chinese surname,
  * 'Pundit' the Indian word for a scholar (Hindi paṇḍit, from Sanskrit paṇḍita: Etymonline, Dictionary.com).
  * Each postage stamp (approved logo artwork: never rotated, cropped or laid on imagery, so never on each other) sits on
  * a plain paper mount: Fatt with the Chinese-crown tiger, Pundit with the turban tiger. Two old Indian-railway-style
  * luggage stickers sit beside them (decorative, never over a stamp).
- * Motion (parallax-runtime.ts, scroll-driven, transform and opacity only): the mounts start edge to edge at the centre
- * and glide apart (phones: in from the window's edges); each name and meaning rises in; the stickers drop in last,
+ * Motion (parallax-runtime.ts, scroll-driven, transform and opacity only): the black stamp cards start edge to edge at the
+ * centre and glide apart, each carrying its logo (phones: in from the window's edges), so a logo never leaves its black
+ * ground; each name and meaning rises in; the stickers drop in last,
  * like labels slapped on. Static layout (reduced motion, Pause motion, no JS) = the end state.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
-import indian from '@/assets/images/brand/logo-stamp-distressed-left.png';
-import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
+import indian from '@/assets/images/brand/logo-stamp-negative-pundit.png';
+import paper from '@/assets/images/brand/greaseproof-gold.png';
+import chinese from '@/assets/images/brand/logo-stamp-negative-fatt.png';
+const tile = await getImage({ src: paper, width: 300, format: 'webp' });
 ---
 <ParallaxScene id="stamps" pin={240}>
+  <div slot="art" class="stamps-wrap" aria-hidden="true" data-depth="0.2" data-travel="25" data-cap="" style={`--tile:url(${tile.src})`}></div>
   <div class="stamps wrap">
     <h2 id="stamps-title" class="home-display home-display--title stamps-title">One name, two worlds</h2>
-    <figure class="plate plate--l">
-      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+    <figure class="plate plate--l" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+      <span class="plate-frame" aria-hidden="true"><span class="plate-mark">No. 1</span><span class="plate-mark">Canton</span></span>
+      <div class="plate-mount">
         <Image src={chinese} alt="Fatt’s stamp: a tiger in a Chinese crown" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
       <div class="sticker sticker--l" aria-hidden="true" data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
@@ -35,11 +43,12 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
         <span class="plate-line">A common Chinese surname.</span>
       </figcaption>
     </figure>
-    <figure class="plate plate--r">
-      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+    <figure class="plate plate--r" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+      <span class="plate-frame" aria-hidden="true"><span class="plate-mark">No. 2</span><span class="plate-mark">Calcutta</span></span>
+      <div class="plate-mount">
         <Image src={indian} alt="Pundit’s stamp: a tiger in a turban" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
-      <div class="sticker sticker--r" aria-hidden="true" data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
+      <div class="sticker sticker--r" aria-hidden="true" data-counter data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
         <div class="oval">
           <span class="tag-small">Howrah Jn.</span>
           <span class="tag-big">Calcutta</span>
@@ -58,26 +67,44 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
 <style>
   /* Minimal: a title, two stamps on plain paper mounts with their meanings, two small vintage stickers, one link. */
   .stamps {
-    display: grid; justify-items: center; align-content: center; gap: var(--space-7) var(--space-4); padding-block: var(--space-8);
+    position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-7) var(--space-4); padding-block: var(--space-8);
     grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'head head' 'l r' 'more more';
   }
-  .stamps-title { grid-area: head; text-align: center; color: var(--fp-fg); font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); letter-spacing: 0.1em; }
-  .plate { position: relative; margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-5); width: 100%; max-width: 32rem; }
+  .stamps-wrap { position: absolute; inset: -40px; background: var(--tile) 0 0 / 150px repeat; }
+  :global(html[data-px]) .stamps-wrap { will-change: transform; }
+  /* The title rides a black ribbon with notched ends, gold rules along it. */
+  .stamps-title { grid-area: head; text-align: center; color: var(--color-paper); background: var(--color-ink); padding: var(--space-4) calc(var(--space-6) + 26px); clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 50%, 100% 100%, 0 100%, 26px 50%); box-shadow: inset 0 2px 0 var(--color-gold), inset 0 -2px 0 var(--color-gold); font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); letter-spacing: 0.12em; }
+  /* Each plate is a large black postage stamp: perforated edge (the pattern shows through the holes), a hard shadow,
+     a double gold frame with its number and city. The paint lives on pseudo-elements so the mask never clips the tags. */
+  .plate { position: relative; isolation: isolate; margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-5); width: 100%; max-width: 26rem; padding: calc(var(--space-6) + 12px) var(--space-6) calc(var(--space-6) + 12px); }
+  .plate::before, .plate::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; padding: 12px; background: var(--color-ink);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 7px, #0000 96%, #000) -12px -12px / 24px 24px;
+    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle 7px, #0000 96%, #000) -12px -12px / 24px 24px;
+  }
+  .plate::after { z-index: -2; background: rgb(0 0 0 / 0.45); translate: 10px 12px; }
+  .plate-frame { position: absolute; inset: 20px; border: 1px solid var(--color-gold); outline: 1px solid var(--color-gold); outline-offset: -7px; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 14px; }
+  .plate-mark { font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-gold); line-height: 1; }
   .plate--l { grid-area: l; }
   .plate--r { grid-area: r; }
-  .plate-mount { width: min(30vw, 12.5rem, 26svh); padding: clamp(8px, 1.6vw, var(--space-4)); background: var(--color-paper); box-shadow: 0 20px 50px rgb(0 0 0 / 0.5); }
+  .plate-mount { width: min(30vw, 13.5rem, 28svh); }
   .plate-mount :global(img) { display: block; width: 100%; height: auto; }
-  :global(html[data-px]) :is(.plate-mount, .plate-words, .sticker) { will-change: transform, opacity; }
-  .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; max-width: 22rem; }
+  :global(html[data-px]) :is(.plate, .plate-mount, .plate-words, .sticker) { will-change: transform, opacity; }
+  .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; max-width: 22rem; background: var(--color-ink); }
   .plate-no { font-size: var(--step-small); letter-spacing: 0.32em; text-transform: uppercase; color: var(--fp-label); }
-  .plate-line { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem); line-height: 1.45; color: var(--fp-fg); }
+  .plate-line { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem); line-height: 1.45; color: var(--color-sand); }
   .plate-line i { font-style: normal; }
+  .stamps-more a { display: inline-block; padding: var(--space-3) var(--space-5); background: var(--color-ink); color: var(--color-gold); }
   .stamps-more { grid-area: more; margin: 0; text-align: center; letter-spacing: 0.14em; text-transform: uppercase; font-size: var(--step-small); }
 
   /* The stickers: the outer element moves with the scroll (the runtime owns its transform), the inner one keeps the tilt. */
-  .sticker { position: absolute; top: 9rem; pointer-events: none; }
-  .sticker--l { left: 0; }
-  .sticker--r { right: 0; top: 2.5rem; }
+  /* Each tag hangs off its stamp on a short twine (part of the tag, so it moves with it). */
+  .sticker { position: absolute; bottom: calc(-1 * var(--space-8)); pointer-events: none; }
+  .sticker--l { left: -3.5rem; }
+  .sticker--r { right: -3.75rem; }
+  .sticker::before { content: ''; position: absolute; bottom: 100%; width: 1.5px; height: 1.75rem; background: var(--color-sand); transform-origin: 50% 100%; }
+  .sticker--l::before { right: 4rem; rotate: 12deg; }
+  .sticker--r::before { left: 4rem; rotate: -12deg; }
   .tag, .oval { display: grid; justify-items: center; align-content: center; gap: 3px; text-align: center; color: var(--color-ink-deep); box-shadow: 0 6px 14px rgb(0 0 0 / 0.35); }
   .tag { width: 8.75rem; padding: 10px 8px; background: var(--color-tiger); outline: 1.5px solid var(--color-paper); outline-offset: -5px; rotate: -4deg; }
   .oval { width: 9.375rem; height: 6rem; border-radius: 50%; background: var(--color-gold); rotate: 4deg; position: relative; }
@@ -88,6 +115,12 @@ import chinese from '@/assets/images/brand/logo-stamp-distressed-right.png';
 
   @media (min-width: 900px) {
     .stamps { grid-template-columns: repeat(2, minmax(0, 34rem)); justify-content: center; column-gap: var(--space-8); }
+  }
+  /* Phones: the stamps stand side by side, so the corner marks (decoration) step aside and the stamp padding tightens. */
+  @media (max-width: 599px) {
+    .plate { padding: calc(var(--space-5) + 12px) calc(var(--space-3) + 12px); }
+    .plate-frame { inset: 16px; }
+    .plate-mark { display: none; }
   }
   /* Phones: the stickers are decoration; where they would crowd a stamp they step aside. */
   @media (max-width: 899px) { .sticker { display: none; } }

@@ -10,6 +10,8 @@
  *   data-rest="0..1"    progress at which it sits where the layout put it (default: 1 pinned, 0.5 otherwise)
  *   data-fade="in,out"  fully shown from in to out
  *   data-zoom="0.1"     scale change per unit of depth x progress
+ *   data-cap="40"       opt-in: clamp the shift to +/- this many px ("" = 40; 30 max under 600px)
+ *   data-counter        opt-in: drift against the scroll (negated depth); still under 600px
  * `pin` (svh of scroll): the stage holds on screen while the visitor scrolls the track. The pin and every
  * movement only run under html[data-px] (set when motion is allowed: not reduced motion, not Pause motion);
  * without it the scene is its static, complete layout.
