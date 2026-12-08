@@ -309,26 +309,26 @@ describe('homepage content', () => {
   });
 });
 
-describe('rooms: three strips', () => {
-  const strips = [...scenes.rooms.matchAll(/<article\b[^>]*\bclass="room-strip\b[^"]*"[^>]*>/g)].map((m) => outer(scenes.rooms, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
+describe('rooms: gallery wall', () => {
+  const prints = [...scenes.rooms.matchAll(/<article\b[^>]*\bclass="room-print\b[^"]*"[^>]*>/g)].map((m) => outer(scenes.rooms, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
   const flat = css.replace(/\[data-astro-cid-\w+\]/g, '');
   const rulesFor = (sel: string) => [...flat.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel));
 
-  it('has exactly three strips, soho, covent-garden, dubai, each with a plate holding name, address, status and booking', () => {
-    expect(strips).toHaveLength(3);
-    expect(strips.map((s) => s.match(/\bid="room-([\w-]+)"/)?.[1])).toEqual(['soho', 'covent-garden', 'dubai']);
+  it('hangs exactly three prints, soho, covent-garden, dubai, each with a caption holding name, address, status and booking', () => {
+    expect(prints).toHaveLength(3);
+    expect(prints.map((s) => s.match(/\bid="room-([\w-]+)"/)?.[1])).toEqual(['soho', 'covent-garden', 'dubai']);
     const list = listCta({ id: 'dubai', shortName: 'Dubai' });
-    strips.forEach((s, i) => {
+    prints.forEach((s, i) => {
       const b = i < 2 ? rooms[i] : dubai;
-      const plate = outer(s, /<div\b[^>]*class="[^"]*\broom-plate\b[^"]*"[^>]*>/);
-      expect(plate, b.id).not.toBe('');
-      const t = text(plate);
+      const cap = outer(s, /<div\b[^>]*class="[^"]*\broom-caption\b[^"]*"[^>]*>/);
+      expect(cap, b.id).not.toBe('');
+      const t = text(cap);
       expect(t.toLowerCase(), b.id).toContain(b.shortName.toLowerCase());
-      expect(plate, b.id).toMatch(new RegExp(`<h3\\b[^>]*>\\s*<a\\b[^>]*href="/${b.id}/"`));
+      expect(cap, b.id).toMatch(new RegExp(`<h3\\b[^>]*>\\s*<a\\b[^>]*href="/${b.id}/"`));
       if (i < 2) {
         expect(t, b.id).toContain(b.address.street);
-        expect(plate.match(/data-open-now\b/g)?.length, b.id).toBe(1);
-        expect(plate.match(new RegExp(`<a\\b[^>]*data-book="${b.id}"`, 'g'))?.length, b.id).toBe(1);
+        expect(cap.match(/data-open-now\b/g)?.length, b.id).toBe(1);
+        expect(cap.match(new RegExp(`<a\\b[^>]*data-book="${b.id}"`, 'g'))?.length, b.id).toBe(1);
         expect(t, b.id).toContain(`Book ${b.shortName}`);
       } else {
         expect(t).toContain(list.label);
@@ -337,27 +337,18 @@ describe('rooms: three strips', () => {
     });
   });
 
-  it('nests no link in a link, and gives every strip its storefront art with alt text', () => {
-    for (const s of strips) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
-    for (const s of strips) expect(s).toMatch(/<img\b(?=[^>]*class="room-strip-photo")(?=[^>]*\balt="Illustration of [^"]+")[^>]*>/);
-    expect(scenes.rooms).not.toContain('rooms-photo');
+  it('nests no link in a link, and frames every storefront illustration whole, with alt text', () => {
+    for (const s of prints) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
+    for (const s of prints) expect(s).toMatch(/<img\b(?=[^>]*class="room-art")(?=[^>]*\balt="Illustration of [^"]+")[^>]*>/);
+    expect(rulesFor('.room-art').some((m) => /height:\s*auto/.test(m[2]))).toBe(true);
+    expect(flat).not.toMatch(/\.room-art[^{]*\{[^}]*object-fit:\s*cover/);
   });
 
-  it('widens a strip on hover and focus-within, but never animates the plate', () => {
-    for (const s of [':hover', ':focus-within']) expect(rulesFor(`.room-strip${s}`).some((m) => /flex-grow/.test(m[2])), s).toBe(true);
-    for (const m of rulesFor('.room-plate')) expect(m[2], m[1]).not.toMatch(/(^|;)\s*(opacity|transform|transition|translate|scale)\b/);
+  it('never animates the caption', () => {
+    for (const m of rulesFor('.room-caption')) expect(m[2], m[1]).not.toMatch(/(^|;)\s*(opacity|transform|transition|translate|scale|animation)\b/);
   });
 
-  it('transitions flex-grow only when motion is allowed', () => {
-    expect(flat).toMatch(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[^{}]*\{[^}]*transition:[^}]*flex-grow/);
-    expect(flat.replace(/@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]*\{[^}]*\})*\}/g, '')).not.toMatch(/\.room-strip[^{]*\{[^}]*transition/);
-  });
-
-  it('keeps each vertical name on one line', () => {
-    expect(rulesFor('.room-vert').some((m) => /white-space:\s*nowrap/.test(m[2]))).toBe(true);
-  });
-
-  it('stacks the strips as bands on phones', () => {
-    expect(flat).toMatch(/@media[^{]*(max-width:\s*639(\.98)?px|width\s*<=?\s*639(\.98)?px|width\s*<\s*640px)[^{]*\{[^@]*\.room-strips[^{]*\{[^}]*flex-direction:\s*column/);
+  it('stacks the prints in one column below 900px', () => {
+    expect(flat).toMatch(/@media[^{]*(max-width:\s*899px|width\s*<=?\s*899px|width\s*<\s*900px)[^{]*\{[^@]*\.room-wall[^{]*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   });
 });
