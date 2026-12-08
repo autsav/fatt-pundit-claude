@@ -73,7 +73,7 @@ const showContents = contents.length > 4;
 ---
 <Base title={`${title} · Fatt Pundit`} description={description} noindex={noindex} preloadBody>
   <SiteHeader branches={branches} current={current} />
-  <main id="content" class:list={['info', `info--${layout}`, { 'has-next': next }]}>
+  <main id="content" class:list={['info', `info--${layout}`, { 'has-next': next, 'surface-paper-light': layout === 'doc' }]}>
     <div class="wrap">
       {crumbs && (
         <nav aria-label="Breadcrumb" class="crumbs">
@@ -125,6 +125,9 @@ const showContents = contents.length > 4;
 
 <style>
   .info { background: var(--color-sand); color: var(--color-ink); padding-block: var(--space-7) var(--section-pad); }
+  /* Text pages read on paper-light (colour mix, 2026-12-08): the calmest ground for long reading. Task pages and the
+     menus stay on sand, where the form or the printed menu sheet is the one paper object. */
+  .info--doc { background: var(--fp-bg); }
   .info.has-next { padding-bottom: 0; }
   .info.has-next > .wrap { padding-bottom: var(--space-6); }
   .crumbs ol { display: flex; flex-wrap: wrap; margin: 0 0 var(--space-5); padding: 0; list-style: none; font-size: var(--step-small); }

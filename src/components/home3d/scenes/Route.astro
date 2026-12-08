@@ -1,8 +1,9 @@
 ---
 /**
- * Scene 3, the route: "The real history · From Canton to Tangra" on "Gold land, ink sea" (client pick G2, 2026-12-08).
+ * Scene 3, the route: "The real history · From Canton to Tangra" on "Gold land, slate sea" (client pick G2, 2026-12-08;
+ * the sea moved from ink to slate-deep in the colour mix, 2026-12-08: the one cool band on the page).
  * One full screen, pinned from 1000px wide. The top is gold land (Pantone 7407, a main brand colour) holding the title
- * and the two Daniell watercolours; the bottom is an ink sea band carrying a gold voyage line with the four real dated
+ * and the two Daniell watercolours; the bottom is a slate sea band carrying a gold voyage line with the four real dated
  * stops (the story.ts truth notes) left to right, Canton's side to Calcutta's.
  * Motion (parallax-runtime.ts, scroll-driven, transform/opacity plus the line's stroke draw): the heading fades up,
  * Canton slides in from the left and Calcutta from the right at different depths, the sea band rises in, and the brand
@@ -79,7 +80,8 @@ const [x0, xEnd] = [xs[0], xs[xs.length - 1]];
 </ParallaxScene>
 
 <style>
-  /* Gold land over an ink sea: one screen. Ink type on gold (6.0:1); paper and sand type on ink. */
+  /* Gold land over a slate sea: one screen. Ink type on gold (6.0:1); paper (6.8:1) and sand (4.75:1) type on slate-deep.
+     Gold on slate-deep is 3.2:1: the voyage line, stops and the button's border only, never text. */
   .route-history { min-height: calc(100svh - var(--home-bar, 0px)); display: grid; grid-template-rows: 1fr auto; overflow: clip; background: var(--color-gold); }
   .history-land { --fp-fg: var(--color-ink); color: var(--color-ink); background: radial-gradient(ellipse 60% 70% at 50% 30%, rgb(246 239 228 / 0.32), transparent 70%); display: grid; align-items: center; }
   .history-land-in { display: grid; justify-items: center; gap: var(--space-5); padding-block: var(--space-6) var(--space-5); }
@@ -98,8 +100,8 @@ const [x0, xEnd] = [xs[0], xs[xs.length - 1]];
   .history-art figcaption { text-align: center; font-size: var(--step-small); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-ink); }
   :global(html[data-px]) :is(.history-art, .history-drift, .history-head, .history-sea) { will-change: transform, opacity; }
 
-  /* The sea: an ink band with a gold dotted wave line along its top edge, carrying the voyage. */
-  .history-sea { position: relative; --fp-fg: var(--color-paper); background: var(--color-ink); color: var(--color-paper); }
+  /* The sea: a slate-deep band with a gold dotted wave line along its top edge, carrying the voyage. */
+  .history-sea { position: relative; --fp-fg: var(--color-paper); background: var(--color-slate-deep); color: var(--color-paper); }
   .history-sea::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 10px; background: repeating-linear-gradient(90deg, rgb(203 160 82 / 0.35) 0 2px, transparent 2px 14px); }
   .history-sea-in { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-4) var(--space-5); }
   .history-voyage { width: min(100%, 60rem); display: grid; }

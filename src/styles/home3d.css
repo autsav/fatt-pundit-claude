@@ -52,6 +52,8 @@ html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bot
 
   /* ---- Scenes (src/components/home3d/ParallaxScene.astro): full-screen, words on the solid ground. */
   .scene { position: relative; overflow-x: clip; }
+  /* An ink hairline at every scene's top edge: sand, paper and paper-light sit too close in tone to part on their own. */
+  .scene + .scene { border-top: 1px solid var(--color-ink); }
   .scene :is(h2, h3) { margin: 0; }
   .scene-text { margin: var(--space-4) 0 0; max-width: 42ch; font-size: var(--step-body); line-height: 1.45; }
   .scene-quote { margin: var(--space-5) 0 0; padding-left: var(--space-4); border-left: 4px solid var(--fp-accent); }
