@@ -10,6 +10,9 @@ import { onlineSummary } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
 import BookDrawer from './BookDrawer.astro';
 import Namemark from './Namemark.astro';
+import { Image } from 'astro:assets';
+// The two tigers: the crest at the centre of the homepage bar.
+import tigersArt from '../../assets/images/brand/token-tigers.png';
 
 interface Props {
   branches: Branch[];
@@ -42,12 +45,17 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 {import.meta.env.PUBLIC_LAUNCH !== 'true' && <aside class="preview-flag" aria-label="Preview notice"><span class="pf-long">Website preview for Fatt Pundit, not the live site. Prices and photos to be confirmed</span><span class="pf-short">Website preview, not the live site</span></aside>}
 <header class:list={['bar', { 'bar--home': home }]}>
   <div class="wrap bar-in">
-    <a class="brand" href={home ? '#hero' : path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home"><Namemark /></a>
+    <a class:list={['brand', { 'brand--crest': home }]} href={home ? '#hero' : path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home">{home && <Image class="crest-tigers" src={tigersArt} alt="" widths={[80, 160]} sizes="40px" />}<Namemark /></a>
     {home ? (
     <nav aria-label="Main" class="nav nav--home">
-      <a href="#footer-menus" data-menus-open aria-haspopup="dialog">Menu</a>
-      <a href="#rooms">Find us</a>
-      <a class="fp-btn fp-btn--primary fp-btn--sm nav-book" href="/book/" data-book="">Book</a>
+      <span class="nav-side">
+        <a href="#footer-menus" data-menus-open aria-haspopup="dialog">Menu</a>
+        <a class="nav-story" href="/our-story/">Our story</a>
+      </span>
+      <span class="nav-side">
+        <a href="#rooms">Find us</a>
+        <a class="fp-btn fp-btn--primary fp-btn--sm nav-book" href="/book/" data-book="">Book</a>
+      </span>
     </nav>
     ) : (<>
     <nav aria-label="Main" class="nav">
@@ -215,21 +223,32 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 
 <style>
   .idx { gap: 8px; text-decoration: none; }
-  /* Homepage: three plain labels at every width, normal letter spacing, on the bar's solid ink. */
-  .bar--home .nav--home { display: flex; gap: 8px clamp(16px, 3vw, 28px); font-size: 16px; letter-spacing: normal; }
-  .bar--home .nav--home > a:not(.nav-book) { display: inline-flex; align-items: center; min-height: 44px; }
-  .bar--home .nav--home .nav-book { letter-spacing: normal; font-size: 16px; padding-inline: 16px; }
-  /* Narrow phones: a smaller namemark and tighter labels keep one line down to about 340px of bar; when that
-     still doesn't fit (a narrower window, or a desktop scrollbar eating the width) the labels take a second line,
-     never a sideways scroll. */
-  @media (max-width: 400px) {
-    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; }
-    .bar--home .brand { font-size: 13px; }
-    .bar--home .nav--home { gap: 10px; font-size: 15px; }
-    .bar--home .nav--home .nav-book { padding-inline: 10px; font-size: 15px; }
+  /* Homepage (design canvas "Glass nav A", 2026-12-07): a full-width bar of smoked glass (Hero.astro sets the glass),
+     the crest (two tigers and the namemark) centred, Menu and Our story on the left, Find us and Book on the right,
+     in small spaced capitals. */
+  .bar--home .bar-in { position: relative; }
+  .bar--home .nav--home { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; }
+  .bar--home .nav-side { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 32px); }
+  .bar--home .nav--home a:not(.nav-book) { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--color-paper-light); text-decoration: none; }
+  /* The underline draws in from the start edge: a 1px rule, transform only (docs/MOTION.md). */
+  .bar--home .nav--home a:not(.nav-book)::after { content: ''; position: absolute; inset-inline: 0; bottom: 10px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform var(--dur-fast) var(--curve-out); }
+  .bar--home .nav--home a:not(.nav-book):is(:hover, :focus-visible)::after { transform: none; }
+  .bar--home .nav--home .nav-book { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; padding-inline: 20px; }
+  .bar--home .brand--crest { position: absolute; left: 50%; top: 50%; translate: -50% -50%; gap: 10px; font-size: 18px; color: var(--color-paper-light); }
+  .bar--home .crest-tigers { width: 36px; height: auto; filter: invert(1); }
+  /* Phones: the tigers alone in the middle; Our story moves to the footer and the menu sheet. */
+  @media (max-width: 719px) {
+    .bar--home .brand--crest :global(.namemark), .bar--home .nav--home a.nav-story { display: none; }
+    .bar--home .crest-tigers { width: 30px; }
+    .bar--home .nav--home, .bar--home .nav--home .nav-book { font-size: 12px; letter-spacing: 0.12em; }
+    .bar--home .nav-side { gap: 12px; }
+    .bar--home .nav--home .nav-book { padding-inline: 12px; }
   }
-  @media (max-width: 350px) {
-    .bar--home .nav--home { margin-left: 0; }
+  /* The narrowest phones: tighter spacing so Find us and Book clear the centred tigers. */
+  @media (max-width: 359px) {
+    .bar--home .nav--home, .bar--home .nav--home .nav-book { letter-spacing: 0.06em; }
+    .bar--home .nav-side { gap: 8px; }
+    .bar--home .nav--home .nav-book { padding-inline: 10px; }
   }
   @media (max-width: 640px) {
     .dock[data-dock] { transition: translate var(--dur-panel) var(--curve-panel), transform var(--dur-panel) var(--curve-panel), visibility var(--dur-panel); }

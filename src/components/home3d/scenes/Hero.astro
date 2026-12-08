@@ -185,11 +185,21 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   .video-toggle:hover { background: rgb(20 17 14 / 0.8); }
   .video-toggle:focus-visible { outline: 3px solid var(--color-paper-light); outline-offset: 3px; }
   :global(html:not(.js)) .video-toggle { display: none; }
-  /* The homepage header floats over the film: it takes no room of its own (the film slides up under it) and is
-     clear, with a soft shade for its text, until the film has scrolled away (data-bar-solid). Without JavaScript it
-     stays the solid bar above the film. */
-  :global(html.js .bar--home) { margin-bottom: calc(-1 * var(--home-bar, 0px)); transition: background-color var(--dur-fast) var(--curve-out), border-color var(--dur-fast) var(--curve-out); }
-  :global(html.js:not([data-bar-solid]) .bar--home) { background: linear-gradient(rgb(20 17 14 / 0.6), rgb(20 17 14 / 0)) border-box; border-bottom-color: transparent; }
+  /* The homepage header floats over the film: it takes no room of its own (the film slides up under it). It is a bar
+     of smoked glass: the film (or the page, once scrolled) blurs behind a warm ink tint, under a fine light edge. Over
+     the film the tint is light; once the film has scrolled away (data-bar-solid) it deepens, so the cream labels keep
+     their contrast over the light sections. Without backdrop-filter, the tint alone; without JavaScript, the solid
+     bar above the film. */
+  :global(html.js .bar--home) {
+    margin-bottom: calc(-1 * var(--home-bar, 0px)); border-bottom: 1px solid rgb(250 246 239 / 0.16);
+    background: rgb(26 23 20 / 0.86); box-shadow: inset 0 1px 0 rgb(250 246 239 / 0.08);
+    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+    transition: background-color var(--dur-fast) var(--curve-out);
+  }
+  :global(html.js:not([data-bar-solid]) .bar--home) { background: rgb(26 23 20 / 0.38); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :global(html.js:not([data-bar-solid]) .bar--home) { background: rgb(26 23 20 / 0.62); }
+  }
   /* The film carries the big namemark; the header's small one waits until the film has gone (one name at a time). */
   :global(html.js .bar--home .brand) { transition: opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
   /* visibility too: hidden from the tab order, not just transparent. */
