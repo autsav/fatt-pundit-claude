@@ -33,6 +33,7 @@ const list = listCta(dubai);
       const p = photos[b.id];
       return (
         <article class:list={['room-strip', i === 0 && 'room-strip--first']} id={`room-${b.id}`}>
+          {p && <Image class="room-strip-bg" src={p.src} alt="" aria-hidden="true" widths={[600, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />}
           {p && <Image class="room-strip-photo" src={p.src} alt={p.alt} widths={[600, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />}
           <span class="room-vert" aria-hidden="true">{b.shortName}</span>
           <div class="room-plate">
@@ -46,6 +47,7 @@ const list = listCta(dubai);
     })}
     <article class="room-strip room-strip--soon" id={`room-${dubai.id}`}>
       {/* Placeholder art until the real Dubai shopfront is photographed. */}
+      <Image class="room-strip-bg" src={dubaiArt} alt="" aria-hidden="true" widths={[600, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />
       <Image class="room-strip-photo" src={dubaiArt} alt="Illustration of a Fatt Pundit shopfront with the Dubai skyline behind" widths={[600, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" />
       <span class="room-vert" aria-hidden="true">{dubai.shortName}</span>
       <div class="room-plate">
@@ -64,7 +66,10 @@ const list = listCta(dubai);
   @media (min-width: 1024px) { .room-strips { min-height: 100svh; } }
   .room-strip { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--color-ink); }
   .room-strip + .room-strip { border-left: 1px solid var(--color-gold); }
-  .room-strip-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  /* The art sits above the plate, never under it. Narrow strips crop it (cover); the widened strip shows all of it (contain). */
+  .room-strip-photo { position: relative; flex: 1 1 0; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 40%; }
+  /* A dimmed copy of the same art fills the sides around the whole picture in the widened strip. */
+  .room-strip-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; }
   /* The name set upright up the strip, on a solid chip so it never sits bare on the photo. */
   .room-vert { position: absolute; top: 0; left: 0; padding: var(--space-4) var(--space-2); background: var(--color-ink-deep); color: var(--color-gold); writing-mode: vertical-rl; white-space: nowrap; transform: rotate(180deg); font-family: var(--font-display); font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; font-size: min(var(--step-display), 4.5svh); line-height: 1; }
   /* The plate: solid, always shown, never animated (DESIGN.md 4). */
@@ -76,9 +81,11 @@ const list = listCta(dubai);
   .room-plate .fp-btn { white-space: normal; text-align: center; max-width: 100%; }
   @media (min-width: 640px) {
     .room-strip--first { flex-grow: 2.2; }
-    .room-strips:has(.room-strip:hover, .room-strip:focus-within) .room-strip--first { flex-grow: 1; }
+    .room-strips:has(.room-strip:hover, .room-strip:focus-within) .room-strip--first:not(:hover, :focus-within) { flex-grow: 1; }
     .room-strip:hover { flex-grow: 2.2; }
     .room-strip:focus-within { flex-grow: 2.2; }
+    .room-strips:not(:has(.room-strip:hover, .room-strip:focus-within)) .room-strip--first .room-strip-photo,
+    .room-strip:is(:hover, :focus-within) .room-strip-photo { object-fit: contain; }
     .room-strips:has(.room-strip:hover, .room-strip:focus-within) .room-strip:not(:hover, :focus-within) .room-strip-photo { opacity: 0.55; }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -89,6 +96,9 @@ const list = listCta(dubai);
     .room-strips { flex-direction: column; }
     .room-strip { flex: none; min-height: 60svh; }
     .room-strip + .room-strip { border-left: 0; border-top: 1px solid var(--color-gold); }
-    .room-vert { display: none; }
+    .room-vert, .room-strip-bg { display: none; }
+    /* Phones stack the strips, so each shows its whole picture at its natural height. */
+    .room-strip { min-height: 0; }
+    .room-strip-photo { flex: none; height: auto; }
   }
 </style>
