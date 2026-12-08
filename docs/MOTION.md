@@ -78,8 +78,9 @@ the top layer (`overlay`, Chromium) the exit plays; elsewhere the close is insta
 should never wait on a script. The entry is still the keyframe (or `@starting-style`), so no browser
 lost one. The lightbox keeps its photo for the fade-out (`MS.fast`), which is the one scripted wait.
 
-**Buttons and links.** `.fp-btn`: lifts 2 px on hover (`--dur-spring`, `--curve-spring`), presses
-down 1 px at `--dur-press`, and in reduced motion neither moves. `.fp-link`: colour and underline
+**Buttons and links.** `.fp-btn`: lifts 2 px on hover (`--dur-spring`, `--curve-spring`) while its
+hover fill wipes in from the start edge (a `::before` layer, `translateX`, `--dur-fast`) and back out
+on leave; presses down 1 px at `--dur-press`, and in reduced motion nothing moves (the fill just appears). `.fp-link`: colour and underline
 thickness at `--dur-fast`. The same press and lift apply to `.fp-choice`, `.menu-tag`, the gate
 rows and the postcard links. A link to another page never waits for an animation except the one
 panel beat (260 ms) a chosen gate row or boarding pass holds its stamp before the room morphs in.

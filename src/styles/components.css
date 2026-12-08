@@ -90,12 +90,21 @@
     font-family: var(--font-body); font-size: var(--step-btn); font-weight: 700; line-height: 1.1; letter-spacing: var(--tracking-title); text-transform: none; text-decoration: none; white-space: nowrap;
     cursor: pointer; user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     transition: transform var(--dur-spring) var(--curve-spring), box-shadow var(--dur-fast) var(--curve-out), background-color var(--dur-fast) var(--curve-out), color var(--dur-fast) var(--curve-out), border-color var(--dur-fast) var(--curve-out);
+
+    isolation: isolate; overflow: clip;
   }
+  /* Hover fill wipes in from the start edge (and back out on leave) instead of swapping at once: a layer under the
+     label, transform only. Calm mode: the global safety net zeroes the duration, so the fill just appears. */
+  .fp-btn:not([data-state='done'])::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--btn-hover-bg); transform: translateX(-101%); transition: transform var(--dur-fast) var(--curve-out); }
+  :root[dir='rtl'] .fp-btn:not([data-state='done'])::before { transform: translateX(101%); }
+  .fp-btn--primary:is(:active, [data-force~='active'])::before { background: color-mix(in srgb, var(--fp-action-bg) 80%, black); }
+  .fp-btn:is(:disabled, [aria-disabled='true']):not([data-state='done'])::before { content: none; }
   .fp-btn--primary { --btn-bg: var(--fp-action-bg); --btn-fg: var(--fp-action-fg); --btn-border: var(--fp-action-bg); --btn-hover-bg: color-mix(in srgb, var(--fp-action-bg) 90%, black); --btn-hover-fg: var(--btn-fg); }
   .fp-btn--primary:is(:active, [data-force~='active']) { background: color-mix(in srgb, var(--fp-action-bg) 80%, black); }
   .fp-btn--text { --btn-border: transparent; --btn-hover-bg: transparent; --btn-hover-fg: var(--fp-link-hover); min-width: 0; min-height: var(--target-min); padding-inline: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-  .fp-btn:is([data-force~='hover']) { transform: translateY(-2px); box-shadow: 0 4px 0 var(--fp-shadow); background: var(--btn-hover-bg); color: var(--btn-hover-fg); }
-  @media (hover: hover) {  .fp-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--fp-shadow); background: var(--btn-hover-bg); color: var(--btn-hover-fg); }}
+  .fp-btn:is([data-force~='hover']) { transform: translateY(-2px); box-shadow: 0 4px 0 var(--fp-shadow); color: var(--btn-hover-fg); }
+  .fp-btn[data-force~='hover']::before { transform: none; }
+  @media (hover: hover) {  .fp-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 var(--fp-shadow); color: var(--btn-hover-fg); } .fp-btn:hover::before { transform: none; }}
   .fp-btn--text:is([data-force~='hover']) { transform: none; box-shadow: none; text-decoration-thickness: 3px; }
   @media (hover: hover) {  .fp-btn--text:hover { transform: none; box-shadow: none; text-decoration-thickness: 3px; }}
   .fp-btn:is(:active, [data-force~='active']) { transform: translateY(1px) scale(0.98); box-shadow: none; transition-duration: var(--dur-press); }
