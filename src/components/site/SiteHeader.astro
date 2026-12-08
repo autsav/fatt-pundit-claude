@@ -223,13 +223,19 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
      still doesn't fit (a narrower window, or a desktop scrollbar eating the width) the labels take a second line,
      never a sideways scroll. */
   @media (max-width: 400px) {
-    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; }
+    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; border-radius: 28px; }
     .bar--home .brand { font-size: 13px; }
     .bar--home .nav--home { gap: 10px; font-size: 15px; }
     .bar--home .nav--home .nav-book { padding-inline: 10px; font-size: 15px; }
   }
   @media (max-width: 350px) {
     .bar--home .nav--home { margin-left: 0; }
+  }
+  /* Phones, homepage: the film already shows the big name, so the pill holds just Menu, Find us and Book, sized to
+     them at the right, on one line. */
+  @media (max-width: 480px) {
+    .bar--home .brand { display: none; }
+    .bar--home .bar-in { width: fit-content; margin-inline: auto clamp(10px, 3vw, 32px); flex-wrap: nowrap; border-radius: 999px; padding-left: 16px; }
   }
   @media (max-width: 640px) {
     .dock[data-dock] { transition: translate var(--dur-panel) var(--curve-panel), transform var(--dur-panel) var(--curve-panel), visibility var(--dur-panel); }
