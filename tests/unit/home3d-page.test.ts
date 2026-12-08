@@ -56,10 +56,9 @@ describe('homepage scenes (dist/index.html)', () => {
     expect(html).not.toMatch(/home3d-root|<canvas\b|three\.module|webgl/i);
   });
 
-  it('gives every scene but the hero layers with a depth, and pins the stamps', () => {
-    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'route' && x !== 'rooms')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
-    expect(scenes.stamps).toMatch(/class="[^"]*\bscene-track\b/);
-    expect(scenes.route).not.toMatch(/\bscene-track\b/);
+  it('gives every scene but the hero layers with a depth, and pins the stamps and the route', () => {
+    for (const id of SCENE_IDS.slice(1).filter((x) => x !== 'cuisine' && x !== 'rooms')) expect(scenes[id], id).toMatch(/\bdata-depth="[\d.]+"/);
+    for (const id of ['stamps', 'route']) expect(scenes[id], id).toMatch(/class="[^"]*\bscene-track\b/);
   });
 
   it('pins and moves only when the runtime allows it ([data-px]: not reduced motion, not paused)', () => {
@@ -270,27 +269,29 @@ describe('homepage content', () => {
     expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
     for (const m of scenes.stamps.match(/<div\b[^>]*class="[^"]*\bsticker\b[^"]*"[^>]*>/g) ?? []) expect(m).toContain('aria-hidden="true"');
     expect(scenes.stamps).toContain('href="/our-story/"');
-    // The route is four dates on a deep ground: title, the story.ts caption, a gold timeline; no map, ship or paintings.
+    // The route is the real history ("Voyage across"): two framed paintings either side of a gold rail with four dated
+    // stops; the ship sails the rail to 1924 (its static place), the line draws behind it.
     const r = text(scenes.route);
-    expect(scenes.route).toContain('surface-deep');
-    expect(text(outer(scenes.route, /<h2\b[^>]*>/)).trim()).toBe('Guangdong to Calcutta');
-    expect(outer(scenes.route, /<h2\b[^>]*>/)).not.toContain('fp-reveal');
-    expect(r).toContain(caption('p03-at-sea'));
-    const ol = outer(scenes.route, /<ol\b[^>]*class="[^"]*\broute-stops\b[^"]*"[^>]*>/);
+    expect(text(outer(scenes.route, /<h2\b[^>]*>/)).trim()).toBe('From Canton to Tangra');
+    expect(outer(scenes.route, /<h2\b[^>]*>/)).toContain('id="route-title"');
+    const arts = scenes.route.match(/<figure\b[^>]*class="[^"]*\bhistory-art\b[^"]*"[^>]*>/g) ?? [];
+    expect(arts.length).toBe(2);
+    for (const f of arts) expect(f).toMatch(/data-axis="x"/);
+    expect(scenes.route.match(/<img\b[^>]*alt="Watercolour of [^"]+"/g)?.length).toBe(2);
+    const ol = outer(scenes.route, /<ol\b[^>]*class="[^"]*\bhistory-stops\b[^"]*"[^>]*>/);
     const lis = ol.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
-    expect(lis.length).toBe(4);
     expect(lis.map((l) => text(l.match(/class="stop-year"[^>]*>([^<]*)</)![1]))).toEqual(['1770s', '1800s', 'Early 1900s', '1924']);
-    lis.forEach((l, i) => expect(l).toMatch(new RegExp(`class="[^"]*\\bfp-reveal\\b[^"]*"[^>]*style="--i:${i + 1}"`)));
     expect(scenes.route.match(/stop-dot--now/g)?.length).toBe(1);
     expect(lis[3]).toContain('stop-dot--now');
+    expect(scenes.route).toMatch(/<path\b[^>]*data-route/);
+    const shipAt = scenes.route.match(/<g\b[^>]*data-ship[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/) ?? scenes.route.match(/<g\b[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*data-ship/);
+    expect(shipAt).not.toBeNull();
+    expect(Number(shipAt![2])).toBeGreaterThan(300); // at the 1924 stop, not Canton
     // Each stop is backed by a story.ts truth note.
     for (const t of ['Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', 'Nanking']) expect(r, t).toContain(t);
     for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
-    // The title sits in a half-width column: capped, never the hero-size step.
-    expect(css).toMatch(/\.route-title[^{]*\{[^}]*font-size:\s*min\(var\(--step-display\)/);
-    expect(css).not.toMatch(/\.route-title[^{]*\{[^}]*--step-display-xl/);
     expect(scenes.route).toMatch(/href="\/our-story\/"/);
-    expect(scenes.route).not.toMatch(/data-ship|data-route|history-art/);
+    expect(r).toContain('Thomas Daniell');
   });
 
   it('ends on the big Book with groups', () => {
