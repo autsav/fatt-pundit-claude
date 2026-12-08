@@ -25,7 +25,7 @@ const BARS = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 
     <p class="r-row"><span>Table</span><span>For you</span></p>
     <p class="r-row r-total"><span>Total</span><span>A good night</span></p>
     <p class="r-rule" aria-hidden="true"></p>
-    <p class="r-c">Thank you for travelling with Fatt Pundit</p>
+    <p class="r-c">Come back hungry</p>
     <svg class="r-bars" viewBox="0 0 90 18" preserveAspectRatio="none" aria-hidden="true">
       {BARS.reduce<{ x: number; w: number }[]>((acc, w) => [...acc, { x: (acc.at(-1)?.x ?? -2) + (acc.at(-1)?.w ?? 0) + 1, w }], []).map((r) => <rect x={r.x} width={r.w} height="18" />)}
     </svg>
