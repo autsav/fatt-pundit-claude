@@ -10,6 +10,8 @@ import { getEntry } from 'astro:content';
 import ParallaxScene from '../ParallaxScene.astro';
 import type { Branch } from '@/lib/site-data';
 import frameArt from '@/assets/images/brand/frame.png';
+import peaksHigh from '@/assets/images/brand/mountains-b.png';
+import peaksLow from '@/assets/images/brand/mountains-c.png';
 import momoKidGoat from '@/assets/images/dishes/momo-kid-goat.jpg';
 import prawns from '@/assets/images/dishes/bombay-chilly-prawns.jpg';
 import spinach from '@/assets/images/dishes/crackling-spinach.jpg';
@@ -45,6 +47,11 @@ const words = [
 ];
 ---
 <ParallaxScene id="cuisine">
+  {/* Cut-out peaks on their own depth layers, travelling opposite ways as the page scrolls (the Himalayan leg of the
+      route). The lower range sits across the seam into Find us. At rest 0.5 (scene centred) they sit where the layout
+      puts them, so calm mode and no-JS see the same picture. Wide screens only: phones keep the words clear. */}
+  <Image slot="art" class="cut cut--high" src={peaksHigh} alt="" widths={[200, 355]} sizes="14vw" loading="lazy" decoding="async" data-depth="1" data-travel="22" />
+  <Image slot="art" class="cut cut--low" src={peaksLow} alt="" widths={[228]} sizes="16vw" loading="lazy" decoding="async" data-depth="1" data-travel="-34" />
   <div class="wrap cuisine">
     <h2 id="cuisine-title" class="home-label">What to order</h2>
     <ol class="menu-words" style={`--frame:url(${frame.src})`} data-menu-words>
@@ -82,6 +89,13 @@ const words = [
 
 <style>
   .cuisine { padding-block: var(--space-9); text-align: center; }
+  .cut { display: none; }
+  @media (min-width: 900px) {
+    /* translate (not transform) sets the seam offset, so the runtime's transform composes with it. */
+    .cut { display: block; position: absolute; z-index: 1; height: auto; pointer-events: none; }
+    .cut--high { top: var(--space-8); left: max(var(--space-5), 5vw); width: clamp(150px, 14vw, 240px); }
+    .cut--low { bottom: 0; right: max(var(--space-5), 7vw); width: clamp(130px, 12vw, 200px); translate: 0 55%; }
+  }
   .cuisine h2 { margin: 0; }
   .cuisine h2::after { content: ''; display: block; width: 3rem; margin: var(--space-3) auto 0; border-top: var(--border-rule) solid var(--color-gold); }
   .menu-words { --step: 450ms; position: relative; margin: var(--space-7) 0 0; padding: 0 0 calc(min(62vw, 260px) * 1.396 + var(--space-6)); list-style: none; }
