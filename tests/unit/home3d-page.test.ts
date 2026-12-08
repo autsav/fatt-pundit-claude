@@ -248,13 +248,16 @@ describe('homepage content', () => {
     expect(wrap).toContain('--tile:url(');
     expect(st.match(/\bdata-counter\b/g)?.length ?? 0).toBe(1);
     expect(outer(st, /<div\b[^>]*class="[^"]*\bsticker--r\b[^"]*"[^>]*>/)).toContain('data-counter');
-    // The logo stamps are never rotated; every text plate has a paper surface, never the bare tile.
+    // The logo stamps are never rotated; every text block sits on a solid surface (brand black for the negative logos), never the bare tile.
     const rule = (sel: string) => [...css.replace(/\[data-astro-cid-\w+\]/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel)).map((m) => m[2]).join(';');
     expect(rule('.plate-mount')).not.toMatch(/(^|;)\s*(rotate|transform|scale)\s*:/);
     // The wrap is positioned, so the content wrapper must be too, or the tile paints over the title and link.
     expect(rule('.stamps')).toMatch(/(^|;)\s*position:\s*relative/);
     expect(rule('.stamps-wrap')).toMatch(/position:\s*absolute/);
-    for (const sel of ['.plate-words', '.stamps-title', '.stamps-more a']) expect(rule(sel), sel).toMatch(/background:\s*var\(--color-paper(-light)?\)/);
+    for (const sel of ['.plate-words', '.stamps-title', '.stamps-more a']) expect(rule(sel), sel).toMatch(/background:\s*var\(--color-(paper(-light)?|ink)\)/);
+    // Negative (tiger orange) logos on the dark ground, as the B3 guidelines require (p.15).
+    expect(st).toMatch(/<img\b[^>]*logo-stamp-negative-fatt/);
+    expect(st).toMatch(/<img\b[^>]*logo-stamp-negative-pundit/);
   });
 
   it('says what the name really means (stamps), the real history after the route', () => {
