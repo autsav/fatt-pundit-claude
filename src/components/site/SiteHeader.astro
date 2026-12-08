@@ -10,6 +10,9 @@ import { onlineSummary } from '@/lib/site-data';
 import { listCta } from '@/lib/waitlist';
 import BookDrawer from './BookDrawer.astro';
 import Namemark from './Namemark.astro';
+import { Image } from 'astro:assets';
+// Homepage only: the two tigers join the header's name once "One name, two worlds" has scrolled away (Hero.astro).
+import tigersArt from '@/assets/images/brand/token-tigers.png';
 
 interface Props {
   branches: Branch[];
@@ -42,7 +45,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 {import.meta.env.PUBLIC_LAUNCH !== 'true' && <aside class="preview-flag" aria-label="Preview notice"><span class="pf-long">Website preview for Fatt Pundit, not the live site. Prices and photos to be confirmed</span><span class="pf-short">Website preview, not the live site</span></aside>}
 <header class:list={['bar', { 'bar--home': home }]}>
   <div class="wrap bar-in">
-    <a class="brand" href={home ? '#hero' : path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home"><Namemark /></a>
+    <a class="brand" href={home ? '#hero' : path === '/' ? '#top' : '/'} aria-label="Fatt Pundit, home">{home && <Image class="brand-tigers" src={tigersArt} alt="" widths={[68, 136]} sizes="34px" loading="lazy" />}<Namemark /></a>
     {home ? (
     <nav aria-label="Main" class="nav nav--home">
       <a href="#footer-menus" data-menus-open aria-haspopup="dialog">Menu</a>

@@ -144,7 +144,17 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   const first = document.querySelector<HTMLElement>('.hero-first');
   if (bar && first) {
     let raf = 0;
-    const solid = () => { raf = 0; document.documentElement.toggleAttribute('data-bar-solid', first.getBoundingClientRect().bottom <= bar.offsetHeight + 1); };
+    // One name at a time: the header's small namemark appears once the film's big one has passed under the header
+    // (data-name-out), and the two tigers join it once "One name, two worlds" has scrolled away (data-tigers-in).
+    const name = document.getElementById('hero-title');
+    const stamps = document.getElementById('stamps');
+    const solid = () => {
+      raf = 0;
+      const h = bar.offsetHeight + 1, root = document.documentElement;
+      root.toggleAttribute('data-bar-solid', first.getBoundingClientRect().bottom <= h);
+      if (name) root.toggleAttribute('data-name-out', name.getBoundingClientRect().bottom <= h);
+      if (stamps) root.toggleAttribute('data-tigers-in', stamps.getBoundingClientRect().bottom <= h);
+    };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(solid); }, { passive: true });
     solid();
   }
@@ -194,7 +204,15 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
      stays the solid bar above the film. */
   :global(html.js .bar--home) { margin-bottom: calc(-1 * var(--home-bar, 0px)); transition: background-color var(--dur-fast) var(--curve-out), border-color var(--dur-fast) var(--curve-out); }
   :global(html.js:not([data-bar-solid]) .bar--home) { background: linear-gradient(rgb(20 17 14 / 0.6), rgb(20 17 14 / 0)) border-box; border-bottom-color: rgb(203 160 82 / 0.7); box-shadow: none; }
-  /* The gilded rail (N1) shows the namemark at its left over the film too. */
+  /* One name at a time: while the film's big namemark is in view the header's small one waits; it fades in once the
+     big one has passed under the header (data-name-out). visibility too: out of the tab order while hidden. */
+  :global(html.js .bar--home .brand) { transition: opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
+  :global(html.js:not([data-name-out]) .bar--home .brand) { opacity: 0; visibility: hidden; }
+  /* The two tigers join the name once "One name, two worlds" has gone (data-tigers-in): light on the ink bar. */
+  :global(.bar--home .brand-tigers) { display: none; width: 34px; height: auto; margin-right: 10px; filter: invert(1); }
+  :global(html.js[data-tigers-in] .bar--home .brand-tigers) { display: block; }
+  @keyframes tigers-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: no-preference) { :global(html.js[data-tigers-in]:not([data-motion='paused']) .bar--home .brand-tigers) { animation: tigers-in var(--dur-panel) var(--curve-out); } }
 
   /* "Sand credits" (S1, 2026-12-08): the rooms as a credits line on sand under the film, a black hairline above,
      ink caps, small tiger-orange dots between (a fill, never text), today's status in ink. */
