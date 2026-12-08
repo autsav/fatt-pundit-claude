@@ -1,8 +1,10 @@
 ---
 /**
- * Scene 5, the rooms ("Gallery wall"): the three storefront illustrations hung like framed prints on the night
- * ground, each shown whole on a paper mount in a gold frame, with a gallery caption beneath (name, address, status,
- * Book). Nothing moves: the caption is never hidden or animated.
+ * Scene 5, the rooms ("Gallery wall" on "Dusk street", U2): the three storefront illustrations shown whole as
+ * framed prints on a paper mount in a gold frame, with a gallery caption beneath (name, address, status, Book).
+ * From 1180px they stand on a dusk street: a lighter sky to a skyline, paving drawn in perspective, the outer
+ * prints turned in, reflections, and (from 1360px) a street lamp in each side margin. All decoration is static and
+ * aria-hidden; nothing animates, so reduced motion and Pause need nothing. The caption is never hidden or animated.
  * Each print is an <article>; the name links to the room's page and Book is its own link, so no link holds another.
  * Status uses [data-open-now], filled by the painter in index.astro.
  */
@@ -25,9 +27,25 @@ const photos: Record<string, { src: ImageMetadata; alt: string }> = {
 const list = listCta(dubai);
 ---
 <ParallaxScene id="rooms" class="surface-night">
+  <div class="rooms-dusk">
   <div class="wrap rooms-head">
     <h2 id="rooms-title" class="home-display home-display--title">Find us</h2>
     <p class="scene-text">{roomsIntro(rooms, dubai)}</p>
+  </div>
+  <div class="room-street">
+  <div class="street-art" aria-hidden="true">
+    <div class="street-glow"></div>
+    <svg class="street-skyline" viewBox="0 0 1440 200" preserveAspectRatio="none" focusable="false">
+      <path class="street-far" d="M0 200V150h90V120h40v30h60V110h50v40h80V100h40v-30h8v30h40v50h90V120h60v30h70V90h50v60h60V130h40v20h80V110h40v40h60V100h30V60h6v40h30v50h70V120h50v30h60V90h40v60h80V130h50v70Z" />
+      <path class="street-near" d="M0 200V120h60V90h20v-20h10v20h40v40h50V70h30v-30h8v30h30v60h70V100h40V60h20V40h6v20h20v40h60v30h50V80h40v-20h30v20h20v50h70V90h30V50h40v40h20v30h60V70h50v-30h10v30h30v60h50v-70h10V0h6v60h10v70h40V90h50v50h40v-40h30v30h70V70h40v30h40v-20h30v50h50V100h50v100Z" />
+    </svg>
+    <div class="street-pavement"><div class="street-paving"></div></div>
+    <div class="street-rain"></div>
+    {['l', 'r'].map((side) => (
+      <div class={`street-lamp street-lamp--${side}`}>
+        <span class="lamp-glow"></span><span class="lamp-finial"></span><span class="lamp-cap"></span><span class="lamp-glass"></span><span class="lamp-bar"></span><span class="lamp-post"></span><span class="lamp-base"></span><span class="lamp-shadow"></span>
+      </div>
+    ))}
   </div>
   <div class="wrap room-wall" data-fab-hide>
     {[...rooms, dubai].map((b) => {
@@ -39,6 +57,7 @@ const list = listCta(dubai);
             {/* Dubai: placeholder art until the real shopfront is photographed. */}
             <Image class="room-art" src={p.src} alt={p.alt} widths={[400, 800]} sizes="300px" loading="lazy" />
           </div>
+          <div class="room-reflect" aria-hidden="true"><div class="room-reflect-mount"><Image class="room-art" src={p.src} alt="" widths={[400, 800]} sizes="300px" loading="lazy" /></div></div>
           <div class="room-caption">
             <h3 class="room-name"><a href={`/${b.id}/`}>{b.shortName}</a></h3>
             {soon ? (
@@ -58,13 +77,19 @@ const list = listCta(dubai);
       );
     })}
   </div>
+  </div>
+  </div>
 </ParallaxScene>
 
 <style>
-  .rooms-head { padding-block: var(--space-9) var(--space-7); }
+  /* Dusk: the lighter sky behind the whole scene (slate deep, paper text reads on it); the street adds the rest. */
+  .rooms-dusk { position: relative; overflow: hidden; background: color-mix(in srgb, var(--color-slate-deep) 92%, var(--color-paper)); }
+  .rooms-head { position: relative; padding-block: var(--space-9) var(--space-7); }
+  .room-street { position: relative; }
+  .street-art { display: none; }
   .rooms-head h2 { margin: 0; }
   /* Three prints in a row; one column, centred, below 900px. */
-  .room-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); padding-bottom: var(--space-9); }
+  .room-wall { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); padding-bottom: var(--space-9); }
   @media (max-width: 899px) { .room-wall { grid-template-columns: minmax(0, 1fr); gap: var(--space-9); } }
   .room-print { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); text-align: center; }
   /* The print: the whole picture on a paper mount, a gold frame line just outside it, a hard shadow. */
@@ -78,4 +103,43 @@ const list = listCta(dubai);
   .room-name a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
   .room-name a:focus-visible { outline: 3px solid var(--fp-ring); outline-offset: 2px; }
   .room-caption .fp-btn { margin-top: var(--space-2); white-space: normal; text-align: center; max-width: 100%; }
+  .room-reflect { display: none; }
+  .room-mount, .room-caption { position: relative; }
+
+  /* From 1180px every mount is 300px wide (440px tall), so the street's horizon sits at the mounts' feet. */
+  @media (min-width: 1180px) {
+    .room-street { --horizon: 440px; background: linear-gradient(color-mix(in srgb, var(--color-slate-deep) 92%, var(--color-paper)), color-mix(in srgb, var(--color-slate) 70%, var(--color-paper)) 55%, color-mix(in srgb, var(--color-sand) 60%, var(--color-paper-light)) var(--horizon)); }
+    .street-art { display: block; position: absolute; inset: 0; pointer-events: none; }
+    .street-glow { position: absolute; left: 50%; top: calc(var(--horizon) - 260px); width: 900px; height: 360px; translate: -50% 0; background: radial-gradient(ellipse 50% 50% at 50% 70%, rgb(246 239 228 / 0.55), rgb(246 239 228 / 0) 70%); }
+    .street-skyline { position: absolute; left: 0; top: calc(var(--horizon) - 180px); width: 100%; height: 180px; }
+    .street-far { fill: var(--color-slate); opacity: 0.55; }
+    .street-near { fill: var(--color-slate-deep); }
+    .street-pavement { position: absolute; left: 0; right: 0; top: var(--horizon); bottom: 0; overflow: hidden; perspective: 520px; perspective-origin: 50% 0; background: var(--color-slate-deep); border-top: 1px solid rgb(246 239 228 / 0.6); }
+    .street-paving { position: absolute; left: -60%; right: -60%; top: 0; height: 900px; transform: rotateX(62deg); transform-origin: 50% 0; background-color: color-mix(in srgb, var(--color-slate-deep) 90%, var(--color-paper)); background-image: linear-gradient(rgb(218 199 181 / 0.35) 2px, transparent 2px), linear-gradient(90deg, rgb(218 199 181 / 0.35) 2px, transparent 2px); background-size: 110px 70px; }
+    .street-pavement::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(26 23 20 / 0), rgb(26 23 20 / 0.6)); }
+    .street-rain { position: absolute; inset: 0; background: repeating-linear-gradient(105deg, rgb(246 239 228 / 0) 0 26px, rgb(246 239 228 / 0.07) 26px 27px); }
+    /* The prints: depth from a stacked gold edge, the outer two turned in, a shadow and a reflection on the street. */
+    .room-print { perspective: 900px; }
+    .room-mount { box-shadow: 1px 1px 0 var(--color-gold), 3px 3px 0 color-mix(in srgb, var(--color-gold) 75%, var(--color-ink)), 5px 5px 0 color-mix(in srgb, var(--color-gold) 55%, var(--color-ink)), 7px 7px 0 color-mix(in srgb, var(--color-gold) 35%, var(--color-ink)), 14px 18px 24px rgb(13 11 9 / 0.45); }
+    .room-print:first-child :is(.room-mount, .room-reflect) { transform: rotateY(14deg); }
+    .room-print:last-child :is(.room-mount, .room-reflect) { transform: rotateY(-14deg); }
+    .room-reflect { display: block; width: 300px; height: 100px; margin-top: calc(14px - var(--space-6)); overflow: hidden; opacity: 0.28; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+    .room-reflect-mount { padding: 12px; background: var(--color-paper-light); transform: scaleY(-1); transform-origin: 50% 0; margin-top: var(--horizon); }
+    .room-caption .room-addr { color: var(--color-paper); }
+  }
+  /* The lamps stand in the side margins only where those are wide enough to keep clear of the prints. */
+  @media (min-width: 1360px) {
+    .street-lamp { position: absolute; top: 0; width: 180px; height: calc(var(--horizon) + 260px); display: flex; flex-direction: column; align-items: center; }
+    .street-lamp--l { left: calc(max(0px, (100% - 1240px) / 2) / 2 - 40px); }
+    .street-lamp--r { right: calc(max(0px, (100% - 1240px) / 2) / 2 - 40px); }
+    .street-lamp > span { display: block; flex: none; }
+    .lamp-glow { width: 400px; height: 400px; margin: -150px 0 -250px; border-radius: 50%; background: radial-gradient(circle, rgb(203 160 82 / 0.6), rgb(203 160 82 / 0) 65%); }
+    .lamp-finial { width: 20px; height: 22px; border-radius: 50% 50% 0 0; background: var(--color-ink); }
+    .lamp-cap { width: 50px; height: 18px; border-radius: 6px 6px 0 0; background: var(--color-ink); }
+    .lamp-glass { width: 76px; height: 96px; clip-path: polygon(12% 0, 88% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--color-gold) 80%, var(--color-ink)), var(--color-paper) 45%, var(--color-gold) 60%, color-mix(in srgb, var(--color-gold) 65%, var(--color-ink))); box-shadow: 0 0 48px rgb(203 160 82 / 0.85); }
+    .lamp-bar { width: 92px; height: 12px; background: var(--color-ink); }
+    .street-lamp > .lamp-post { flex: 1; width: 22px; background: linear-gradient(90deg, var(--color-ink-deep), color-mix(in srgb, var(--color-ink) 60%, var(--color-sand)) 40%, var(--color-ink) 70%, var(--color-ink-deep)); }
+    .lamp-base { width: 64px; height: 38px; border-radius: 6px 6px 0 0; background: linear-gradient(90deg, var(--color-ink-deep), color-mix(in srgb, var(--color-ink) 60%, var(--color-sand)) 40%, var(--color-ink-deep)); }
+    .lamp-shadow { width: 170px; height: 32px; margin-top: -6px; border-radius: 50%; background: radial-gradient(ellipse, rgb(13 11 9 / 0.55), rgb(13 11 9 / 0) 70%); }
+  }
 </style>
