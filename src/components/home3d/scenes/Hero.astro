@@ -150,8 +150,12 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
 </script>
 
 <style>
-  /* The film is the whole first screen (below the header) at every width; the restaurant band follows it. */
+  /* Phones: the film is the whole first screen (below the header); the restaurant band follows it. */
   .hero-first { display: flex; flex-direction: column; height: calc(100svh - var(--home-top, 4.5rem)); min-height: 20rem; }
+  /* From 720px the film and the restaurant band together fill the first screen (the band is about 9.75rem tall). */
+  @media (min-width: 720px) {
+    .hero-first { height: calc(100svh - var(--home-top, 4.5rem) - 9.75rem); }
+  }
   .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   /* A scrim heaviest behind the centred title (and at the foot, for the toggle), lighter at the edges so the food shows. */
