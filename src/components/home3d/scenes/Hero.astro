@@ -35,6 +35,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
       <div class="hero-over wrap">
       <div class="hero-title">
         <Image class="hero-tigers" src={tigersArt} alt="" widths={[200, 400]} sizes="(min-width: 720px) 200px, 150px" loading="eager" decoding="async" fetchpriority="low" />
+        <span class="hero-rule" aria-hidden="true"></span>
         <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
         <p class="band-what">{heroLine(rooms)}</p>
         <p class="hero-acts">
@@ -152,14 +153,15 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
 <style>
   /* Phones: the film is the whole first screen (below the header); the restaurant band follows it. */
   .hero-first { display: flex; flex-direction: column; height: calc(100svh - var(--home-top, 4.5rem)); min-height: 20rem; }
-  /* From 720px the film and the restaurant band together fill the first screen (the band is about 9.75rem tall). */
+  /* From 720px the film and the restaurant band together fill the first screen (the band is about 9.375rem tall). */
   @media (min-width: 720px) {
-    .hero-first { height: calc(100svh - var(--home-top, 4.5rem) - 9.75rem); }
+    .hero-first { height: calc(100svh - var(--home-top, 4.5rem) - 9.375rem); }
   }
   .hero-video { position: relative; flex: 1 1 auto; background: var(--color-ink); overflow: hidden; }
   .hero-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  /* A scrim heaviest behind the centred title (and at the foot, for the toggle), lighter at the edges so the food shows. */
-  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 55% 50% at 50% 52%, rgb(13 11 9 / 0.5), rgb(13 11 9 / 0.18)), linear-gradient(to bottom, rgb(13 11 9 / 0.25), transparent 22%, transparent 78%, rgb(13 11 9 / 0.3)); }
+  /* "Cinema title card" (H1, 2026-12-08): a deeper, even ink scrim over the whole film, a touch heavier at the head
+     (for the header) and the foot (for the toggle), so the title reads like an opening card. */
+  .hero-video::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(26 23 20 / 0.68), rgb(26 23 20 / 0.55) 22%, rgb(26 23 20 / 0.55) 78%, rgb(26 23 20 / 0.68)); }
   /* A cinema poster: namemark, line and the two actions centred on the film, clear of the header and the toggle. */
   .hero-over { position: absolute; z-index: 1; inset: var(--home-bar, 4.5rem) 0 0; display: grid; place-items: center; padding-block: var(--space-4) calc(48px + var(--space-6)); color: var(--color-paper-light); }
   .hero-title { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); text-align: center; }
@@ -167,6 +169,8 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   :global(html:not(.js)) .hero-over { inset: 0 0 72px; }
   /* The black ink mark turned light for the film, with a soft shadow so it lifts off the dish. */
   .hero-tigers { display: block; width: clamp(150px, 12vw, 200px); height: auto; filter: invert(1) drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)) drop-shadow(0 4px 16px rgb(0 0 0 / 0.6)); }
+  /* A short gold rule between the tigers and the name, like the divider on a title card. */
+  .hero-rule { display: block; width: 5rem; height: 1px; background: var(--color-gold); }
   .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.55)); }
   .band-mark :global(.namemark) { width: min(90vw, 46rem); height: auto; }
   .band-mark :global(.namemark svg) { width: 100%; height: auto; }
@@ -195,7 +199,9 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   /* visibility too: hidden from the tab order, not just transparent. */
   :global(html.js:not([data-bar-solid]) .bar--home .brand) { opacity: 0; visibility: hidden; }
 
-  .hero-band { background: var(--fp-bg); color: var(--fp-fg); border-top: 6px solid var(--color-tiger); }
+  /* The rooms as a credits line on ink under the film: paper caps, gold dots between, today's status in sand. */
+  .hero-band { --fp-bg: var(--color-ink-deep); --fp-fg: var(--color-paper); --fp-fg-muted: var(--color-sand); --fp-link: var(--color-sand); --fp-link-hover: var(--color-gold); background: var(--fp-bg); color: var(--fp-fg); }
+  .band-status { color: var(--color-sand); }
   /* The rooms as big words, each with its open-now (or "Opening soon") under it; a dot between them on wide screens. */
   .band-rooms { max-width: 1400px; margin-block: 0; padding-block: var(--space-6); list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-5) clamp(24px, 4vw, 64px); }
   .band-room { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
@@ -205,10 +211,10 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
     font-size: clamp(2rem, 0.5rem + 3vw, 3.25rem); line-height: 1; color: inherit; text-decoration: none;
   }
   .band-name:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.12em; }
-  .band-soon { color: var(--fp-link); font-weight: 700; }
+  .band-soon { color: var(--color-gold); font-weight: 700; }
   /* A dot between the names on wide screens; a name that wraps to a new line ([data-line-start]) has none. */
   @media (min-width: 720px) {
     .band-room { position: relative; }
-    .band-room + .band-room:not([data-line-start])::before { content: ''; position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px) / 2 - 7px); top: calc(clamp(2rem, 0.5rem + 3vw, 3.25rem) / 2 - 7px); width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+    .band-room + .band-room:not([data-line-start])::before { content: ''; position: absolute; left: calc(-1 * clamp(24px, 4vw, 64px) / 2 - 4px); top: calc(clamp(2rem, 0.5rem + 3vw, 3.25rem) / 2 - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--color-gold); }
   }
 </style>
