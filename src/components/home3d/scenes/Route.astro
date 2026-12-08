@@ -1,12 +1,13 @@
 ---
 /**
- * Scene 3, the route: "The real history · From Canton to Tangra" (client pick 2026-12-08, "Voyage across"). One full
- * screen, pinned from 1000px wide: two framed Daniell watercolours either side of a gold voyage rail holding the four
- * real dated stops (the story.ts truth notes).
- * Motion (parallax-runtime.ts, scroll-driven, transform/opacity plus the rail's stroke draw): the heading fades up,
- * Canton slides in from the left and Calcutta from the right at different depths, each painting drifts a little in
- * its mat, and the brand ship sails down the rail from Canton to the 1924 stop while the line draws behind it.
- * Static layout (reduced motion, Pause motion, no JS) = the end state: paintings in place, rail drawn, ship at 1924.
+ * Scene 3, the route: "The real history · From Canton to Tangra" on "Gold land, ink sea" (client pick G2, 2026-12-08).
+ * One full screen, pinned from 1000px wide. The top is gold land (Pantone 7407, a main brand colour) holding the title
+ * and the two Daniell watercolours; the bottom is an ink sea band carrying a gold voyage line with the four real dated
+ * stops (the story.ts truth notes) left to right, Canton's side to Calcutta's.
+ * Motion (parallax-runtime.ts, scroll-driven, transform/opacity plus the line's stroke draw): the heading fades up,
+ * Canton slides in from the left and Calcutta from the right at different depths, the sea band rises in, and the brand
+ * ship sails the line from 1770s to 1924 while the line draws behind it.
+ * Static layout (reduced motion, Pause motion, no JS) = the end state: paintings in place, line drawn, ship at 1924.
  */
 import { Image, getImage } from 'astro:assets';
 import ParallaxScene from '../ParallaxScene.astro';
@@ -21,87 +22,96 @@ const stops = [
   ['Early 1900s', 'Hakka families in Tangra'],
   ['1924', 'Nanking, the first Chinese restaurant'],
 ];
-// The rail: one row per stop (ROW px apart, matching .history-stops li), dots centred on x = RX.
-const ROW = 112;
-const RX = 20;
-const Y0 = 12;
-const yEnd = Y0 + ROW * (stops.length - 1);
+// The voyage line: 960 user units wide, one stop at the centre of each quarter, so the stop columns below line up.
+const VW = 960;
+const Y = 30;
+const xs = stops.map((_, i) => (VW / stops.length) * (i + 0.5));
+const [x0, xEnd] = [xs[0], xs[xs.length - 1]];
 ---
 <ParallaxScene id="route" pin={220}>
   <div class="route-history">
-    <div class="wrap history-in">
-      <header class="history-head" data-depth="0" data-fade="0.12,1">
-        <p class="history-kicker">The real history</p>
-        <h2 id="route-title" class="history-title">From Canton to Tangra</h2>
-        <span class="history-rule" aria-hidden="true"></span>
-      </header>
-      <div class="history-row">
-        <figure class="history-art" data-depth="1" data-axis="x" data-travel="18" data-cap="260" data-until="0.5">
-          <div class="history-mat"><div class="history-crop"><div class="history-drift" data-depth="0.3" data-cap=""><Image class="history-img" src={cantonArt} alt="Watercolour of the Canton River near Whampoa: a wide river with junks and a pagoda on the far shore, framed by trees, a banana plant and figures resting on a rocky bank." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 30vw, 100vw" loading="lazy" /></div></div></div>
-          <figcaption>Canton · 1780</figcaption>
-        </figure>
-        <div class="history-spine">
-          <svg class="history-rail" viewBox={`0 0 40 ${yEnd + 2 * Y0}`} width="40" height={yEnd + 2 * Y0} aria-hidden="true" focusable="false">
-            <path class="rail-dots" d={`M${RX} ${Y0}V${yEnd}`} />
-            <path class="rail-drawn" d={`M${RX} ${Y0}V${yEnd}`} pathLength="1" data-route />
-            <g data-ship transform={`translate(${RX} ${yEnd})`}>
-              <image href={ship.src} x="-17" y="-34" width="34" height="33" />
+    <div class="history-land">
+      <div class="wrap history-land-in">
+        <header class="history-head" data-depth="0" data-fade="0.12,1">
+          <p class="history-kicker">The real history</p>
+          <h2 id="route-title" class="history-title">From Canton to Tangra</h2>
+          <span class="history-rule" aria-hidden="true"></span>
+        </header>
+        <div class="history-row">
+          <figure class="history-art" data-depth="1" data-axis="x" data-travel="18" data-cap="260" data-until="0.5">
+            <div class="history-mat"><div class="history-crop"><div class="history-drift" data-depth="0.3" data-cap=""><Image class="history-img" src={cantonArt} alt="Watercolour of the Canton River near Whampoa: a wide river with junks and a pagoda on the far shore, framed by trees, a banana plant and figures resting on a rocky bank." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 30vw, 100vw" loading="lazy" /></div></div></div>
+            <figcaption>Canton · 1780</figcaption>
+          </figure>
+          <figure class="history-art" data-depth="0.8" data-axis="x" data-travel="-18" data-cap="260" data-until="0.5">
+            <div class="history-mat"><div class="history-crop"><div class="history-drift" data-depth="0.3" data-cap=""><Image class="history-img" src={calcuttaArt} alt="Watercolour of Calcutta from Garden Reach: tall sailing ships and small boats on the Hooghly, the white city along the far bank, and palanquin bearers on a path under palm trees." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 30vw, 100vw" loading="lazy" /></div></div></div>
+            <figcaption>Calcutta · c. 1810</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="history-sea" data-depth="1" data-travel="-10" data-cap="120" data-until="0.35">
+      <div class="wrap history-sea-in">
+        <div class="history-voyage">
+          <svg class="history-line" viewBox={`0 0 ${VW} ${Y * 2}`} aria-hidden="true" focusable="false">
+            <path class="line-dots" d={`M${x0} ${Y}H${xEnd}`} />
+            <path class="line-drawn" d={`M${x0} ${Y}H${xEnd}`} pathLength="1" data-route />
+            {xs.map((x, i) => <circle class:list={['line-stop', i === xs.length - 1 && 'line-stop--now']} cx={x} cy={Y} r={i === xs.length - 1 ? 7 : 6} />)}
+            <g data-ship transform={`translate(${xEnd} ${Y})`}>
+              <image href={ship.src} x="-21" y="-46" width="42" height="41" />
             </g>
           </svg>
           <ol class="history-stops">
             {stops.map(([year, what], i) => (
-              <li>
-                <span class:list={['stop-dot', i === stops.length - 1 && 'stop-dot--now']} aria-hidden="true"></span>
+              <li class:list={[i === stops.length - 1 && 'is-now']}>
                 <span class="stop-year">{year}</span>
                 <span class="stop-what">{what}</span>
               </li>
             ))}
           </ol>
         </div>
-        <figure class="history-art" data-depth="0.8" data-axis="x" data-travel="-18" data-cap="260" data-until="0.5">
-          <div class="history-mat"><div class="history-crop"><div class="history-drift" data-depth="0.3" data-cap=""><Image class="history-img" src={calcuttaArt} alt="Watercolour of Calcutta from Garden Reach: tall sailing ships and small boats on the Hooghly, the white city along the far bank, and palanquin bearers on a path under palm trees." widths={[400, 700, 1000]} sizes="(min-width: 1000px) 30vw, 100vw" loading="lazy" /></div></div></div>
-          <figcaption>Calcutta · c. 1810</figcaption>
-        </figure>
-      </div>
-      <div class="history-foot">
-        <a class="history-btn" href="/our-story/">Read the tale of Fatt &amp; Pundit</a>
-        <p class="history-credit">Paintings by <a href="https://commons.wikimedia.org/wiki/File:Thomas_Daniell_-_View_of_the_Canton_River,_near_Whampoa,_China_-_B1977.14.6139_-_Yale_Center_for_British_Art.jpg" rel="noopener">Thomas Daniell</a> and <a href="https://commons.wikimedia.org/wiki/File:View_of_Calcutta_from_the_Garden_Reach,_by_Thomas_Daniell.jpg" rel="noopener">Thomas and William Daniell</a></p>
+        <div class="history-foot">
+          <a class="history-btn" href="/our-story/">Read the tale of Fatt &amp; Pundit</a>
+          <p class="history-credit">Paintings by <a href="https://commons.wikimedia.org/wiki/File:Thomas_Daniell_-_View_of_the_Canton_River,_near_Whampoa,_China_-_B1977.14.6139_-_Yale_Center_for_British_Art.jpg" rel="noopener">Thomas Daniell</a> and <a href="https://commons.wikimedia.org/wiki/File:View_of_Calcutta_from_the_Garden_Reach,_by_Thomas_Daniell.jpg" rel="noopener">Thomas and William Daniell</a></p>
+        </div>
       </div>
     </div>
   </div>
 </ParallaxScene>
 
 <style>
-  /* The real history, a gallery at night: deep ink, two framed watercolours either side of the gold voyage rail. */
-  .route-history { --fp-bg: var(--color-ink-deep); --fp-fg: var(--color-paper); min-height: 100svh; display: grid; align-items: center; overflow: clip; background: radial-gradient(ellipse 80% 70% at 50% 45%, color-mix(in srgb, var(--color-ink) 70%, var(--color-ink-deep)), var(--color-ink-deep) 70%); color: var(--color-paper); }
-  .history-in { display: grid; justify-items: center; gap: var(--space-7); padding-block: var(--space-8); }
+  /* Gold land over an ink sea: one screen. Ink type on gold (6.0:1); paper and sand type on ink. */
+  .route-history { min-height: calc(100svh - var(--home-bar, 0px)); display: grid; grid-template-rows: 1fr auto; overflow: clip; background: var(--color-gold); }
+  .history-land { --fp-fg: var(--color-ink); color: var(--color-ink); background: radial-gradient(ellipse 60% 70% at 50% 30%, rgb(246 239 228 / 0.32), transparent 70%); display: grid; align-items: center; }
+  .history-land-in { display: grid; justify-items: center; gap: var(--space-5); padding-block: var(--space-6) var(--space-5); }
   .history-head { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
-  .history-kicker { margin: 0; font-size: var(--step-small); letter-spacing: 0.36em; text-transform: uppercase; color: var(--color-gold); }
+  .history-kicker { margin: 0; font-size: var(--step-small); letter-spacing: 0.36em; text-transform: uppercase; color: var(--color-ink); }
   .history-title { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1; }
-  .history-rule { position: relative; width: 13.75rem; height: 1px; background: var(--color-gold); }
-  .history-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--color-gold); transform: translate(-50%, -50%) rotate(45deg); }
-  .history-row { width: 100%; display: grid; gap: var(--space-7); align-items: center; }
+  .history-rule { position: relative; width: 13.75rem; height: 1px; background: var(--color-ink); }
+  .history-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; background: var(--color-ink); transform: translate(-50%, -50%) rotate(45deg); }
+  .history-row { width: 100%; display: grid; gap: var(--space-7); }
   .history-art { margin: 0; display: grid; gap: var(--space-4); }
-  .history-mat { padding: 12px; background: var(--color-paper); outline: 1px solid var(--color-gold); outline-offset: 6px; box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.7); }
+  .history-mat { padding: 12px; background: var(--color-paper); outline: 1px solid var(--color-ink); outline-offset: 6px; box-shadow: 0 26px 40px -22px rgb(44 41 37 / 0.6); }
   .history-crop { overflow: hidden; }
   /* The drift layer is a touch larger than the crop, so its small move never shows an edge. */
   .history-drift { margin: -24px; }
   .history-crop :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .history-art figcaption { text-align: center; font-size: var(--step-small); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-gold); }
-  :global(html[data-px]) :is(.history-art, .history-drift, .history-head) { will-change: transform, opacity; }
+  .history-art figcaption { text-align: center; font-size: var(--step-small); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-ink); }
+  :global(html[data-px]) :is(.history-art, .history-drift, .history-head, .history-sea) { will-change: transform, opacity; }
 
-  /* The voyage rail: a dotted gold line down the stops, the drawn line over it, the ship on it. */
-  .history-spine { position: relative; justify-self: center; width: min(100%, 16rem); }
-  .history-rail { position: absolute; left: 0; top: 0; overflow: visible; }
-  .rail-dots { stroke: var(--color-gold); stroke-width: 1.5; stroke-dasharray: 2 8; stroke-linecap: round; opacity: 0.6; fill: none; }
-  .rail-drawn { stroke: var(--color-gold); stroke-width: 2; fill: none; }
-  .history-stops { position: relative; margin: 0; padding: 0 0 0 3.25rem; list-style: none; display: grid; grid-auto-rows: 112px; }
-  .history-stops li { position: relative; display: grid; align-content: start; gap: 4px; }
-  .stop-dot { position: absolute; left: calc(-3.25rem + 20px - 4.5px); top: 7.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-gold); }
-  .stop-dot--now { left: calc(-3.25rem + 20px - 5.5px); top: 6.5px; width: 11px; height: 11px; background: var(--color-tiger); box-shadow: 0 0 18px 6px rgb(241 93 61 / 0.45); }
-  .stop-year { font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; letter-spacing: 0.06em; line-height: 1; }
-  .stop-what { font-size: var(--step-small); line-height: 1.45; color: #c9bba9; }
-
+  /* The sea: an ink band with a gold dotted wave line along its top edge, carrying the voyage. */
+  .history-sea { position: relative; --fp-fg: var(--color-paper); background: var(--color-ink); color: var(--color-paper); }
+  .history-sea::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 10px; background: repeating-linear-gradient(90deg, rgb(203 160 82 / 0.35) 0 2px, transparent 2px 14px); }
+  .history-sea-in { display: grid; justify-items: center; gap: var(--space-4); padding-block: var(--space-4) var(--space-5); }
+  .history-voyage { width: min(100%, 60rem); display: grid; }
+  .history-line { display: block; width: 100%; height: auto; overflow: visible; }
+  .line-dots { stroke: var(--color-gold); stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; opacity: 0.6; fill: none; }
+  .line-drawn { stroke: var(--color-gold); stroke-width: 2.5; fill: none; }
+  .line-stop { fill: var(--color-gold); }
+  .line-stop--now { fill: var(--color-tiger); stroke: var(--color-ink); stroke-width: 2; filter: drop-shadow(0 0 10px rgb(241 93 61 / 0.6)); }
+  .history-stops { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+  .history-stops li { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; }
+  .stop-year { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.06em; line-height: 1.1; }
+  .stop-what { font-size: var(--step-small); line-height: 1.4; color: var(--color-sand); max-width: 14rem; }
   .history-foot { display: grid; justify-items: center; gap: var(--space-3); }
   .history-btn {
     display: inline-flex; align-items: center; min-height: 46px; padding: 0 var(--space-5); border: 1.5px solid var(--color-gold); color: var(--color-paper);
@@ -110,11 +120,18 @@ const yEnd = Y0 + ROW * (stops.length - 1);
   }
   .history-btn:is(:hover, :focus-visible) { background-size: 100% 2px; }
   .history-btn:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
-  .history-credit { margin: 0; font-size: 0.75rem; color: #c9bba9; }
+  .history-credit { margin: 0; font-size: 0.75rem; color: var(--color-sand); }
   .history-credit a { color: inherit; }
 
   @media (min-width: 1000px) {
-    .history-row { grid-template-columns: minmax(0, 1fr) 16rem minmax(0, 1fr); gap: var(--space-8); }
+    /* The paintings sit far apart, Canton over the voyage's start, Calcutta over its end. */
+    .history-row { grid-template-columns: auto auto; justify-content: space-between; max-width: 66rem; }
+    /* Sized by the window's height too, so land and sea always fit one screen. */
+    .history-art { width: min(22rem, 40svh); }
+  }
+  /* Phones: two stops a row under the line. */
+  @media (max-width: 599px) {
+    .history-stops { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-5); }
   }
   /* Below 1000px the gallery stacks taller than a screen, so it scrolls as a normal section instead of pinning. */
   @media (max-width: 999px) {

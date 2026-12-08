@@ -272,8 +272,8 @@ describe('homepage content', () => {
     expect(scenes.stamps.match(/<figure\b[^>]*class="[^"]*\bplate\b/g)?.length ?? 0).toBe(2);
     for (const m of scenes.stamps.match(/<div\b[^>]*class="[^"]*\bsticker\b[^"]*"[^>]*>/g) ?? []) expect(m).toContain('aria-hidden="true"');
     expect(scenes.stamps).toContain('href="/our-story/"');
-    // The route is the real history ("Voyage across"): two framed paintings either side of a gold rail with four dated
-    // stops; the ship sails the rail to 1924 (its static place), the line draws behind it.
+    // The route is the real history on gold land over an ink sea (G2): two framed paintings, then a gold voyage line
+    // across the sea band with four dated stops; the ship sails it to 1924 (its static place), the line draws behind.
     const r = text(scenes.route);
     expect(text(outer(scenes.route, /<h2\b[^>]*>/)).trim()).toBe('From Canton to Tangra');
     expect(outer(scenes.route, /<h2\b[^>]*>/)).toContain('id="route-title"');
@@ -281,15 +281,17 @@ describe('homepage content', () => {
     expect(arts.length).toBe(2);
     for (const f of arts) expect(f).toMatch(/data-axis="x"/);
     expect(scenes.route.match(/<img\b[^>]*alt="Watercolour of [^"]+"/g)?.length).toBe(2);
+    expect(scenes.route).toMatch(/class="[^"]*\bhistory-sea\b[^"]*"[^>]*data-depth=/);
     const ol = outer(scenes.route, /<ol\b[^>]*class="[^"]*\bhistory-stops\b[^"]*"[^>]*>/);
     const lis = ol.match(/<li\b[\s\S]*?<\/li>/g) ?? [];
     expect(lis.map((l) => text(l.match(/class="stop-year"[^>]*>([^<]*)</)![1]))).toEqual(['1770s', '1800s', 'Early 1900s', '1924']);
-    expect(scenes.route.match(/stop-dot--now/g)?.length).toBe(1);
-    expect(lis[3]).toContain('stop-dot--now');
+    expect(lis[3]).toContain('is-now');
+    expect(scenes.route.match(/<circle\b[^>]*class="[^"]*\bline-stop\b/g)?.length).toBe(4);
+    expect(scenes.route.match(/line-stop--now/g)?.length).toBe(1);
     expect(scenes.route).toMatch(/<path\b[^>]*data-route/);
-    const shipAt = scenes.route.match(/<g\b[^>]*data-ship[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/) ?? scenes.route.match(/<g\b[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*data-ship/);
+    const shipAt = scenes.route.match(/<g\b[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"[^>]*data-ship/) ?? scenes.route.match(/<g\b[^>]*data-ship[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/);
     expect(shipAt).not.toBeNull();
-    expect(Number(shipAt![2])).toBeGreaterThan(300); // at the 1924 stop, not Canton
+    expect(Number(shipAt![1])).toBeGreaterThan(700); // at the 1924 stop, the line's far end
     // Each stop is backed by a story.ts truth note.
     for (const t of ['Settlers reach Bengal', 'Tiretta Bazar', 'Hakka families in Tangra', 'Nanking']) expect(r, t).toContain(t);
     for (const n of ['Tiretta Bazar', 'Tangra', 'Nanking']) expect(chapters.map(truthText).join(' '), n).toContain(n);
