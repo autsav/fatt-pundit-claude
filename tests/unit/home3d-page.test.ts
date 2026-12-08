@@ -226,7 +226,7 @@ describe('homepage content', () => {
 
   it('asks for compositor layers only while the parallax runs ([data-px])', () => {
     const rules = [...css.matchAll(/([^{}]+)\{[^}]*will-change:\s*transform[^}]*\}/g)].map((m) => m[1].trim());
-    const home = rules.filter((r) => /\.(plate-mount|sticker|book-paper)\b/.test(r));
+    const home = rules.filter((r) => /\.(plate|plate-mount|sticker|book-paper)\b/.test(r));
     expect(home.length).toBeGreaterThan(0);
     for (const r of home) expect(r).toContain('[data-px]');
   });
@@ -250,6 +250,9 @@ describe('homepage content', () => {
     // The logo stamps are never rotated; every text block sits on a solid surface (brand black for the negative logos), never the bare tile.
     const rule = (sel: string) => [...css.replace(/\[data-astro-cid-\w+\]/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel)).map((m) => m[2]).join(';');
     expect(rule('.plate-mount')).not.toMatch(/(^|;)\s*(rotate|transform|scale)\s*:/);
+    // The logo never leaves its black stamp: the glide is on the stamp card, never on the logo mount (guidelines p.16).
+    expect(st.match(/<figure\b[^>]*class="plate plate--[lr]"[^>]*data-travel="meet"/g)?.length).toBe(2);
+    for (const m of st.match(/<div\b[^>]*class="plate-mount"[^>]*>/g) ?? []) expect(m).not.toMatch(/data-travel|data-depth/);
     // The wrap is positioned, so the content wrapper must be too, or the tile paints over the title and link.
     expect(rule('.stamps')).toMatch(/(^|;)\s*position:\s*relative/);
     expect(rule('.stamps-wrap')).toMatch(/position:\s*absolute/);

@@ -9,8 +9,9 @@
  * Each postage stamp (approved logo artwork: never rotated, cropped or laid on imagery, so never on each other) sits on
  * a plain paper mount: Fatt with the Chinese-crown tiger, Pundit with the turban tiger. Two old Indian-railway-style
  * luggage stickers sit beside them (decorative, never over a stamp).
- * Motion (parallax-runtime.ts, scroll-driven, transform and opacity only): the mounts start edge to edge at the centre
- * and glide apart (phones: in from the window's edges); each name and meaning rises in; the stickers drop in last,
+ * Motion (parallax-runtime.ts, scroll-driven, transform and opacity only): the black stamp cards start edge to edge at the
+ * centre and glide apart, each carrying its logo (phones: in from the window's edges), so a logo never leaves its black
+ * ground; each name and meaning rises in; the stickers drop in last,
  * like labels slapped on. Static layout (reduced motion, Pause motion, no JS) = the end state.
  */
 import { Image, getImage } from 'astro:assets';
@@ -24,9 +25,9 @@ const tile = await getImage({ src: paper, width: 300, format: 'webp' });
   <div slot="art" class="stamps-wrap" aria-hidden="true" data-depth="0.2" data-travel="25" data-cap="" style={`--tile:url(${tile.src})`}></div>
   <div class="stamps wrap">
     <h2 id="stamps-title" class="home-display home-display--title stamps-title">One name, two worlds</h2>
-    <figure class="plate plate--l">
+    <figure class="plate plate--l" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
       <span class="plate-frame" aria-hidden="true"><span class="plate-mark">No. 1</span><span class="plate-mark">Canton</span></span>
-      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+      <div class="plate-mount">
         <Image src={chinese} alt="Fatt’s stamp: a tiger in a Chinese crown" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
       <div class="sticker sticker--l" aria-hidden="true" data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
@@ -42,9 +43,9 @@ const tile = await getImage({ src: paper, width: 300, format: 'webp' });
         <span class="plate-line">A common Chinese surname.</span>
       </figcaption>
     </figure>
-    <figure class="plate plate--r">
+    <figure class="plate plate--r" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
       <span class="plate-frame" aria-hidden="true"><span class="plate-mark">No. 2</span><span class="plate-mark">Calcutta</span></span>
-      <div class="plate-mount" data-depth="1" data-axis="x" data-travel="meet" data-travel-sm="out" data-until="0.45">
+      <div class="plate-mount">
         <Image src={indian} alt="Pundit’s stamp: a tiger in a turban" widths={[300, 520]} sizes="(min-width: 900px) 200px, 34vw" loading="lazy" />
       </div>
       <div class="sticker sticker--r" aria-hidden="true" data-counter data-depth="1" data-travel="6" data-zoom="-0.45" data-until="0.88" data-fade="0.75,1">
@@ -88,7 +89,7 @@ const tile = await getImage({ src: paper, width: 300, format: 'webp' });
   .plate--r { grid-area: r; }
   .plate-mount { width: min(30vw, 13.5rem, 28svh); }
   .plate-mount :global(img) { display: block; width: 100%; height: auto; }
-  :global(html[data-px]) :is(.plate-mount, .plate-words, .sticker) { will-change: transform, opacity; }
+  :global(html[data-px]) :is(.plate, .plate-mount, .plate-words, .sticker) { will-change: transform, opacity; }
   .plate-words { display: grid; justify-items: center; gap: var(--space-2); text-align: center; max-width: 22rem; background: var(--color-ink); }
   .plate-no { font-size: var(--step-small); letter-spacing: 0.32em; text-transform: uppercase; color: var(--fp-label); }
   .plate-line { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1rem, 0.85rem + 0.6vw, 1.25rem); line-height: 1.45; color: var(--color-sand); }
