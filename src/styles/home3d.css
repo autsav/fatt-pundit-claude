@@ -10,7 +10,9 @@
 /* Room at the end of the page for the floating Book button (BookFab.astro); unlayered so it beats site.css's phone
    dock padding. Ink, so the gap reads as the footer's own. Focus and in-page jumps stop clear of the button too. */
 body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
-html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* The page's own ground is ink here too, so the reserved scrollbar gutter and the overscroll past the footer show
+   ink, not a sand strip. */
+html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
 
 @layer components {
   .surface-home {
