@@ -215,27 +215,28 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
 
 <style>
   .idx { gap: 8px; text-decoration: none; }
-  /* Homepage: three plain labels at every width, normal letter spacing, on the bar's solid ink. */
-  .bar--home .nav--home { display: flex; gap: 8px clamp(16px, 3vw, 28px); font-size: 16px; letter-spacing: normal; }
+  /* Homepage: three labels at every width, in the gilded rail's spaced capitals (site.css). */
+  .bar--home .nav--home { display: flex; gap: 8px clamp(16px, 3vw, 34px); }
   .bar--home .nav--home > a:not(.nav-book) { display: inline-flex; align-items: center; min-height: 44px; }
-  .bar--home .nav--home .nav-book { letter-spacing: normal; font-size: 16px; padding-inline: 16px; }
+  .bar--home .nav--home .nav-book { padding-inline: 18px; }
   /* Narrow phones: a smaller namemark and tighter labels keep one line down to about 340px of bar; when that
      still doesn't fit (a narrower window, or a desktop scrollbar eating the width) the labels take a second line,
      never a sideways scroll. */
   @media (max-width: 400px) {
-    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; border-radius: 28px; }
+    .bar--home .bar-in { gap: 8px 10px; flex-wrap: wrap; }
     .bar--home .brand { font-size: 13px; }
-    .bar--home .nav--home { gap: 10px; font-size: 15px; }
-    .bar--home .nav--home .nav-book { padding-inline: 10px; font-size: 15px; }
+    .bar--home .nav--home { gap: 12px; }
+    .bar--home .nav--home > a { letter-spacing: 0.12em; font-size: 12px; }
+    .bar--home .nav--home .nav-book { padding-inline: 12px; }
   }
   @media (max-width: 350px) {
     .bar--home .nav--home { margin-left: 0; }
   }
-  /* Phones, homepage: the film already shows the big name, so the pill holds just Menu, Find us and Book, sized to
-     them at the right, on one line. */
+  /* Phones, homepage: the spaced capitals need the whole bar, so the small name steps aside (the film carries the big
+     one) and Menu, Find us and Book sit on one line at the right. */
   @media (max-width: 480px) {
     .bar--home .brand { display: none; }
-    .bar--home .bar-in { width: fit-content; margin-inline: auto clamp(10px, 3vw, 32px); flex-wrap: nowrap; border-radius: 999px; padding-left: 16px; }
+    .bar--home .bar-in { justify-content: flex-end; flex-wrap: nowrap; }
   }
   @media (max-width: 640px) {
     .dock[data-dock] { transition: translate var(--dur-panel) var(--curve-panel), transform var(--dur-panel) var(--curve-panel), visibility var(--dur-panel); }

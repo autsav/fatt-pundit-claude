@@ -190,14 +190,11 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   .video-toggle:focus-visible { outline: 3px solid var(--color-paper-light); outline-offset: 3px; }
   :global(html:not(.js)) .video-toggle { display: none; }
   /* The homepage header floats over the film: it takes no room of its own (the film slides up under it) and is
-     the floating pill (site.css) until the film has scrolled away (data-bar-solid). Without JavaScript it sits
-     above the film. */
+     clear, with a soft shade for its text and a single gold hairline, until the film has scrolled away (data-bar-solid). Without JavaScript it
+     stays the solid bar above the film. */
   :global(html.js .bar--home) { margin-bottom: calc(-1 * var(--home-bar, 0px)); transition: background-color var(--dur-fast) var(--curve-out), border-color var(--dur-fast) var(--curve-out); }
-  /* Over the film the pill is a little more see-through, and once the film has gone it settles a touch smaller (transform only). */
-  :global(html.js:not([data-bar-solid]) .bar--home .bar-in) { background: rgb(44 41 37 / 0.8); }
-  :global(html.js .bar--home .bar-in) { transition: transform var(--dur-fast) var(--curve-out), background-color var(--dur-fast) var(--curve-out); }
-  :global(html.js[data-bar-solid] .bar--home .bar-in) { transform: scale(0.97); }
-  /* The pill always carries the small namemark (N3), so it never shows an empty left end over the film. */
+  :global(html.js:not([data-bar-solid]) .bar--home) { background: linear-gradient(rgb(20 17 14 / 0.6), rgb(20 17 14 / 0)) border-box; border-bottom-color: rgb(203 160 82 / 0.7); box-shadow: none; }
+  /* The gilded rail (N1) shows the namemark at its left over the film too. */
 
   /* "Sand credits" (S1, 2026-12-08): the rooms as a credits line on sand under the film, a black hairline above,
      ink caps, small tiger-orange dots between (a fill, never text), today's status in ink. */
