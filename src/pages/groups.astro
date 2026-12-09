@@ -14,6 +14,7 @@ import InfoPage from '../layouts/InfoPage.astro';
 import tables from '../assets/images/covent-garden/gallery-04.jpg';
 import setTable from '../assets/images/covent-garden/gallery-06.jpg';
 import { Image } from 'astro:assets';
+import Cutout from '../components/gallery/Cutout.astro';
 import { getBranches, groupRules, prettyPhone } from '../lib/site-data';
 const open = (await getBranches()).filter((b) => b.status === 'open' && b.email);
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
@@ -22,13 +23,20 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
 <InfoPage title="Groups" description="Birthdays, team dinners and big tables at Fatt Pundit Soho and Covent Garden. Send us your date and numbers." kicker="Bring everyone" heading="Groups" layout="full" ground="wall"
   intro="Big tables and set feasts for birthdays, team dinners and celebrations. Tell us the date and how many of you there are, and the restaurant will come back to you with what's possible."
   next={{ label: 'See the rooms', title: 'Two rooms in London.', line: 'Long banquettes at Covent Garden, the bar and the kitchen at Soho.', actions: [...open.map((b) => ({ href: `/${b.id}/`, label: b.shortName }))], photo: tables }}>
-  <figure class="pd-photo">
+<svg role="img" aria-label="A long table set for a feast, chairs on both sides" viewBox="0 0 1000 200" class="pd-table">
+<rect x="60" y="96" width="880" height="22" fill="var(--color-ink)"/><rect x="90" y="118" width="14" height="70" fill="var(--color-ink)"/><rect x="896" y="118" width="14" height="70" fill="var(--color-ink)"/>
+<g fill="var(--color-tiger-deep)"><rect x="120" y="40" width="40" height="56" rx="4"/><rect x="240" y="40" width="40" height="56" rx="4"/><rect x="360" y="40" width="40" height="56" rx="4"/><rect x="480" y="40" width="40" height="56" rx="4"/><rect x="600" y="40" width="40" height="56" rx="4"/><rect x="720" y="40" width="40" height="56" rx="4"/><rect x="840" y="40" width="40" height="56" rx="4"/></g>
+<g fill="var(--color-paper-light)"><ellipse cx="200" cy="92" rx="34" ry="8"/><ellipse cx="320" cy="92" rx="34" ry="8"/><ellipse cx="440" cy="92" rx="34" ry="8"/><ellipse cx="560" cy="92" rx="34" ry="8"/><ellipse cx="680" cy="92" rx="34" ry="8"/><ellipse cx="800" cy="92" rx="34" ry="8"/></g>
+<g fill="var(--color-tiger)"><circle cx="200" cy="84" r="9"/><circle cx="440" cy="84" r="9"/><circle cx="680" cy="84" r="9"/></g>
+<g fill="var(--color-slate-deep)"><rect x="320" y="76" width="18" height="10" rx="3"/><rect x="560" y="76" width="18" height="10" rx="3"/><rect x="800" y="76" width="18" height="10" rx="3"/></g>
+</svg>
+  <figure class="pd-photo fp-frame fp-tilt-r">
     <Image src={setTable} alt="A pink booth against a green plaster wall, glasses set for dinner" widths={[480, 800, 1200, 1600]} sizes="(min-width: 1240px) 1160px, 100vw" loading="eager" fetchpriority="high" />
     <figcaption>Covent Garden, set for dinner.</figcaption>
   </figure>
   <!-- Phones and tablets: the form is far down, so one tap takes you there. -->
   <p class="pd-jump"><a class="fp-btn fp-btn--primary" href="#enquiry-title">Send an enquiry</a></p>
-  <div class="pd">
+  <div class="pd surface-sea">
   <section class="pd-rules" aria-labelledby="rules-h">
     <h2 id="rules-h" class="fp-h4">What's possible</h2>
     <ul class="fp-ledger rules" role="list">
@@ -52,7 +60,8 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
     </ul>
   </section>
 
-  <section class="pd-sheet surface-paper-light" aria-labelledby="enquiry-title">
+  <section class="pd-sheet surface-paper-light fp-tilt-l" aria-labelledby="enquiry-title">
+  <Cutout kind="stamp" label="FATT & PUNDIT" class="pd-stamp" />
   <h2 id="enquiry-title" class="pd-sheet-h">Send an enquiry</h2>
   {!endpoint && (
     <div class="pd-contact">
@@ -129,9 +138,11 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
 
 <style>
   /* Phones: what's possible, then the form. 1024+: rules (4 of the 10 columns) beside the form sheet (6). */
-  .pd { display: grid; gap: var(--section-gap) var(--grid-gutter); align-items: start; }
+  .pd { display: grid; gap: var(--section-gap) var(--grid-gutter); align-items: start; padding-block: var(--space-8, 64px); /* full-bleed sea without 100vw: shadow + clip paint past the container, no scroll width */ box-shadow: 0 0 0 100vmax var(--fp-bg); clip-path: inset(0 -100vmax); }
+  .pd-table { display: block; width: min(100%, 1000px); height: auto; margin: 0 auto var(--space-6); }
+  .pd-photo { --frame-mat: var(--color-paper); }
   .pd-photo { margin: 0 0 var(--space-6); }
-  .pd-photo :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; object-position: 50% 60%; border: 2px solid var(--color-ink); }
+  .pd-photo :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; object-position: 50% 60%; }
   .pd-photo figcaption { margin-top: var(--space-2); font-family: var(--font-note); font-style: italic; font-size: var(--step-small); }
   @media (max-width: 639px) { .pd-photo :global(img) { aspect-ratio: 4 / 3; } }
   /* Desktop: a shallower strip, so the rules and the enquiry sheet start on the first screen. */
@@ -153,8 +164,8 @@ const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
   .pd-other li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); align-items: baseline; padding-block: var(--space-2); }
   .pd-mail { grid-column: 1 / -1; display: inline-flex; align-items: center; min-height: var(--target-min); font-size: var(--step-fine); letter-spacing: 0; font-weight: 700; overflow-wrap: anywhere; }
   /* The form is the page's one object: a sheet of paper. */
-  .pd-sheet { display: grid; gap: var(--space-5); min-width: 0; padding: clamp(20px, 4vw, 48px); border: var(--border-control) solid var(--fp-rule-strong); box-shadow: 8px 8px 0 var(--fp-rule-strong); }
-  @media (max-width: 639px) { .pd-sheet { box-shadow: 5px 5px 0 var(--fp-rule-strong); } }
+  .pd-sheet { display: grid; gap: var(--space-5); min-width: 0; position: relative; padding: clamp(20px, 4vw, 48px); border: 2px solid var(--color-ink); outline: 10px solid var(--color-paper-light); }
+  .pd-sheet :global(.pd-stamp) { top: -56px; right: 12px; }
   .pd-sheet-h { margin: 0; padding-bottom: var(--space-4); border-bottom: var(--border-rule) solid var(--fp-rule-strong); font-size: var(--step-h3); font-weight: 600; text-transform: none; line-height: 1.1; letter-spacing: var(--tracking-display); }
   .eq-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .status-slot:empty { display: none; }
