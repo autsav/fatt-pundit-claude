@@ -11,6 +11,7 @@
  */
 import Base from './Base.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
+import GalleryHead from '../components/gallery/GalleryHead.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import NextStep from '../components/site/NextStep.astro';
 import { dishPhoto } from '../lib/dish-photos';
@@ -41,10 +42,10 @@ interface Props {
   next?: ComponentProps<typeof NextStep> | false;
   /** When the facts on this page were last checked, e.g. "23 November 2026". */
   updated?: string;
-  /** Page ground. Default: paper-light (text pages, menus). The booking desk sits on deep night, groups on paper. */
-  ground?: 'paper-light' | 'paper' | 'deep';
+  /** 'wall' (default): the whole page on grained paper. 'desk': head on paper, body on night wood (the booking desk). */
+  ground?: 'wall' | 'desk';
 }
-const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated, ground = 'paper-light' } = Astro.props;
+const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated, ground = 'wall' } = Astro.props;
 const next = Astro.props.next ?? {
   title: 'Hungry yet?',
   line: 'Two rooms in London, open tonight.',
@@ -71,24 +72,26 @@ if (layout === 'doc') {
     return `<h2${attrs} id="${id}">${inner}</h2>`;
   });
 }
+const doc = layout === 'doc';
 const showContents = contents.length > 4;
 ---
 <Base title={`${title} · Fatt Pundit`} description={description} noindex={noindex} preloadBody>
   <SiteHeader branches={branches} current={current} />
-  <main id="content" class:list={['info', `info--${layout}`, `surface-${ground}`, { 'has-next': next }]}>
-    <div class="wrap">
+  <main id="content" class:list={['info', `info--${layout}`, `info--${ground}`, { 'has-next': next }]}>
+    <div class="info-top surface-paper fp-grain">
+     <div class="wrap">
       {crumbs && (
         <nav aria-label="Breadcrumb" class="crumbs">
           <ol>{crumbs.map((c) => <li>{c.href ? <a class="fp-link" href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol>
         </nav>
       )}
-      <header class="fp-page-head info-head">
-        <p class="fp-caps">{kicker}</p>
-        <h1 class="fp-display">{heading}</h1>
-        {intro && <p class="fp-spoken">{intro}</p>}
-        {updated && <p class="info-updated">Last reviewed {updated}</p>}
-      </header>
-
+      <GalleryHead kicker={kicker} title={heading} line={intro} lamp={ground === 'desk'} />
+      {updated && <p class="info-updated">Last reviewed {updated}</p>}
+     </div>
+    </div>
+    <div class:list={['info-floor', ground === 'desk' ? 'surface-night fp-wood' : 'surface-paper fp-grain']}>
+     <div class="wrap">
+      <div class:list={[doc && 'fp-frame fp-frame--slate']}><div class:list={[doc && 'surface-paper-light info-notice']}>
       <div class="info-desk">
         {showContents && (
           <nav class="info-toc" aria-labelledby="toc-h">
@@ -119,6 +122,8 @@ const showContents = contents.length > 4;
           </section>
         )}
       </div>
+      </div></div>
+     </div>
     </div>
     {next && <NextStep {...next} />}
   </main>
@@ -126,15 +131,18 @@ const showContents = contents.length > 4;
 </Base>
 
 <style>
-  /* Ground comes from the surface class (ground prop): paper-light for reading, paper for groups, deep night for the desk. */
-  .info { padding-block: var(--space-8) var(--section-pad); }
-  .info.has-next { padding-bottom: 0; }
-  .info.has-next > .wrap { padding-bottom: var(--space-6); }
+  /* Grounds: the head always on grained paper; the body on paper (wall) or night wood (desk). */
+  .info-top { padding-block: var(--space-8) var(--space-7); }
+  .info-floor { padding-block: var(--space-7) var(--section-pad); }
+  .info.has-next .info-floor { padding-bottom: var(--space-6); }
+  .info-notice { padding: clamp(28px,5vw,56px) clamp(20px,5vw,64px); }
+  /* Long titles wrap rather than overflow. */
+  .info-top :global(.fp-display) { overflow-wrap: anywhere; }
   .crumbs ol { display: flex; flex-wrap: wrap; margin: 0 0 var(--space-5); padding: 0; list-style: none; font-size: var(--step-small); }
   .crumbs li + li::before { content: "›" / ""; margin: 0 var(--space-3); }
   .crumbs a { display: inline-flex; align-items: center; min-height: 24px; font-weight: 700; }
   /* Small phones: one long word ("Accessibility") must fit a 280px column. */
-  @media (max-width: 380px) { .info-head .fp-display { font-size: 2.25rem; } }
+  @media (max-width: 380px) { .info-top :global(.fp-display) { font-size: 2.25rem; } }
 
   /* The desk. Phones and tablets: one column (contents, body, aside). 1024+: the 12-column grid. */
   .info-desk { display: grid; gap: var(--section-gap) var(--grid-gutter); align-items: start; }
@@ -174,7 +182,7 @@ const showContents = contents.length > 4;
   .info-body :global(.todo) { font-family: var(--font-note); font-style: italic; color: var(--color-gold-deep); }
 
   /* In short: a paper slip under an ink rule, one point per line (a fact box, not an object). */
-  .in-short { padding: var(--space-4) var(--space-5) var(--space-3); border-top: 4px solid var(--fp-rule-strong); font-size: var(--step-body); line-height: var(--lh-small); }
+  .in-short { padding: var(--space-4) var(--space-5) var(--space-3); border: 3px solid var(--fp-rule-strong); box-shadow: 8px 8px 0 var(--fp-rule-strong); font-size: var(--step-body); line-height: var(--lh-small); }
   .in-short h2 { margin: 0 0 var(--space-2); }
   .in-short ul { margin: 0; padding: 0; list-style: none; }
   .in-short li { padding-block: var(--space-3); text-wrap: pretty; }
