@@ -1,0 +1,12 @@
+---
+import Lamp from './Lamp.astro';
+interface Props { kicker: string; title: string; line?: string; lamp?: boolean; as?: 'h1' | 'h2' }
+const { kicker, title, line, lamp = false, as: Tag = 'h1' } = Astro.props;
+---
+<header class="fp-gallery-head">
+  {lamp && <Lamp />}
+  <p class="fp-caps">{kicker}</p>
+  <Tag class="fp-display">{title}</Tag>
+  <svg class="fp-gallery-head__rule" aria-hidden="true" viewBox="0 0 220 12" fill="none" stroke="currentColor"><path d="M0 6 H98 M122 6 H220" stroke-width="1"/><path d="M110 1 L115 6 L110 11 L105 6 Z" fill="currentColor"/></svg>
+  {line && <p class="fp-spoken">{line}</p>}
+</header>

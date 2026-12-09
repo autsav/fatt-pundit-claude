@@ -247,6 +247,37 @@
     --fp-lift-object: var(--lift-3);
   }
 
+  /* Sea: slate-deep ground for the gallery pages' water bands. Paper and sand text only; gold never sits on it. */
+  .surface-sea {
+    --fp-bg: var(--color-slate-deep);
+    --fp-fg: var(--color-paper);
+    --fp-fg-muted: var(--color-sand);
+    --fp-label: var(--color-sand);
+    --fp-accent: var(--color-paper);
+    --fp-link: var(--color-paper);
+    --fp-link-hover: var(--color-paper);
+    --fp-rule: rgb(250 246 239 / 0.3);
+    --fp-rule-strong: var(--color-paper);
+    --fp-control: var(--color-paper);
+    --fp-field-bg: var(--color-ink-deep);   /* brief said paper-light; fails fg-muted/error/control on field-bg, so dark like night */
+    --fp-field-fg: var(--color-paper);
+    --fp-selected-bg: var(--color-paper);
+    --fp-selected-fg: var(--color-slate-deep);
+    --fp-invert-bg: var(--color-paper);
+    --fp-invert-fg: var(--color-slate-deep);
+    --fp-action-bg: var(--color-tiger);
+    --fp-action-fg: var(--color-night);
+    --fp-hover-tint: #3f4b55;          /* slate-deep + 10% ink: lighter tints took sand under 4.5 */
+    --fp-ring: var(--color-paper);
+    --fp-error: var(--color-paper);
+    --fp-success: var(--color-paper);
+    --fp-steel: var(--color-sand);
+    --fp-warning: var(--color-sand);
+    --fp-info: var(--color-sand);
+    --fp-shadow: rgb(0 0 0 / 0.4);
+    --fp-lift-object: var(--lift-3);
+  }
+
   /* The stamps scene: museum plates on the deep ground (premium redesign, 2026-12-06). */
   .surface-deep,
   .home-block--stamps {
@@ -311,6 +342,6 @@
   }
 
   /* Surface classes also paint. (Legacy containers paint themselves.) */
-  :is(.surface-day, .surface-paper, .surface-paper-light, .surface-night, .surface-deep, .surface-gold) { background: var(--fp-bg); color: var(--fp-fg); }
-  :is(.surface-night, .surface-deep) { color-scheme: dark; }
+  :is(.surface-day, .surface-paper, .surface-paper-light, .surface-night, .surface-deep, .surface-gold, .surface-sea) { background: var(--fp-bg); color: var(--fp-fg); }
+  :is(.surface-night, .surface-deep, .surface-sea) { color-scheme: dark; }
 }
