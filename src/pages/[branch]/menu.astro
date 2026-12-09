@@ -10,6 +10,7 @@ import { getEntry } from 'astro:content';
 import InfoShell from '../../layouts/InfoPage.astro';
 import DishPassport from '../../components/site/DishPassport.astro';
 import { Image } from 'astro:assets';
+import Cutout from '../../components/gallery/Cutout.astro';
 import { dishPhoto } from '../../lib/dish-photos';
 import type { ImageMetadata } from 'astro';
 import momosChutney from '../../assets/images/journey/04-momos-chutney.jpg';
@@ -77,6 +78,7 @@ const ld = {
   kicker={`Fatt Pundit ${b.shortName}`}
   heading={`${b.shortName} menus`}
   wide
+  flankLogos
   branch={b.id}
   crumbs={[{ href: `/${b.id}/`, label: b.shortName }, { label: 'Menus' }]}
   next={{
@@ -141,7 +143,7 @@ const ld = {
     <p class="menu-hint" data-menu-hint hidden>There's also a full <a href="#" data-menu-hint-link></a>.</p>
     </div>
   </div>
-  <div class="menu-list surface-paper-light">
+  <div class="menu-list fp-frame fp-frame--slate"><div class="menu-sheet surface-paper-light">
   <p class="menu-passport-tip" data-pp-tip>Tap the stamp beside a dish to collect it: your passport becomes tonight's shortlist, ready to show your server or send to the table. <button type="button" class="fp-btn fp-btn--text tip-x" data-pp-tip-x>Got it</button></p>
   <!-- Once, inline above the first menu; hidden before paint when already seen, so the menu never jumps up. -->
   <script is:inline>try{if(localStorage.getItem('fp-pp-tip'))document.currentScript.previousElementSibling.hidden=true}catch(e){}</script>
@@ -168,6 +170,7 @@ const ld = {
                 {i.photo && <Image class="mi-photo" src={i.photo} alt="" width={112} height={112} loading="lazy" />}
                 <div class:list={['mi-head', { 'mi-head--long': (i.price ?? '').length > 8 }]}>
                   <span class="mi-name">{i.name}{i.sig && <span class="mi-sig"> Born here</span>}</span>
+                  {i.price && <span class="mi-leader" aria-hidden="true"></span>}
                   {i.price && <span class="mi-price">{i.price}</span>}
                 </div>
                 {i.desc && <p class="mi-desc">{i.desc}</p>}
@@ -196,6 +199,8 @@ const ld = {
   <p class="sr-only" role="status" aria-live="polite" data-menu-live></p>
   <DishPassport branch={b.id} name={b.shortName} />
   </div>
+  <Cutout kind="chilli" class="menu-chilli" />
+  </div>
   </div>
 </InfoShell>
 
@@ -207,7 +212,7 @@ const ld = {
   .mj-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .mj-group ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .menu-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 2px solid var(--color-ink); background: var(--color-paper-light); font-size: var(--step-small); font-weight: 700; text-decoration: none; color: var(--color-ink); white-space: nowrap; }
-  .menu-jump a[aria-current='true'] { background: var(--color-ink); color: var(--color-sand); }
+  .menu-jump a[aria-current='true'] { background: var(--color-ink); color: var(--color-paper-light); }
   .menu-search { display: grid; gap: var(--space-2); }
   .menu-diet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
   /* The floated legend may wrap (200% text zoom): nowrap pushed it past the page edge. */
@@ -235,9 +240,9 @@ const ld = {
   /* Section jump chips: one sticky strip under the picker; a sideways scroll-snap row on phones. */
   .menu-chips { position: sticky; top: var(--header-h, 72px); z-index: 4; display: flex; gap: 6px; margin: var(--space-3) calc(-1 * var(--pad)) 0; padding: 6px var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); scrollbar-width: none; background: var(--fp-bg); border-bottom: var(--border-hair) solid var(--fp-rule); }
   .menu-chips::-webkit-scrollbar { display: none; }
-  .menu-chips a { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: var(--border-control) solid var(--fp-rule-strong); font-size: var(--step-small); font-weight: 700; text-decoration: none; color: var(--fp-fg); white-space: nowrap; transition: background-color var(--dur-fast) var(--curve-out), color var(--dur-fast) var(--curve-out); }
+  .menu-chips a { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--color-ink); background: var(--color-paper-light); font-size: var(--step-small); font-weight: 700; text-decoration: none; color: var(--color-ink); white-space: nowrap; transition: background-color var(--dur-fast) var(--curve-out), color var(--dur-fast) var(--curve-out); }
   @media (hover: hover) { .menu-chips a:hover { background: var(--fp-hover-tint); } }
-  .menu-chips a[aria-current='true'] { background: var(--fp-selected-bg); color: var(--fp-selected-fg); }
+  .menu-chips a[aria-current='true'] { background: var(--color-ink); color: var(--color-paper-light); }
   .menu-chips a[hidden] { display: none; }
   .menu-sec { scroll-margin-top: 170px; }
   /* One menu at a time (Phase 4 D2). Without JavaScript every menu shows, as before. */
@@ -246,8 +251,11 @@ const ld = {
   .js-one:not(.js-ready) [data-menu-block] ~ [data-menu-block] { display: none; }
 
   /* The printed menu: paper, an ink edge and a hard shadow. Phones: edge to edge. */
-  .menu-list { --pad: clamp(20px, 4vw, 48px); min-width: 0; padding: var(--pad); background: var(--fp-bg); border: 2px solid var(--color-ink); box-shadow: 8px 8px 0 var(--color-ink); }
-  @media (max-width: 639px) { .menu-list { margin-inline: calc(-1 * clamp(16px, 4vw, 40px)); border-inline: 0; box-shadow: none; } .mb-links { flex-basis: 100%; margin-inline-start: 0 !important; } }
+  .menu-list { --pad: clamp(20px, 4vw, 48px); min-width: 0; position: relative; overflow: clip; }
+  .menu-sheet { padding: var(--pad); }
+  .menu-chilli { top: 0; right: clamp(8px, 3vw, 40px); width: 70px; height: auto; rotate: 18deg; }
+  .mi-leader { grid-area: leader; align-self: end; min-width: 0; height: 0; border-bottom: 2px dotted var(--fp-rule-strong); opacity: .5; translate: 0 -6px; }
+  @media (max-width: 639px) { .mb-links { flex-basis: 100%; margin-inline-start: 0 !important; } }
 
   /* Phones and tablets: the menu button stays under the header; the list of menus opens beneath it. */
   @media (max-width: 899px) {
@@ -256,7 +264,7 @@ const ld = {
     .js-one .menu-pickbar { position: sticky; top: var(--header-h, 72px); z-index: 6; display: flex; gap: 8px; align-items: stretch; height: 44px; box-sizing: border-box; margin: 10px calc(-1 * clamp(16px, 4vw, 40px)) 0; padding: 0 clamp(16px, 4vw, 40px); background: var(--fp-bg); box-shadow: 0 2px 0 var(--color-ink); }
     .js-one .menu-pick { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 2px solid var(--color-ink); background: var(--color-paper-light); color: var(--color-ink); font: inherit; font-size: var(--step-body); cursor: pointer; }
     .js-one .menu-filter-btn { display: inline-flex; flex: none; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--color-ink); background: var(--color-paper-light); color: var(--color-ink); font: inherit; font-size: var(--step-body); font-weight: 700; cursor: pointer; }
-    .js-one .menu-filter-btn[aria-expanded='true'] { background: var(--color-ink); color: var(--color-sand); }
+    .js-one .menu-filter-btn[aria-expanded='true'] { background: var(--color-ink); color: var(--color-paper-light); }
     .js-one .menu-filter { display: none; }
     .js-one .menu-filter.is-open { display: grid; margin-top: 10px; }
     .menu-chips { top: calc(var(--header-h, 72px) + 46px); }
@@ -293,7 +301,7 @@ const ld = {
   .menu-item:last-child { border-bottom: 0; }
   /* Name | price | passport stamp on the first line (a grid, so a long name wraps inside its own column
      instead of pushing the stamp onto a line of its own); diet marks on the second line. */
-  .mi-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name price stamp'; align-items: baseline; gap: 2px 12px; }
+  .mi-head { display: grid; grid-template-columns: fit-content(70%) minmax(40px, 1fr) auto auto; grid-template-areas: 'name leader price stamp'; align-items: baseline; gap: 2px 12px; }
   .mi-name { grid-area: name; font-weight: 700; font-size: var(--step-h4); line-height: var(--lh-h4); }
   .mi-sig { font-size: var(--step-tag); font-weight: 700; color: var(--color-tiger-deep); white-space: nowrap; }
   .mi-tags { margin: 6px 0 0 !important; font-size: var(--step-tag); letter-spacing: var(--tracking-copy); }
@@ -307,6 +315,7 @@ const ld = {
      and may wrap, so the name never shrinks to a column of single letters. */
   @container (max-width: 560px) {
     .mi-head--long { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name stamp' 'price .'; }
+    .mi-head--long .mi-leader { display: none; }
     .mi-head--long .mi-price { justify-self: end; text-align: right; white-space: normal; }
   }
   .menu-item.has-photo { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-items: start; }
@@ -349,7 +358,9 @@ const ld = {
   @media print {
     :global(.bar), :global(.preview-flag), :global(footer.foot), :global(.skip), :global(.crumbs), .menu-tools, .menu-empty, :global([data-dock]), .menu-chips, .menu-banner, .menu-ask, .menu-passport-tip, .mi-head :global(.pp-stamp) { display: none !important; }
     :global(.info) { padding: 0 !important; background: none !important; }
-    .menu-list { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+    .menu-list { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+    .menu-sheet { padding: 0 !important; }
+    .menu-chilli { display: none !important; }
     .menu-block + .menu-block { break-before: page; }
     .menu-item { break-inside: avoid; }
   }

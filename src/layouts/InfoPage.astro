@@ -44,8 +44,9 @@ interface Props {
   updated?: string;
   /** 'wall' (default): the whole page on grained paper. 'desk': head on paper, body on night wood (the booking desk). */
   ground?: 'wall' | 'desk';
+  flankLogos?: boolean;
 }
-const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated, ground = 'wall' } = Astro.props;
+const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated, ground = 'wall', flankLogos = false } = Astro.props;
 const next = Astro.props.next ?? {
   title: 'Hungry yet?',
   line: 'Two rooms in London, open tonight.',
@@ -85,7 +86,7 @@ const showContents = contents.length > 4;
           <ol>{crumbs.map((c) => <li>{c.href ? <a class="fp-link" href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol>
         </nav>
       )}
-      <GalleryHead kicker={kicker} title={heading} line={intro} lamp={ground === 'desk'} />
+      <GalleryHead kicker={kicker} title={heading} line={intro} lamp={ground === 'desk'} flank={flankLogos} />
       {updated && <p class="info-updated">Last reviewed {updated}</p>}
      </div>
     </div>
