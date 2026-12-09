@@ -7,7 +7,7 @@ Out:  src/assets/images/covent-garden/mural-pundit.jpg
 
 1. Clear the old mural: rebuild columns x 420-1470 from the clean side strips (whole columns, so brick
    courses and the grey/white stripe stay level), seams feathered over 40px.
-2. Paint the stamp: a white-paint ground inside the stamp's outline, orange ink on top, both multiplied by
+2. Paint the stamp in black and white: a white-paint ground inside the stamp's outline, black ink on top, both multiplied by
    the brick's light so mortar shows through, and chipped where the brick is darkest.
 """
 from pathlib import Path
@@ -25,6 +25,7 @@ MARK = (1760, 1130)    # source has a small sparkle mark in its bottom-right cor
 FEATHER = 40
 STAMP_H = 1000
 PAINT_WHITE = np.array([238, 230, 214], dtype=np.float32)  # warm wall-paint white, like the old mural's
+PAINT_BLACK = np.array([26, 23, 20], dtype=np.float32)     # ink-deep: black-and-white, as the old mural was painted
 
 
 def box_blur(a: np.ndarray, rx: int, ry: int) -> np.ndarray:
@@ -113,11 +114,11 @@ def main() -> None:
     chip = np.where(n < 0.025, 0.55, 1.0) * np.where(grain < 0.015, 0.6, 1.0)
 
     white = np.clip(PAINT_WHITE * light, 0, 255)
-    orange = np.clip(ink_rgb * light, 0, 255)
+    ink = np.clip(PAINT_BLACK * light, 0, 255)
     a_white = (sil_a * chip * 0.96)[..., None]
     a_ink = (ink_a * chip)[..., None]
     painted = region * (1 - a_white) + white * a_white
-    painted = painted * (1 - a_ink) + orange * a_ink
+    painted = painted * (1 - a_ink) + ink * a_ink
     clean[y0:y0 + STAMP_H, x0:x0 + sw] = np.clip(painted, 0, 255).astype(np.uint8)
 
     Image.fromarray(clean).save(OUT, quality=82, optimize=True, progressive=True)
