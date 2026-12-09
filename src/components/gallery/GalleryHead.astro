@@ -22,5 +22,9 @@ const { kicker, title, line, lamp = false, flank = false, as: Tag = 'h1' } = Ast
 <style>
   .fp-gallery-head__flank { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); min-width: 0; }
   .fp-gallery-head__flank :global(img) { width: clamp(40px, 7vw, 110px); height: auto; flex: none; }
-  .fp-gallery-head__flank :global(.fp-display) { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 479px) {
+    .fp-gallery-head__flank { flex-wrap: wrap; }
+    .fp-gallery-head__flank :global(img) { width: 36px; }
+    .fp-gallery-head__flank :global(.fp-display) { order: 1; flex-basis: 100%; }
+  }
 </style>

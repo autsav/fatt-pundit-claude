@@ -143,7 +143,7 @@ const ld = {
     <p class="menu-hint" data-menu-hint hidden>There's also a full <a href="#" data-menu-hint-link></a>.</p>
     </div>
   </div>
-  <div class="menu-list fp-frame fp-frame--slate"><div class="menu-sheet surface-paper-light">
+  <div class="menu-listwrap"><div class="menu-list fp-frame fp-frame--slate"><div class="menu-sheet surface-paper-light">
   <p class="menu-passport-tip" data-pp-tip>Tap the stamp beside a dish to collect it: your passport becomes tonight's shortlist, ready to show your server or send to the table. <button type="button" class="fp-btn fp-btn--text tip-x" data-pp-tip-x>Got it</button></p>
   <!-- Once, inline above the first menu; hidden before paint when already seen, so the menu never jumps up. -->
   <script is:inline>try{if(localStorage.getItem('fp-pp-tip'))document.currentScript.previousElementSibling.hidden=true}catch(e){}</script>
@@ -202,6 +202,7 @@ const ld = {
   <Cutout kind="chilli" class="menu-chilli" />
   </div>
   </div>
+  </div>
 </InfoShell>
 
 <style>
@@ -251,9 +252,11 @@ const ld = {
   .js-one:not(.js-ready) [data-menu-block] ~ [data-menu-block] { display: none; }
 
   /* The printed menu: paper, an ink edge and a hard shadow. Phones: edge to edge. */
-  .menu-list { --pad: clamp(20px, 4vw, 48px); min-width: 0; position: relative; overflow: clip; }
+  .menu-list { --pad: clamp(20px, 4vw, 48px); min-width: 0; overflow: clip; }
+  .menu-listwrap { position: relative; min-width: 0; }
   .menu-sheet { padding: var(--pad); }
-  .menu-chilli { top: 0; right: clamp(8px, 3vw, 40px); width: 70px; height: auto; rotate: 18deg; }
+  .menu-listwrap :global(.menu-chilli) { display: none !important; top: -56px; right: clamp(0px, 2vw, 24px); width: 100px; height: auto; rotate: 18deg; }
+  @media (min-width: 1024px) { .menu-listwrap :global(.menu-chilli) { display: block !important; } }
   .mi-leader { grid-area: leader; align-self: end; min-width: 0; height: 0; border-bottom: 2px dotted var(--fp-rule-strong); opacity: .5; translate: 0 -6px; }
   @media (max-width: 639px) { .mb-links { flex-basis: 100%; margin-inline-start: 0 !important; } }
 
@@ -313,6 +316,10 @@ const ld = {
   .mi-head :global(.pp-stamp[aria-pressed='true'])::after { content: 'Saved'; }
   /* D1: a long price ("Veg £13, Chicken or beef £15") on a narrow row drops under the name, right-aligned,
      and may wrap, so the name never shrinks to a column of single letters. */
+  @container (max-width: 520px) {
+    .mi-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name price stamp'; }
+    .mi-leader { display: none; }
+  }
   @container (max-width: 560px) {
     .mi-head--long { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name stamp' 'price .'; }
     .mi-head--long .mi-leader { display: none; }
@@ -344,14 +351,14 @@ const ld = {
     .menu-filter { grid-column: 2; grid-row: 1; max-width: 860px; padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule-strong); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3) var(--space-6); align-items: start; }
     .mj-group .tool-lab { white-space: normal; }
     .menu-filter > :not(.menu-search, .menu-diet) { grid-column: 1 / -1; }
-    .menu-list { grid-column: 2; grid-row: 2; }
+    .menu-listwrap { grid-column: 2; grid-row: 2; }
     .menu-jump { gap: 12px; }
     .mj-group { display: block; }
     .mj-group ul { display: grid; gap: 0; border-top: 1px solid var(--fp-rule); }
     .menu-jump a { width: 100%; border: 0; border-bottom: 1px solid var(--fp-rule); background: none; padding: 0 2px; font-size: 15px; }
     .menu-jump a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .menu-jump a[aria-current='true'] { background: none; color: var(--color-ink); box-shadow: inset 4px 0 0 var(--color-ink); padding-left: 12px; }
-    .menu-list { max-width: 860px; }
+    .menu-jump a[aria-current='true'] { background: var(--color-ink); color: var(--color-paper-light); padding-left: 12px; }
+    .menu-listwrap { max-width: 860px; }
     .menu-block { scroll-margin-top: 100px; }
     .menu-block h2 { font-size: 40px; }
   }
@@ -360,7 +367,7 @@ const ld = {
     :global(.info) { padding: 0 !important; background: none !important; }
     .menu-list { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: none !important; }
     .menu-sheet { padding: 0 !important; }
-    .menu-chilli { display: none !important; }
+    .menu-listwrap :global(.menu-chilli) { display: none !important; }
     .menu-block + .menu-block { break-before: page; }
     .menu-item { break-inside: avoid; }
   }
