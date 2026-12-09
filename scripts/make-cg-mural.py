@@ -23,8 +23,8 @@ OUT = ROOT / 'src/assets/images/covent-garden/mural-pundit.jpg'
 HOLE = (380, 1490)     # old mural columns (with margin)
 MARK = (1760, 1130)    # source has a small sparkle mark in its bottom-right corner: use no columns right of x 1760, and patch it
 FEATHER = 40
-ART_H = 1120
-ART_Y = 50
+ART_W = 1050           # the old mural's width on the photo (x ~420-1470)
+ART_BOTTOM = 1180      # the old mural's chin line; like the old one, the turban runs off the top of the photo
 CLOSE = 15             # px to bridge gaps in the ragged edge (fur, whiskers, fringe) before filling the head
 PAINT_WHITE = np.array([238, 230, 214], dtype=np.float32)  # warm wall-paint white, like the old mural's
 PAINT_BLACK = np.array([26, 23, 20], dtype=np.float32)     # ink-deep: black-and-white, as the old mural was painted
@@ -98,13 +98,17 @@ def main() -> None:
     clean = clean_wall(wall)
 
     stamp = Image.open(ART).convert('RGBA')
-    sw = round(stamp.width * ART_H / stamp.height)
-    stamp = stamp.resize((sw, ART_H), Image.LANCZOS)
-    ink_a, sil_a, ink_rgb = stamp_masks(stamp)
+    stamp = stamp.crop(stamp.getchannel('A').getbbox())                # trim to the ink, so width and chin line are exact
+    sw = ART_W
+    sh = round(stamp.height * ART_W / stamp.width)
+    stamp = stamp.resize((sw, sh), Image.LANCZOS)
+    ink_a, sil_a, _ = stamp_masks(stamp)
+    top = max(0, sh - ART_BOTTOM)                                      # rows that fall above the photo
+    ink_a, sil_a = ink_a[top:], sil_a[top:]
+    y0 = ART_BOTTOM - sh + top
 
     x0 = (HOLE[0] + HOLE[1]) // 2 - sw // 2
-    y0 = ART_Y
-    region = clean[y0:y0 + ART_H, x0:x0 + sw].astype(np.float32)
+    region = clean[y0:ART_BOTTOM, x0:x0 + sw].astype(np.float32)
 
     # brick light: luminance of the clean wall, normalised -> multiply factor (mortar and brick edges show through)
     lum = region @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -122,7 +126,7 @@ def main() -> None:
     a_ink = (ink_a * chip)[..., None]
     painted = region * (1 - a_white) + white * a_white
     painted = painted * (1 - a_ink) + ink * a_ink
-    clean[y0:y0 + ART_H, x0:x0 + sw] = np.clip(painted, 0, 255).astype(np.uint8)
+    clean[y0:ART_BOTTOM, x0:x0 + sw] = np.clip(painted, 0, 255).astype(np.uint8)
 
     Image.fromarray(clean).save(OUT, quality=82, optimize=True, progressive=True)
     print(f'wrote {OUT.relative_to(ROOT)} ({w}x{h})')
