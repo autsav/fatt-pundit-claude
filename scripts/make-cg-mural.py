@@ -85,7 +85,15 @@ def stamp_masks(stamp: Image.Image) -> tuple[np.ndarray, np.ndarray, np.ndarray]
     sil = Image.fromarray(np.pad(ink, pad)).convert('L')
     sil = sil.filter(ImageFilter.MaxFilter(CLOSE))                     # bridge gaps in the ragged edge
     ImageDraw.floodfill(sil, (0, 0), 128)
-    filled = Image.fromarray(((np.asarray(sil) != 128) * 255).astype(np.uint8))
+    enclosed = np.asarray(sil) != 128
+    # The chin and jaw end in open fur, so the flood leaks in there and the mouth loses its white ground. Also fill
+    # each row solid between its first and last (closed) ink pixel: a head is solid side to side, as the old mural was.
+    closed = np.asarray(sil) == 255
+    cols = np.arange(closed.shape[1])
+    first = np.where(closed.any(1), closed.argmax(1), closed.shape[1])
+    last = np.where(closed.any(1), closed.shape[1] - 1 - closed[:, ::-1].argmax(1), -1)
+    rows = (cols[None, :] >= first[:, None]) & (cols[None, :] <= last[:, None])
+    filled = Image.fromarray(((enclosed | rows) * 255).astype(np.uint8))
     filled = filled.filter(ImageFilter.MinFilter(CLOSE))               # pull the edge back to the ink
     silhouette = np.asarray(filled.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)[pad:-pad, pad:-pad] / 255
     rgb = np.asarray(stamp.convert('RGB'), dtype=np.float32)
