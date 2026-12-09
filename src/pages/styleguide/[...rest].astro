@@ -10,6 +10,9 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/site/SiteHeader.astro';
 import SiteFooter from '../../components/site/SiteFooter.astro';
+import GalleryHead from '../../components/gallery/GalleryHead.astro';
+import Peaks from '../../components/gallery/Peaks.astro';
+import Cutout from '../../components/gallery/Cutout.astro';
 import { getBranches, dish, priceOf, fullAddress, prettyPhone } from '../../lib/site-data';
 import { prettyTime } from '../../lib/hours';
 import { getEntry } from 'astro:content';
@@ -427,11 +430,34 @@ const STATES = [['Default', ''], ['Hover', 'hover'], ['Focus', 'focus'], ['Activ
         </div>
       </div>
     </section>
+    <!-- 11 Gallery kit -->
+    <section id="gallery-kit" class="surface-paper fp-grain fp-section">
+      <div class="fp-container fp-stack fp-stack--lg">
+        <GalleryHead lamp as="h2" kicker="11 Gallery kit" title="Hung on the wall" line="Frame, plaque, lamp, peaks and cut-outs for the inner pages." />
+        <div class="fp-grid-auto">
+          <div class="fp-frame fp-tilt-l"><div style="aspect-ratio: 4 / 3; background: var(--color-sand)"></div></div>
+          <div class="fp-frame fp-frame--slate fp-tilt-r"><div style="aspect-ratio: 4 / 3; background: var(--color-sand)"></div></div>
+        </div>
+        <p><span class="fp-plaque">Covent Garden</span></p>
+        <div class="surface-sea" style="position: relative; overflow: hidden; padding: 90px var(--space-6) var(--space-6)">
+          <Peaks fill="var(--color-paper)" />
+          <p class="fp-spoken">Peaks on a sea band.</p>
+        </div>
+        <div class="fp-wood" style="position: relative; display: flex; gap: 60px; flex-wrap: wrap; min-height: 260px; padding: var(--space-6)">
+          <Cutout kind="momo" class="sg-cut" />
+          <Cutout kind="chilli" class="sg-cut" />
+          <Cutout kind="chopsticks" class="sg-cut" />
+          <Cutout kind="stamp" label={'SOHO\nBERWICK\nST · W1'} class="sg-cut" />
+        </div>
+        <p class="fp-small">Cut-outs are decorative and hidden below 640 px.</p>
+      </div>
+    </section>
   </main>
   <SiteFooter branches={branches} />
 </Base>
 
 <style>
+  .fp-wood :global(.sg-cut) { position: static; }
   .sg-plain { border-top: 0; padding-top: 0; }
   .sg-measure { max-width: var(--measure); }
   .sg-intro h1 { overflow-wrap: anywhere; }

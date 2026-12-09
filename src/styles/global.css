@@ -283,7 +283,7 @@
     :root.js:not([data-story='comic']) .story-scenes { background: none; }
     /* The stage itself is unmasked (a mask on a full-screen sticky layer is costly); only this top strip is shaped:
        sand paper above the torn line (the torn shape XOR-ed out of a full box), laid over the stage's top edge. */
-    .story-scene .scene-stage::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--edge-h); z-index: 30; pointer-events: none; background: var(--color-sand);
+    .story-scene .scene-stage::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: var(--edge-h); z-index: 30; pointer-events: none; background: var(--story-ground, var(--color-sand));
       -webkit-mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
       mask: var(--torn-top) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
     :root.js:not([data-story='comic']) :is(.story-scene + .story-scene, .story-chapter[data-scenes] + .story-chapter[data-scenes] .story-scene:first-child, .story-body > .story-chapter[data-scenes]:first-child .story-scene:first-child) { margin-top: calc(-1 * var(--edge-h)); }

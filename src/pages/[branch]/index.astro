@@ -32,6 +32,7 @@ import lightsLitStill from '../../assets/video/cg-lights-on-lit.jpg';
 import boothsLoop from '../../assets/video/cg-booths-glow.mp4';
 import { TAG_LABELS } from '../../lib/format';
 import { appleMapsUrl, BOOKING_NAMES, directionsUrl, dish, fullAddress, getBranches, groupRules, hoursLines, preTheatreText, MENU_TABS, priceOf, type Branch } from '../../lib/site-data';
+import Peaks from '../../components/gallery/Peaks.astro';
 import stampGoldArt from '../../assets/images/brand/stamp-gold.png';
 
 export const getStaticPaths = (async () => {
@@ -231,7 +232,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     <VisitStrip branch={b} stations={p.stations} />
 
     <!-- 2 · What to eat: the dish this room is known for, the photographed dishes, then every menu in a short ledger. -->
-    <section id="eat" class="chapter eat surface-deep" aria-labelledby="eat-title">
+    <section id="eat" class="chapter eat surface-paper fp-grain" aria-labelledby="eat-title">
       <div class="wrap">
         <header class="b-head">
           <h2 id="eat-title" class="fp-h2">{signature ? `What to eat at ${b.shortName}.` : "What we're packing for Dubai."}</h2>
@@ -266,11 +267,11 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
 
           {toOrder.length > 0 && (
             <ul class="order-grid" role="list" aria-label={`Dishes to order at ${b.shortName}`}>
-              {toOrder.map(({ d, photo: ph, focus }) => (
+              {toOrder.map(({ d, photo: ph, focus }, i) => (
                 <li class="order-dish">
                   <a href={`/${b.id}/menu/#a-la-carte`} class="order-link">
-                    <span class="order-photo"><Image src={ph} alt="" widths={[360, 560, 800]} sizes="(min-width: 1024px) 26vw, (min-width: 640px) 33vw, 80vw" loading="lazy" style={`object-position:${focus}`} /></span>
-                    <span class="order-name">{d.name}</span>
+                    <span class={`order-photo fp-frame ${i % 2 ? 'fp-tilt-r' : 'fp-tilt-l'}`}><Image src={ph} alt="" widths={[360, 560, 800]} sizes="(min-width: 1024px) 26vw, (min-width: 640px) 33vw, 80vw" loading="lazy" style={`object-position:${focus}`} /></span>
+                    <span class="order-name fp-plaque">{d.name}</span>
                     <span class="order-price fp-num">{priceOf(d) ?? ''}</span>
                     <span class="order-desc">{d.description ?? ''}</span>
                   </a>
@@ -333,7 +334,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     <!-- 4 · Visit and book: the week's hours, map apps, email, delivery; the one Book with its proof and the
          group rule beside it; the other rooms last. Address, stations and Call live in the strip above. -->
     {open ? (
-      <section id="visit" class="chapter visit surface-deep" aria-labelledby="visit-title">
+      <section id="visit" class="chapter visit surface-sea" aria-labelledby="visit-title">
+        <Peaks fill={showRoom ? (b.id === 'soho' ? 'var(--color-ink)' : 'var(--color-ink-deep)') : 'var(--color-paper)'} />
         <div class="wrap">
           <header class="b-head">
             <p class="fp-section-label b-kicker">Visit · Hours</p>
@@ -341,13 +343,13 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           </header>
           <div class="chapter-body visit-grid">
             <div class="visit-hours">
-              {hours.length > 0 ? (
+              {hours.length > 0 ? (<div class="hours-card surface-paper-light">
                 <table class="fp-hours" data-hours-tz={b.timezone}>
                   <caption>Opening hours</caption>
                   <tbody>
                     {hours.map((l) => (<tr data-days={l.keys.join(' ')}><th scope="row">{l.days}<span class="hours-today" hidden> (today)</span></th><td>{l.text}</td></tr>))}
                   </tbody>
-                </table>
+                </table></div>
               ) : (
                 <p>Hours are announced with the opening date.</p>
               )}
@@ -378,8 +380,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           <div class="chapter-body others">
             <h3 class="others-h">Our other rooms</h3>
             <div class="other-grid">
-              {others.map((o) => (
-                <a class="fp-postcard surface-paper other" href={`/${o.id}/`} style={`view-transition-name: branch-${o.id}`}>
+              {others.map((o, i) => (
+                <a class={`fp-postcard surface-paper other fp-frame ${i % 2 ? 'fp-tilt-r' : 'fp-tilt-l'}`} href={`/${o.id}/`} style={`view-transition-name: branch-${o.id}`}>
                   <span class="fp-small">{o.status === 'open' ? o.address.city : 'Opening soon'}</span>
                   <span class="other-name">{o.shortName}</span>
                   <span class="fp-body">{o.address.street}</span>
@@ -392,7 +394,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
         </div>
       </section>
     ) : (
-      <section id="london" class="chapter visit surface-deep" aria-labelledby="london-title">
+      <section id="london" class="chapter visit surface-day" aria-labelledby="london-title">
         <div class="wrap">
           <header class="b-head">
             <h2 id="london-title" class="fp-h2">Before then, in London.</h2>
@@ -400,8 +402,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           </header>
           <div class="chapter-body others">
             <div class="other-grid">
-              {others.map((o) => (
-                <a class="fp-postcard surface-paper other" href={`/${o.id}/`} style={`view-transition-name: branch-${o.id}`}>
+              {others.map((o, i) => (
+                <a class={`fp-postcard surface-paper other fp-frame ${i % 2 ? 'fp-tilt-r' : 'fp-tilt-l'}`} href={`/${o.id}/`} style={`view-transition-name: branch-${o.id}`}>
                   <span class="fp-small">{o.address.city}</span>
                   <span class="other-name">{o.shortName}</span>
                   <span class="fp-body">{o.address.street}</span>
@@ -553,7 +555,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
 
   /* Sections (Phase 8): a plain heading, no numbered label rail and no rule over it; the body starts on
      the heading's own line. Day sections on sand; Soho's room is night. */
-  .chapter { border-top: var(--border-hair) solid var(--fp-hair-gold); }
+  .chapter { position: relative; }
   .b-head { display: grid; gap: var(--space-3); margin-bottom: var(--section-gap); }
   .b-head .fp-h2 { font-size: var(--step-h2); line-height: 1.05; }
   /* The light cut breaks up on ink: regular weight there (Phase 8, flaw 6). */
@@ -604,11 +606,11 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     .order-grid { grid-template-columns: none; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 80%; column-gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * clamp(16px, 4vw, 40px)); padding: 0 clamp(16px, 4vw, 40px) var(--space-3); scrollbar-width: thin; }
     .order-dish { scroll-snap-align: start; scroll-margin-inline: clamp(16px, 4vw, 40px); }
   }
-  .order-photo { display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--fp-rule); background: var(--color-ink); }
+  .order-photo { display: block; aspect-ratio: 1; overflow: hidden; --frame-mat: var(--color-paper-light); }
   .order-photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-fast) var(--curve-out); }
   .order-link:hover .order-photo :global(img) { transform: scale(1.03); }
-  .order-name { padding-top: var(--space-3); font-size: var(--step-h4); font-weight: 700; line-height: 1.25; }
-  .order-link:hover .order-name { text-decoration: underline; text-underline-offset: 5px; }
+  .order-name { justify-self: start; align-self: start; margin-top: var(--space-4); }
+  .order-link:hover .order-name { border-bottom-color: var(--color-tiger); }
   .order-price { font-weight: 700; }
   .order-desc { padding-bottom: var(--space-5); font-family: var(--font-note); font-style: italic; font-size: var(--step-small); line-height: var(--lh-small); color: var(--fp-fg-muted); }
 
@@ -631,6 +633,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   .visit-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
   .hours-today { font-weight: 400; }
   .visit-hours td { text-wrap: balance; }
+  .hours-card { padding: var(--space-5) var(--space-6); box-shadow: 10px 10px 0 var(--color-ink-deep); }
   .visit-book { display: grid; gap: var(--space-4); justify-items: start; align-content: start; padding: var(--space-6); border: 2px solid var(--color-ink); background: var(--color-paper-light); }
   .visit-book .visit-book-h { width: 100%; border-top: 0; padding-top: 0; }
   .visit-via { font-size: var(--step-small); color: var(--fp-fg-muted); }
@@ -643,6 +646,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   .others { margin-top: var(--section-pad); }
   .others-h { margin: 0 0 var(--space-5); padding-top: var(--space-3); border-top: var(--border-rule) solid var(--fp-rule-strong); font-size: var(--step-h4); font-weight: 700; text-transform: none; letter-spacing: var(--tracking-title); }
   .other-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--grid-gutter); }
+  /* The frame replaces the postcard's striped edge. */
+  .other { border: clamp(10px, 2vw, 18px) solid var(--color-ink); border-image: none; padding: clamp(18px, 2.4vw, 26px); }
   .other-name { font-size: clamp(30px, 3.2vw, 46px); font-weight: 700; line-height: 1; letter-spacing: var(--tracking-title); }
   .other-go { margin-top: var(--space-2); font-weight: 700; color: var(--fp-fg); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
   .other-pill { justify-self: start; background: var(--color-ink); border-radius: 999px; }

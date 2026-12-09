@@ -1,0 +1,30 @@
+---
+import Lamp from './Lamp.astro';
+import { Image } from 'astro:assets';
+import tigerL from '../../assets/images/brand/tiger-head-left.png';
+import tigerR from '../../assets/images/brand/tiger-head-right.png';
+interface Props { kicker: string; title: string; line?: string; lamp?: boolean; flank?: boolean; as?: 'h1' | 'h2' }
+const { kicker, title, line, lamp = false, flank = false, as: Tag = 'h1' } = Astro.props;
+---
+<header class="fp-gallery-head">
+  {lamp && <Lamp />}
+  <p class="fp-caps">{kicker}</p>
+  {flank ? (
+    <div class="fp-gallery-head__flank">
+      <Image src={tigerL} alt="" widths={[110, 220]} sizes="(min-width: 1572px) 110px, 7vw" />
+      <Tag class="fp-display">{title}</Tag>
+      <Image src={tigerR} alt="" widths={[110, 220]} sizes="(min-width: 1572px) 110px, 7vw" />
+    </div>
+  ) : <Tag class="fp-display">{title}</Tag>}
+  <svg class="fp-gallery-head__rule" aria-hidden="true" viewBox="0 0 220 12" fill="none" stroke="currentColor"><path d="M0 6 H98 M122 6 H220" stroke-width="1"/><path d="M110 1 L115 6 L110 11 L105 6 Z" fill="currentColor"/></svg>
+  {line && <p class="fp-spoken">{line}</p>}
+</header>
+<style>
+  .fp-gallery-head__flank { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 32px); min-width: 0; }
+  .fp-gallery-head__flank :global(img) { width: clamp(40px, 7vw, 110px); height: auto; flex: none; }
+  @media (max-width: 479px) {
+    .fp-gallery-head__flank { flex-wrap: wrap; }
+    .fp-gallery-head__flank :global(img) { width: 36px; }
+    .fp-gallery-head__flank :global(.fp-display) { order: 1; flex-basis: 100%; }
+  }
+</style>
