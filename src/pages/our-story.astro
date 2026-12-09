@@ -6,6 +6,7 @@ import { listCta } from '../lib/waitlist';
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
+import GalleryHead from '../components/gallery/GalleryHead.astro';
 import ChapterRail from '../components/site/ChapterRail.astro';
 import StoryComic from '../components/story/StoryComic.astro';
 import StoryOpening from '../components/story/StoryOpening.astro';
@@ -46,13 +47,11 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
   <script is:inline>try { if (localStorage.getItem('fp-story') === 'comic') document.documentElement.dataset.story = 'comic'; } catch {}</script>
   <SiteHeader branches={branches} />
   <main id="content">
-    <header class="story-hero surface-deep">
+    <header class="story-hero surface-paper fp-grain">
       <div class="wrap narrow stack center">
         <img class="story-stamp" src={stamp} alt="" width="431" height="564" />
-        <div class="fp-page-head story-head">
-          <p class="fp-caps kicker">Our story</p>
-          <h1 class="fp-display story-h1">{STORY_TITLE}</h1>
-          <p class="fp-spoken story-lede">{STORY_LEDE}</p>
+        <div class="story-head">
+          <GalleryHead kicker="Our story" title={STORY_TITLE} line={STORY_LEDE} />
         </div>
         <p class="story-note">Fatt is a common Chinese surname. Pundit is the Indian word for a scholar. Put them together and you have our name, and the story of the food.</p>
         <p class="story-cue" aria-hidden="true">Scroll to begin</p>
@@ -62,7 +61,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
     <StoryOpening />
 
     <p class="chap-chip" aria-hidden="true" data-chap-chip hidden>Chapter <span data-chap-n>1</span> / {chapters.length}</p>
-    <div class="sec story-body">
+    <div class="sec story-body surface-paper fp-grain">
       {chapters.map((c) => {
         const Scenes = scenesFor[c.id];
         return (
@@ -92,7 +91,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
       </details>
     </div>
 
-    <section id="end" class="sec surface-deep story-end" aria-labelledby="end-title">
+    <section id="end" class="sec surface-night story-end" aria-labelledby="end-title">
       <div class="wrap narrow stack center">
         <p class="kicker">The end, or rather the start</p>
         <h2 id="end-title" class="h2">Come and taste the rest</h2>
@@ -119,12 +118,11 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
 
 <style>
   .story-hero { padding: clamp(56px, 10vw, 120px) 0 clamp(32px, 6vw, 72px); text-align: center; }
-  .story-hero .story-head { justify-items: center; margin-bottom: 0; }
-  .story-hero .story-head > .story-h1 { max-width: 18ch; }
-  .story-hero .kicker { margin: 0; }
+  .story-hero .story-head { margin-bottom: 0; }
+  .story-hero .story-head :global(.fp-display) { max-width: 18ch; margin-inline: auto; }
   .story-stamp { width: clamp(84px, 9vw, 120px); height: auto; margin: 0 auto 6px; }
-  .story-h1 { font-size: clamp(40px, 7vw, 96px); line-height: 0.95; }
-  .story-lede { max-width: 40ch; }
+  .story-head :global(.fp-display) { font-size: clamp(40px, 7vw, 96px); line-height: 0.95; }
+  .story-head :global(.fp-spoken) { max-width: 40ch; margin-inline: auto; }
   .story-note { max-width: 52ch; margin: 0 auto; }
   .story-cue { margin: 8px 0 0; font-family: var(--font-note); font-style: italic; font-size: 16px; color: var(--fp-label); }
   /* Where the scenes play, the opening stage replaces the hero's look: the h1, lede and note stay in the page as
@@ -142,7 +140,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
       :global(:root.js:not([data-story='comic'])) .story-hero .story-mode button { min-height: 44px; padding: 6px 12px; background: rgb(26 23 20 / 0.85); color: var(--color-paper); }
     }
   }
-  .story-body { background: var(--color-sand); padding-top: 0; }
+  .story-body { padding-top: 0; }
   .story-chapter + .story-chapter { margin-top: clamp(56px, 9vw, 120px); }
   .story-transcript { display: none; }
   .story-sources { margin-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(24px, 4vw, 48px); font-size: 15px; }
