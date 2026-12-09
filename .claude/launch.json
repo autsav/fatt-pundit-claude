@@ -6,6 +6,24 @@
       "runtimeExecutable": "/opt/homebrew/bin/node",
       "runtimeArgs": ["node_modules/astro/bin/astro.mjs", "dev", "--port", "4321"],
       "port": 4321
+    },
+    {
+      "name": "plates-dev",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /Users/utsab1/Documents/fatt-pundit-claude/.claude/worktrees/plates-reel && PATH=/opt/homebrew/bin:$PATH node node_modules/astro/bin/astro.mjs dev --port 4410"],
+      "port": 4410
+    },
+    {
+      "name": "globe-review",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /Users/utsab1/Documents/fatt-pundit-claude/.claude/worktrees/globe-review && PATH=/opt/homebrew/bin:$PATH node node_modules/astro/bin/astro.mjs dev --port 4420"],
+      "port": 4420
+    },
+    {
+      "name": "living-canvas",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /Users/utsab1/Documents/fatt-pundit-claude/.claude/worktrees/living-canvas && PATH=/opt/homebrew/bin:$PATH node node_modules/astro/bin/astro.mjs dev --port 4430"],
+      "port": 4430
     }
   ]
 }
