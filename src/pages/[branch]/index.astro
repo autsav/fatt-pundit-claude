@@ -33,6 +33,7 @@ import boothsLoop from '../../assets/video/cg-booths-glow.mp4';
 import { TAG_LABELS } from '../../lib/format';
 import { appleMapsUrl, BOOKING_NAMES, directionsUrl, dish, fullAddress, getBranches, groupRules, hoursLines, preTheatreText, MENU_TABS, priceOf, type Branch } from '../../lib/site-data';
 import Peaks from '../../components/gallery/Peaks.astro';
+import cgMural from '../../assets/images/covent-garden/mural-pundit.jpg';
 import stampGoldArt from '../../assets/images/brand/stamp-gold.png';
 
 export const getStaticPaths = (async () => {
@@ -315,6 +316,10 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           <div class="chapter-body room-wall">
             {b.id === 'covent-garden' && (
               <>
+                <figure class="cg-mural">
+                  <Image src={cgMural} alt="The Fatt Pundit stamp logo painted on the exposed brick wall at Covent Garden." widths={[800, 1280, 1920]} sizes="100vw" loading="lazy" class="cg-mural-img" />
+                  <figcaption class="fp-plaque cg-mural-cap">The wall, Covent Garden</figcaption>
+                </figure>
                 <LightsOn src={lightsOnClip} off={wallOff} lit={wallLit} litSet={wallLitSet} label={ALTS['gallery-02']} lamps={WALL_LAMPS} ratio={1760 / 1176} place="Maiden Lane" />
                 <p class="wall-intro fp-h3">Now turn the plates over: each one hides something from the kitchen.</p>
                 <PlateWall client:visible dishes={plates} />
@@ -655,4 +660,10 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
 
   .branch-clock { display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 1.4em; font-size: var(--step-small); color: var(--color-sand); }
   .branch-clock :global(svg) { color: var(--color-gold); flex: none; }
+  /* Covent Garden's brick-wall mural (scripts/make-cg-mural.py): full bleed, the stamp kept in frame on phones. */
+  .branch { overflow-x: clip; }
+  .cg-mural { position: relative; margin: 0 calc(50% - 50vw) var(--section-gap); }
+  .cg-mural :global(.cg-mural-img) { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 1289; object-fit: cover; object-position: center 40%; }
+  @media (max-width: 639px) { .cg-mural :global(.cg-mural-img) { aspect-ratio: 4 / 5; } }
+  .cg-mural-cap { position: absolute; left: var(--grid-margin); bottom: var(--space-5); margin: 0; }
 </style>
