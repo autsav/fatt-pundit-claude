@@ -231,7 +231,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     <VisitStrip branch={b} stations={p.stations} />
 
     <!-- 2 · What to eat: the dish this room is known for, the photographed dishes, then every menu in a short ledger. -->
-    <section id="eat" class="chapter eat" aria-labelledby="eat-title">
+    <section id="eat" class="chapter eat surface-deep" aria-labelledby="eat-title">
       <div class="wrap">
         <header class="b-head">
           <h2 id="eat-title" class="fp-h2">{signature ? `What to eat at ${b.shortName}.` : "What we're packing for Dubai."}</h2>
@@ -240,7 +240,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
         <div class="chapter-body eat-body">
           {signature ? (
             <div class="sig">
-              <div class="sig-ticket">
+              <div class="sig-ticket surface-paper-light">
                 <p class="sig-no">{signature.label === 'only-here' ? 'Only here' : 'Born here'}</p>
                 <p class="sig-name">{signature.d.name}</p>
                 {signature.d.description && <p class="sig-desc">{signature.d.description}</p>}
@@ -255,7 +255,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           ) : (
             <ul class="teaser">
               {teaser.map((d) => (
-                <li class="sig-ticket small-ticket">
+                <li class="sig-ticket small-ticket surface-paper-light">
                   <p class="sig-no">From London</p>
                   <p class="sig-name">{d.name}</p>
                   {d.description && <p class="teaser-desc">{d.description}</p>}
@@ -304,7 +304,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     </section>
 
     <!-- 3 · The room (Soho's walk on night ink; Covent Garden's wall, plates and contact sheet on sand). -->
-    {showRoom && <section class={`chapter room${b.id === 'soho' ? ' ink' : ''}`} aria-labelledby="room-title">
+    {showRoom && <section class={`chapter room${b.id === 'soho' ? ' ink' : ' surface-deep'}`} aria-labelledby="room-title">
       <div class="wrap">
         <header class="b-head">
           <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>{p.lines[0]}</h2>
@@ -333,7 +333,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     <!-- 4 · Visit and book: the week's hours, map apps, email, delivery; the one Book with its proof and the
          group rule beside it; the other rooms last. Address, stations and Call live in the strip above. -->
     {open ? (
-      <section id="visit" class="chapter visit" aria-labelledby="visit-title">
+      <section id="visit" class="chapter visit surface-deep" aria-labelledby="visit-title">
         <div class="wrap">
           <header class="b-head">
             <p class="fp-section-label b-kicker">Visit · Hours</p>
@@ -364,7 +364,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
               )}
             </div>
             {b.booking && (
-              <div class="visit-book">
+              <div class="visit-book surface-paper-light">
                 <p class="visit-book-h fp-section-label">Reserve</p>
                 <a class="fp-btn fp-btn--primary" href={b.booking.url} data-book={b.id} target="_blank" rel="noopener">Book a table<span class="sr-only" data-tab-note> (opens in a new tab)</span></a>
                 <p class="visit-via">Online with {BOOKING_NAMES[b.booking.provider]}, or call us.</p>
@@ -392,7 +392,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
         </div>
       </section>
     ) : (
-      <section id="london" class="chapter visit" aria-labelledby="london-title">
+      <section id="london" class="chapter visit surface-deep" aria-labelledby="london-title">
         <div class="wrap">
           <header class="b-head">
             <h2 id="london-title" class="fp-h2">Before then, in London.</h2>
@@ -553,9 +553,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
 
   /* Sections (Phase 8): a plain heading, no numbered label rail and no rule over it; the body starts on
      the heading's own line. Day sections on sand; Soho's room is night. */
-  .chapter:not(.ink, .gold-bg) { background: var(--color-sand); color: var(--color-ink); }
-  /* Sections on the same surface share one gap, not two paddings. */
-  .chapter:not(.ink, .gold-bg):has(.chapter-body) + .chapter:not(.ink, .gold-bg) { padding-top: 0; }
+  .chapter { border-top: var(--border-hair) solid var(--fp-hair-gold); }
   .b-head { display: grid; gap: var(--space-3); margin-bottom: var(--section-gap); }
   .b-head .fp-h2 { font-size: var(--step-h2); line-height: 1.05; }
   /* The light cut breaks up on ink: regular weight there (Phase 8, flaw 6). */
@@ -606,7 +604,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     .order-grid { grid-template-columns: none; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: 80%; column-gap: var(--space-4); overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * clamp(16px, 4vw, 40px)); padding: 0 clamp(16px, 4vw, 40px) var(--space-3); scrollbar-width: thin; }
     .order-dish { scroll-snap-align: start; scroll-margin-inline: clamp(16px, 4vw, 40px); }
   }
-  .order-photo { display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--color-ink); background: var(--color-ink); }
+  .order-photo { display: block; aspect-ratio: 1; overflow: hidden; border: 2px solid var(--fp-rule); background: var(--color-ink); }
   .order-photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-fast) var(--curve-out); }
   .order-link:hover .order-photo :global(img) { transform: scale(1.03); }
   .order-name { padding-top: var(--space-3); font-size: var(--step-h4); font-weight: 700; line-height: 1.25; }

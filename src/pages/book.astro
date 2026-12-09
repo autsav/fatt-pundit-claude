@@ -17,7 +17,7 @@ const rules = groupRules(open[0]);
 let n = 0;
 const no = () => String(++n).padStart(2, '0');
 ---
-<InfoPage title="Book a table" description="Book a table at Fatt Pundit Soho or Covent Garden, or get the Dubai opening date." kicker="Your table" heading="Book a table" layout="full"
+<InfoPage title="Book a table" description="Book a table at Fatt Pundit Soho or Covent Garden, or get the Dubai opening date." kicker="The booking desk" heading="Book a table" layout="full" ground="deep"
   intro="Choose a day, a time and how many of you. Each restaurant's booking page opens with them filled in."
   next={{ label: 'Not sure yet?', title: 'Read the menus first.', line: 'Every menu as a list, with diet filters.', actions: open.map((b) => ({ href: `/${b.id}/menu/`, label: `${b.shortName} menus` })), photo: dishPhoto('crackling-spinach') }}>
   <!-- Phase 7 §4.5: choose once, every room's link is filled in. Shown before first paint (no shift);
