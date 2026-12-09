@@ -7,7 +7,9 @@ const branches = await getBranches();
 ---
 <Base title="Lost luggage · Fatt Pundit" description="This page has gone missing in transit." noindex>
   <SiteHeader branches={branches} />
-  <main id="content" class="lost surface-night">
+  <main id="content" class="lost surface-deep">
+    <div class="lost-wrap">
+    <p class="fp-caps lost-label">404 · Lost in Tangra</p>
     <div class="tag surface-day">
       <h1 class="tag-head">Lost luggage</h1>
       <p class="tag-code">404</p>
@@ -33,6 +35,7 @@ const branches = await getBranches();
         </div>
       </div>
       <p class="fortune" data-fortune hidden></p>
+    </div>
     </div>
   </main>
   <SiteFooter branches={branches} />
@@ -83,6 +86,8 @@ const branches = await getBranches();
   .lost { min-height: 72svh; display: grid; place-items: center; padding: var(--space-8) var(--space-4) var(--section-pad); overflow: clip; border-bottom: var(--border-hair) solid var(--fp-rule); }
   /* The tag is the page's one object. Its shadow is a lift, not tiger (tiger means "press me").
      It hangs from its eyelet: it swings in once on arrival and settles a little off true. */
+  .lost-wrap { display: grid; justify-items: center; gap: var(--space-5); width: 100%; }
+  .lost-label { margin: 0; color: var(--fp-label); }
   .tag { position: relative; width: min(520px, 100% - 32px); box-sizing: border-box; padding: var(--space-7) var(--space-6) var(--space-6); border: var(--border-control) solid var(--fp-rule-strong); box-shadow: var(--lift-3); transform-origin: 50% 27px; transform: rotate(-1.5deg); animation: tag-swing var(--dur-story-long) both; text-align: center; }
   @keyframes tag-swing {
     0% { transform: rotate(-8deg); animation-timing-function: var(--curve-in-out); }

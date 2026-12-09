@@ -49,6 +49,7 @@
 
     /* ---- Layout: 4 / 8 / 12 columns at <640 / 640–1023 / ≥1024 (see .desk) ---- */
     --grid-max: 1320px;
+    --fp-hair-gold: rgb(203 160 82 / 0.45);                           /* gold hairline under page heads and between ledger sections */
     --grid-margin: clamp(20px, 5vw, 80px);
     --grid-gutter: clamp(16px, 2vw, 24px);
 

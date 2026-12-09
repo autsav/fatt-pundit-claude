@@ -41,8 +41,10 @@ interface Props {
   next?: ComponentProps<typeof NextStep> | false;
   /** When the facts on this page were last checked, e.g. "23 November 2026". */
   updated?: string;
+  /** Page ground. Default: paper-light (text pages, menus). The booking desk sits on deep night, groups on paper. */
+  ground?: 'paper-light' | 'paper' | 'deep';
 }
-const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated } = Astro.props;
+const { title, description, kicker, heading, noindex, wide, intro, branch, crumbs, summary, questions, updated, ground = 'paper-light' } = Astro.props;
 const next = Astro.props.next ?? {
   title: 'Hungry yet?',
   line: 'Two rooms in London, open tonight.',
@@ -73,17 +75,17 @@ const showContents = contents.length > 4;
 ---
 <Base title={`${title} · Fatt Pundit`} description={description} noindex={noindex} preloadBody>
   <SiteHeader branches={branches} current={current} />
-  <main id="content" class:list={['info', `info--${layout}`, { 'has-next': next, 'surface-paper-light': layout === 'doc' }]}>
+  <main id="content" class:list={['info', `info--${layout}`, `surface-${ground}`, { 'has-next': next }]}>
     <div class="wrap">
       {crumbs && (
         <nav aria-label="Breadcrumb" class="crumbs">
           <ol>{crumbs.map((c) => <li>{c.href ? <a class="fp-link" href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol>
         </nav>
       )}
-      <header class="fp-section-head chapter-head info-head">
-        <p class="fp-section-label">{kicker}</p>
-        <h1 class="fp-h2">{heading}</h1>
-        {intro && <p class="chapter-intro">{intro}</p>}
+      <header class="fp-page-head info-head">
+        <p class="fp-caps">{kicker}</p>
+        <h1 class="fp-display">{heading}</h1>
+        {intro && <p class="fp-spoken">{intro}</p>}
         {updated && <p class="info-updated">Last reviewed {updated}</p>}
       </header>
 
@@ -124,17 +126,15 @@ const showContents = contents.length > 4;
 </Base>
 
 <style>
-  .info { background: var(--color-sand); color: var(--color-ink); padding-block: var(--space-7) var(--section-pad); }
-  /* Text pages read on paper-light (colour mix, 2026-12-08): the calmest ground for long reading. Task pages and the
-     menus stay on sand, where the form or the printed menu sheet is the one paper object. */
-  .info--doc { background: var(--fp-bg); }
+  /* Ground comes from the surface class (ground prop): paper-light for reading, paper for groups, deep night for the desk. */
+  .info { padding-block: var(--space-8) var(--section-pad); }
   .info.has-next { padding-bottom: 0; }
   .info.has-next > .wrap { padding-bottom: var(--space-6); }
   .crumbs ol { display: flex; flex-wrap: wrap; margin: 0 0 var(--space-5); padding: 0; list-style: none; font-size: var(--step-small); }
   .crumbs li + li::before { content: "›" / ""; margin: 0 var(--space-3); }
   .crumbs a { display: inline-flex; align-items: center; min-height: 24px; font-weight: 700; }
   /* Small phones: one long word ("Accessibility") must fit a 280px column. */
-  @media (max-width: 380px) { .info-head .fp-h2 { font-size: 2rem; } }
+  @media (max-width: 380px) { .info-head .fp-display { font-size: 2.25rem; } }
 
   /* The desk. Phones and tablets: one column (contents, body, aside). 1024+: the 12-column grid. */
   .info-desk { display: grid; gap: var(--section-gap) var(--grid-gutter); align-items: start; }

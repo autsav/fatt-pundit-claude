@@ -19,7 +19,7 @@ const open = (await getBranches()).filter((b) => b.status === 'open' && b.email)
 const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT as string | undefined;
 const setFrom = open[0]?.groups?.setMenuFrom ?? 8;
 ---
-<InfoPage title="Groups" description="Birthdays, team dinners and big tables at Fatt Pundit Soho and Covent Garden. Send us your date and numbers." kicker="Bring everyone" heading="Groups" layout="full"
+<InfoPage title="Groups" description="Birthdays, team dinners and big tables at Fatt Pundit Soho and Covent Garden. Send us your date and numbers." kicker="Bring everyone" heading="Groups" layout="full" ground="paper"
   intro="Big tables and set feasts for birthdays, team dinners and celebrations. Tell us the date and how many of you there are, and the restaurant will come back to you with what's possible."
   next={{ label: 'See the rooms', title: 'Two rooms in London.', line: 'Long banquettes at Covent Garden, the bar and the kitchen at Soho.', actions: [...open.map((b) => ({ href: `/${b.id}/`, label: b.shortName }))], photo: tables }}>
   <figure class="pd-photo">
