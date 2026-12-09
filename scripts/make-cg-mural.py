@@ -1,13 +1,13 @@
-"""One-off: Covent Garden's brick-wall mural with the Pundit stamp painted where the old tiger was.
+"""One-off: Covent Garden's brick-wall mural with our Pundit tiger head painted where the old tiger was.
 
 Run:  python3 -I scripts/make-cg-mural.py
 In:   src/assets/images/covent-garden/source/mural-wall.webp (the real wall, 1920x1289)
-      src/assets/images/brand/logo-stamp-negative-pundit.png (orange ink on transparent)
+      src/assets/images/brand/tiger-head-left.png (black ink on transparent)
 Out:  src/assets/images/covent-garden/mural-pundit.jpg
 
 1. Clear the old mural: rebuild columns x 420-1470 from the clean side strips (whole columns, so brick
    courses and the grey/white stripe stay level), seams feathered over 40px.
-2. Paint the stamp in black and white: a white-paint ground inside the stamp's outline, black ink on top, both multiplied by
+2. Paint the tiger in black and white: a white-paint ground inside the head's outline, black ink on top, both multiplied by
    the brick's light so mortar shows through, and chipped where the brick is darkest.
 """
 from pathlib import Path
@@ -17,13 +17,15 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src/assets/images/covent-garden/source/mural-wall.webp'
-STAMP = ROOT / 'src/assets/images/brand/logo-stamp-negative-pundit.png'
+ART = ROOT / 'src/assets/images/brand/tiger-head-left.png'
 OUT = ROOT / 'src/assets/images/covent-garden/mural-pundit.jpg'
 
 HOLE = (380, 1490)     # old mural columns (with margin)
 MARK = (1760, 1130)    # source has a small sparkle mark in its bottom-right corner: use no columns right of x 1760, and patch it
 FEATHER = 40
-STAMP_H = 1000
+ART_H = 1120
+ART_Y = 50
+CLOSE = 15             # px to bridge gaps in the ragged edge (fur, whiskers, fringe) before filling the head
 PAINT_WHITE = np.array([238, 230, 214], dtype=np.float32)  # warm wall-paint white, like the old mural's
 PAINT_BLACK = np.array([26, 23, 20], dtype=np.float32)     # ink-deep: black-and-white, as the old mural was painted
 
@@ -79,12 +81,13 @@ def stamp_masks(stamp: Image.Image) -> tuple[np.ndarray, np.ndarray, np.ndarray]
     a = np.asarray(stamp.getchannel('A'), dtype=np.float32) / 255
     ink = (a > 0.5).astype(np.uint8) * 255
     # silhouette = not reachable from the outside through transparent pixels
-    sil = Image.fromarray(ink).convert('L')
-    sil = sil.filter(ImageFilter.MaxFilter(5))                         # close tiny gaps in the perforated edge
-    flood = sil.copy()
-    ImageDraw.floodfill(flood, (0, 0), 128)
-    silhouette = (np.asarray(flood) != 128).astype(np.float32)
-    silhouette = np.asarray(Image.fromarray((silhouette * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32) / 255
+    pad = CLOSE * 2                                                    # clear margin so the flood can go all round
+    sil = Image.fromarray(np.pad(ink, pad)).convert('L')
+    sil = sil.filter(ImageFilter.MaxFilter(CLOSE))                     # bridge gaps in the ragged edge
+    ImageDraw.floodfill(sil, (0, 0), 128)
+    filled = Image.fromarray(((np.asarray(sil) != 128) * 255).astype(np.uint8))
+    filled = filled.filter(ImageFilter.MinFilter(CLOSE))               # pull the edge back to the ink
+    silhouette = np.asarray(filled.filter(ImageFilter.GaussianBlur(1.5)), dtype=np.float32)[pad:-pad, pad:-pad] / 255
     rgb = np.asarray(stamp.convert('RGB'), dtype=np.float32)
     return a, silhouette, rgb
 
@@ -94,14 +97,14 @@ def main() -> None:
     h, w, _ = wall.shape
     clean = clean_wall(wall)
 
-    stamp = Image.open(STAMP).convert('RGBA')
-    sw = round(stamp.width * STAMP_H / stamp.height)
-    stamp = stamp.resize((sw, STAMP_H), Image.LANCZOS)
+    stamp = Image.open(ART).convert('RGBA')
+    sw = round(stamp.width * ART_H / stamp.height)
+    stamp = stamp.resize((sw, ART_H), Image.LANCZOS)
     ink_a, sil_a, ink_rgb = stamp_masks(stamp)
 
     x0 = (HOLE[0] + HOLE[1]) // 2 - sw // 2
-    y0 = 80
-    region = clean[y0:y0 + STAMP_H, x0:x0 + sw].astype(np.float32)
+    y0 = ART_Y
+    region = clean[y0:y0 + ART_H, x0:x0 + sw].astype(np.float32)
 
     # brick light: luminance of the clean wall, normalised -> multiply factor (mortar and brick edges show through)
     lum = region @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
@@ -119,7 +122,7 @@ def main() -> None:
     a_ink = (ink_a * chip)[..., None]
     painted = region * (1 - a_white) + white * a_white
     painted = painted * (1 - a_ink) + ink * a_ink
-    clean[y0:y0 + STAMP_H, x0:x0 + sw] = np.clip(painted, 0, 255).astype(np.uint8)
+    clean[y0:y0 + ART_H, x0:x0 + sw] = np.clip(painted, 0, 255).astype(np.uint8)
 
     Image.fromarray(clean).save(OUT, quality=82, optimize=True, progressive=True)
     print(f'wrote {OUT.relative_to(ROOT)} ({w}x{h})')
