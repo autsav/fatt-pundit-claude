@@ -37,10 +37,7 @@
   /* Sheet: a paper form/card with a hard offset shadow (the look of the groups page's enquiry sheet). */
   .fp-sheet { padding: var(--space-6); border: 1px solid rgb(26 23 20 / 0.2); background: var(--color-paper); box-shadow: 8px 8px 0 rgb(26 23 20 / 0.12); }
 
-  /* Page head (inner pages, "night ledger" look): a tracked label, a caps title, one spoken line, a gold hairline under it. */
-  .fp-page-head { display: grid; gap: var(--space-4); justify-items: start; margin-bottom: var(--section-gap); padding-bottom: var(--space-6); border-bottom: var(--border-hair) solid var(--fp-hair-gold); }
-  .fp-page-head > .fp-caps { margin: 0; color: var(--fp-label); }
-  .fp-page-head > .fp-display { max-width: 20ch; text-wrap: balance; }
+  /* Gold hairline (accent only). */
   .fp-hair-gold { border-color: var(--fp-hair-gold); }
 
   /* Gallery kit (inner pages): paper grain, desk wood, frames, plaque, tilt, cut-outs. New classes only. */

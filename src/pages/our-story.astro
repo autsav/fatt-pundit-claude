@@ -47,7 +47,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
   <script is:inline>try { if (localStorage.getItem('fp-story') === 'comic') document.documentElement.dataset.story = 'comic'; } catch {}</script>
   <SiteHeader branches={branches} />
   <main id="content">
-    <header class="story-hero surface-paper fp-grain">
+    <div class="story-hero surface-paper fp-grain">
       <div class="wrap narrow stack center">
         <img class="story-stamp" src={stamp} alt="" width="431" height="564" />
         <div class="story-head">
@@ -57,7 +57,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
         <p class="story-cue" aria-hidden="true">Scroll to begin</p>
         <p class="story-mode" data-story-mode hidden><button type="button" aria-pressed="false" data-story-toggle>Read as a comic</button></p>
       </div>
-    </header>
+    </div>
     <StoryOpening />
 
     <p class="chap-chip" aria-hidden="true" data-chap-chip hidden>Chapter <span data-chap-n>1</span> / {chapters.length}</p>
@@ -140,7 +140,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
       :global(:root.js:not([data-story='comic'])) .story-hero .story-mode button { min-height: 44px; padding: 6px 12px; background: rgb(26 23 20 / 0.85); color: var(--color-paper); }
     }
   }
-  .story-body { padding-top: 0; }
+  .story-body { padding-top: 0; --story-ground: var(--color-paper); }
   .story-chapter + .story-chapter { margin-top: clamp(56px, 9vw, 120px); }
   .story-transcript { display: none; }
   .story-sources { margin-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(24px, 4vw, 48px); font-size: 15px; }
