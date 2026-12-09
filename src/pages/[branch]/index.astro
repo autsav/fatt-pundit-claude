@@ -24,16 +24,16 @@ import RoomContactSheet from '../../components/scenes/RoomContactSheet.tsx';
 import TonightBoard from '../../components/branch/TonightBoard.tsx';
 import { loadSpecials } from '../../lib/specials';
 import { getEntry } from 'astro:content';
-import LoopVideo from '../../components/site/LoopVideo.astro';
 import LightsOn from '../../components/site/LightsOn.astro';
 import lightsOnClip from '../../assets/video/cg-lights-on.mp4';
 import lightsOffStill from '../../assets/video/cg-lights-on-off.jpg';
 import lightsLitStill from '../../assets/video/cg-lights-on-lit.jpg';
-import boothsLoop from '../../assets/video/cg-booths-glow.mp4';
 import { TAG_LABELS } from '../../lib/format';
 import { appleMapsUrl, BOOKING_NAMES, directionsUrl, dish, fullAddress, getBranches, groupRules, hoursLines, preTheatreText, MENU_TABS, priceOf, type Branch } from '../../lib/site-data';
 import Peaks from '../../components/gallery/Peaks.astro';
-import cgMural from '../../assets/images/covent-garden/mural-pundit.jpg';
+import CgHero from '../../components/branch/cg/CgHero.astro';
+import CgScenes from '../../components/branch/cg/CgScenes.astro';
+import CgCredits from '../../components/branch/cg/CgCredits.astro';
 import stampGoldArt from '../../assets/images/brand/stamp-gold.png';
 
 export const getStaticPaths = (async () => {
@@ -68,9 +68,6 @@ const heroSrc: ImageMetadata | null = (p.hero ? photo(p.hero) : undefined) ?? (b
 const heroAlt = p.hero && photo(p.hero) ? ALTS[p.hero] ?? '' : 'A momo lifted out of a pot of red chutney with chopsticks';
 const heroImg = heroSrc ? await getImage({ src: heroSrc, width: 2000, format: 'webp', quality: 80 }) : null;
 const heroSet = heroSrc ? (await Promise.all([800, 1200, 1600, 2400].map(async (w) => `${(await getImage({ src: heroSrc, width: w, format: 'webp', quality: 80 })).src} ${w}w`))).join(', ') : undefined;
-// Video poster = the 800w hero, the same file a phone picks from the srcset,
-// so the poster never downloads a second, bigger copy of the photo.
-const heroPoster = heroSrc ? (await getImage({ src: heroSrc, width: 800, format: 'webp', quality: 80 })).src : undefined;
 const gallery = p.gallery.map((k) => ({ key: k, src: photo(k)!, alt: ALTS[k] ?? '' })).filter((g) => g.src);
 
 const LEAD = { tiger: 'var(--color-tiger)', gold: 'var(--color-gold)', slate: 'var(--color-slate)' }[p.lead];
@@ -170,7 +167,7 @@ const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restauran
 const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
 <Base title={title} description={description} og={b.id}>
-  {heroImg && <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes="100vw" fetchpriority="high" />}
+  {heroImg && b.id !== 'covent-garden' && <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes="100vw" fetchpriority="high" />}
   {/* A room that isn't open yet gets no Restaurant entity (no hours, no reservations); the home page's
       Organization still names it (AUDIT B-24). */}
   {open && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
@@ -180,12 +177,13 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   <main id="content" class={`branch branch-${b.id}`} style={`--lead: ${LEAD}; --second: ${p.second};`}>
     <!-- 1 · Arrival (Phase 8): the name on the departure board is the page's one bold thing; one Book,
          one link to the menus. Today's status lives once, in the facts strip directly below. -->
-    <section class="arrival" data-room-hero style={`view-transition-name: branch-${b.id}`} aria-labelledby="branch-title">
+    <!-- Covent Garden: the name as a window onto the painted wall (components/branch/cg). -->
+    {b.id === 'covent-garden' && <CgHero b={b} />}
+    {b.id !== 'covent-garden' && <section class="arrival" data-room-hero style={`view-transition-name: branch-${b.id}`} aria-labelledby="branch-title">
       <div class={`arrival-media ${heroImg ? 'is-photo' : 'is-art'}`}>
         {heroImg ? (
           <>
             <img class="arrival-bg" src={heroImg.src} srcset={heroSet} sizes="100vw" alt={heroAlt} width={heroImg.attributes.width} height={heroImg.attributes.height} fetchpriority="high" />
-            {b.id === 'covent-garden' && <LoopVideo src={boothsLoop} poster={heroPoster!} class="arrival-bg" />}
             {b.id === 'soho' && <div class="street-sign" aria-hidden="true"><span class="sign-name">Berwick Street</span><span class="sign-code">W1</span><span class="sign-city">City of Westminster</span></div>}
           </>
         ) : (
@@ -227,7 +225,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           </div>
         )}
       </div>
-    </section>
+    </section>}
 
     <!-- The facts, once: today's hours and status, address, stations, Directions and Call. -->
     <VisitStrip branch={b} stations={p.stations} />
@@ -306,7 +304,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
     </section>
 
     <!-- 3 · The room (Soho's walk on night ink; Covent Garden's wall, plates and contact sheet on sand). -->
-    {showRoom && <section class={`chapter room${b.id === 'soho' ? ' ink' : ' surface-deep'}`} aria-labelledby="room-title">
+    {showRoom && <section class={`chapter room${b.id === 'soho' ? ' ink' : b.id === 'covent-garden' ? ' surface-paper fp-grain' : ' surface-deep'}`} aria-labelledby="room-title">
       <div class="wrap">
         <header class="b-head">
           <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>{p.lines[0]}</h2>
@@ -316,10 +314,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           <div class="chapter-body room-wall">
             {b.id === 'covent-garden' && (
               <>
-                <figure class="cg-mural">
-                  <Image src={cgMural} alt="The Fatt Pundit tiger, in its turban, painted on the exposed brick wall at Covent Garden." widths={[800, 1280, 1920]} sizes="100vw" loading="lazy" class="cg-mural-img" />
-                  <figcaption class="fp-plaque cg-mural-cap">The wall, Covent Garden</figcaption>
-                </figure>
+                <CgScenes />
                 <LightsOn src={lightsOnClip} off={wallOff} lit={wallLit} litSet={wallLitSet} label={ALTS['gallery-02']} lamps={WALL_LAMPS} ratio={1760 / 1176} place="Maiden Lane" />
                 <p class="wall-intro fp-h3">Now turn the plates over: each one hides something from the kitchen.</p>
                 <PlateWall client:visible dishes={plates} />
@@ -340,7 +335,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
          group rule beside it; the other rooms last. Address, stations and Call live in the strip above. -->
     {open ? (
       <section id="visit" class="chapter visit surface-sea" aria-labelledby="visit-title">
-        <Peaks fill={showRoom ? (b.id === 'soho' ? 'var(--color-ink)' : 'var(--color-ink-deep)') : 'var(--color-paper)'} />
+        <Peaks fill={showRoom && b.id !== 'covent-garden' ? (b.id === 'soho' ? 'var(--color-ink)' : 'var(--color-ink-deep)') : 'var(--color-paper)'} />
         <div class="wrap">
           <header class="b-head">
             <p class="fp-section-label b-kicker">Visit · Hours</p>
@@ -348,7 +343,9 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           </header>
           <div class="chapter-body visit-grid">
             <div class="visit-hours">
-              {hours.length > 0 ? (<div class="hours-card surface-paper-light">
+              {hours.length > 0 && b.id === 'covent-garden' ? (
+                <CgCredits hours={hours} phone={b.phone} address={fullAddress(b)} directionsHref={directionsUrl(b)} />
+              ) : hours.length > 0 ? (<div class="hours-card surface-paper-light">
                 <table class="fp-hours" data-hours-tz={b.timezone}>
                   <caption>Opening hours</caption>
                   <tbody>
@@ -660,10 +657,5 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
 
   .branch-clock { display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 1.4em; font-size: var(--step-small); color: var(--color-sand); }
   .branch-clock :global(svg) { color: var(--color-gold); flex: none; }
-  /* Covent Garden's brick-wall mural (scripts/make-cg-mural.py): full bleed, the stamp kept in frame on phones. */
   .branch { overflow-x: clip; }
-  .cg-mural { position: relative; margin: 0 calc(50% - 50vw) var(--section-gap); }
-  .cg-mural :global(.cg-mural-img) { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 1289; object-fit: cover; object-position: 47% 40%; }
-  @media (max-width: 639px) { .cg-mural :global(.cg-mural-img) { aspect-ratio: 4 / 5; } }
-  .cg-mural-cap { position: absolute; left: var(--grid-margin); bottom: var(--space-5); margin: 0; }
 </style>

@@ -1,0 +1,41 @@
+---
+/**
+ * Covent Garden's hours as end credits (tasks/2026-12-09-cg-cinematic-plan.md): one split-flap row per
+ * hoursLines() line, then the address, phone and directions. Motion lives in cg-motion.css.
+ */
+import { prettyPhone } from '../../../lib/site-data';
+import './cg-motion.css';
+
+interface Props {
+  hours: { days: string; text: string }[];
+  phone?: string | null;
+  address: string;
+  directionsHref: string;
+}
+const { hours, phone, address, directionsHref } = Astro.props;
+// The days column is as wide as the longest label, so every time lines up.
+const daysWidth = `${Math.max(...hours.map((h) => h.days.length)) + 2}ch`;
+---
+<div class="cg cg-credits">
+  <p class="cg-credits-k">End credits</p>
+  <h3 class="cg-credits-h">The hours</h3>
+  <ul class="cg-flaps" role="list" style={`--cg-days: ${daysWidth}`}>
+    {hours.map((h) => (<li class="cg-flap"><span class="cg-days">{h.days}</span><span>{h.text}</span></li>))}
+  </ul>
+  <p class="cg-where">
+    <span>{address}</span>
+    {phone && <><span aria-hidden="true"> · </span><a class="fp-link fp-link--strong" href={`tel:${phone}`}>{prettyPhone(phone)}</a><span class="cg-caret" aria-hidden="true">▌</span></>}
+  </p>
+  <p><a class="fp-link fp-link--strong" href={directionsHref} target="_blank" rel="noopener">Directions<span class="sr-only"> (opens in a new tab)</span></a></p>
+</div>
+
+<style>
+  .cg-credits { display: grid; gap: var(--space-3); justify-items: start; }
+  .cg-credits-k { margin: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.4em; text-transform: uppercase; color: var(--fp-label); }
+  .cg-credits-h { margin: 0 0 var(--space-4); font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 2.4vw, 32px); line-height: 1; text-transform: uppercase; color: var(--fp-fg); }
+  .cg-flaps { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; perspective: 800px; font-family: var(--font-display); font-size: clamp(15px, 1.6vw, 20px); }
+  .cg-flap { display: flex; flex-wrap: wrap; column-gap: 1ch; padding: 10px 16px; background: var(--color-ink); color: var(--color-paper-light); border-bottom: 2px solid var(--color-night); transform-origin: 50% 0; }
+  .cg-days { flex: 0 0 var(--cg-days); font-weight: 700; text-transform: uppercase; }
+  @media (max-width: 420px) { .cg-days { flex-basis: 100%; } }
+  .cg-where { margin: var(--space-2) 0 0; font-weight: 700; color: var(--fp-fg); }
+</style>

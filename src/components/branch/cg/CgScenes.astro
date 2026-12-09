@@ -1,0 +1,58 @@
+---
+/**
+ * Covent Garden's room as scenes (tasks/2026-12-09-cg-cinematic-plan.md): the painted wall dollies in,
+ * then three rooms swing round from alternating sides. Motion lives in cg-motion.css.
+ */
+import { Image } from 'astro:assets';
+import mural from '../../../assets/images/covent-garden/mural-pundit.jpg';
+import booths from '../../../assets/images/covent-garden/gallery-01.jpg';
+import bar from '../../../assets/images/covent-garden/gallery-03.jpg';
+import corner from '../../../assets/images/covent-garden/gallery-06.jpg';
+import './cg-motion.css';
+
+// Alts as in the branch page's ALTS map.
+const scenes = [
+  { no: '01', tc: '00:04:18', title: 'The booths', line: 'Green walls, red leather, a lamp over every table.', src: booths, pos: 'center 62%', swing: 'cg-swing-l', alt: 'Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall' },
+  { no: '02', tc: '00:11:42', title: 'The bar', line: 'Mirrors, bottles, and the long walk to the back room.', src: bar, pos: 'center 50%', swing: 'cg-swing-r', alt: 'The bar, its shelves of bottles lit by brass lamps, with tables leading to it' },
+  { no: '03', tc: '00:23:07', title: 'The corner table', line: 'Set for two. Or for the whole family.', src: corner, pos: 'center 60%', swing: 'cg-swing-l', alt: 'A pink booth against a green plaster wall, glasses set for dinner' },
+];
+---
+<div class="cg cg-scenes">
+  <figure class="cg-wall cg-dolly">
+    <Image src={mural} alt="Our turbaned tiger painted in black and white on the brick wall at Covent Garden" widths={[800, 1280, 1920]} sizes="(min-width: 1400px) 1320px, 100vw" loading="lazy" class="cg-wall-img" />
+    <figcaption class="cg-sub"><span>The wall, Covent Garden.</span></figcaption>
+  </figure>
+  {scenes.map((s, i) => (
+    <section class:list={['cg-scene', { 'is-flip': i % 2 }]} aria-labelledby={`cg-scene-${s.no}`}>
+      <figure class:list={['cg-shot', s.swing]}>
+        <Image src={s.src} alt={s.alt} widths={[640, 960, 1280]} sizes="(min-width: 900px) 55vw, 100vw" loading="lazy" style={`object-position: ${s.pos}`} />
+      </figure>
+      <div class="cg-scene-text cg-slide">
+        <p class="cg-scene-no">Scene {s.no} <span aria-hidden="true">· {s.tc}</span></p>
+        <h3 id={`cg-scene-${s.no}`} class="cg-scene-h">{s.title}</h3>
+        <p class="cg-scene-line">{s.line}</p>
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .cg-scenes { display: grid; gap: clamp(72px, 10vw, 120px); }
+  .cg-wall { position: relative; margin: 0; overflow: hidden; box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.55); transform-origin: 50% 100%; }
+  .cg-wall :global(.cg-wall-img) { display: block; width: 100%; height: auto; aspect-ratio: 2.39 / 1; object-fit: cover; object-position: 48% 40%; }
+  .cg-sub { position: absolute; left: 0; right: 0; bottom: clamp(14px, 3vw, 36px); padding: 0 20px; text-align: center; }
+  .cg-sub span { padding: 4px 10px; background: rgb(13 11 9 / 0.62); font-family: var(--font-note); font-style: italic; font-size: clamp(16px, 1.6vw, 22px); line-height: 1.6; color: var(--color-paper-light); }
+  .cg-scene { display: grid; gap: clamp(28px, 5vw, 72px); align-items: center; perspective: 1400px; }
+  @media (min-width: 900px) {
+    .cg-scene { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .cg-scene.is-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    .cg-scene.is-flip .cg-shot { order: 2; }
+  }
+  .cg-shot { margin: 0; min-width: 0; overflow: hidden; box-shadow: 0 24px 40px -26px rgb(0 0 0 / 0.55); }
+  .cg-shot :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .cg-scene-text { display: grid; gap: 16px; min-width: 0; }
+  .cg-scene-no { margin: 0; font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--fp-label); }
+  .cg-scene-no span { font-weight: 400; }
+  .cg-scene-h { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 4.6vw, 68px); line-height: 0.95; text-transform: uppercase; color: var(--fp-fg); overflow-wrap: anywhere; }
+  .cg-scene-line { margin: 0; max-width: 24em; font-family: var(--font-note); font-style: italic; font-size: 21px; line-height: 1.5; color: var(--fp-fg); }
+</style>
