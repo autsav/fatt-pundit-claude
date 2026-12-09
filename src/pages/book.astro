@@ -8,6 +8,7 @@
  */
 import { listCta } from '../lib/waitlist';
 import InfoPage from '../layouts/InfoPage.astro';
+import Cutout from '../components/gallery/Cutout.astro';
 import { dishPhoto } from '../lib/dish-photos';
 import { BOOKING_NAMES, fullAddress, getBranches, groupRules, prettyPhone } from '../lib/site-data';
 const branches = await getBranches();
@@ -22,10 +23,11 @@ const no = () => String(++n).padStart(2, '0');
   next={{ label: 'Not sure yet?', title: 'Read the menus first.', line: 'Every menu as a list, with diet filters.', actions: open.map((b) => ({ href: `/${b.id}/menu/`, label: `${b.shortName} menus` })), photo: dishPhoto('crackling-spinach') }}>
   <!-- Phase 7 §4.5: choose once, every room's link is filled in. Shown before first paint (no shift);
        without JavaScript it stays hidden and each Book button opens the provider's own page. -->
-  <form class="desk-when" data-desk-when hidden aria-label="When and how many">
+  <form class="desk-when surface-paper-light fp-sheet-shadow" data-desk-when hidden aria-label="When and how many">
     <label class="fp-field"><span class="fp-label">Day</span><select class="fp-input" data-desk-day></select></label>
     <label class="fp-field"><span class="fp-label">Time</span><select class="fp-input" data-desk-time></select></label>
     <label class="fp-field"><span class="fp-label">Guests</span><select class="fp-input" data-desk-size>{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option value={n} selected={n === 2}>{n}</option>)}<option value="9">9 or more</option></select></label>
+    <Cutout kind="chopsticks" class="book-sticks" />
   </form>
   <script is:inline>document.currentScript.previousElementSibling.hidden = false;</script>
   <ul class="desk-assure" role="list">
@@ -77,8 +79,9 @@ const no = () => String(++n).padStart(2, '0');
 
 <style>
   .desk { margin: 0; padding: 0; }
-  .desk-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); max-width: 44rem; margin: 0 0 var(--space-5); padding: var(--space-4) var(--space-5) var(--space-5); background: var(--fp-field-bg); border: var(--border-control) solid var(--fp-rule-strong); box-shadow: 6px 6px 0 var(--fp-rule-strong); }
-  @media (max-width: 639px) { .desk-when { padding: var(--space-4); box-shadow: 4px 4px 0 var(--fp-rule-strong); } }
+  .desk-when { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); max-width: 44rem; position: relative; margin: calc(-1 * var(--space-8)) 0 var(--space-5); padding: var(--space-4) var(--space-5) var(--space-5); border: var(--border-control) solid var(--fp-rule-strong); }
+  .desk-when :global(.book-sticks) { top: -1.2rem; left: var(--space-4); width: 13rem; height: auto; rotate: -3deg; }
+  @media (max-width: 639px) { .desk-when { padding: var(--space-4); } }
   .desk-when .fp-field { display: grid; gap: var(--space-1); min-width: 0; }
   .desk-when .fp-field:first-child { grid-column: 1 / -1; }
   @media (min-width: 640px) { .desk-when { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); } .desk-when .fp-field:first-child { grid-column: auto; } }
