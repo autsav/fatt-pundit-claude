@@ -1,0 +1,85 @@
+/* Covent Garden cinematic page (tasks/2026-12-09-cg-cinematic-plan.md): motion for CgHero, CgScenes and CgCredits.
+   Everything sits under .cg so nothing leaks to Soho or Dubai (this file ships with the shared branch route).
+   Time-based motion always; scroll-driven motion only where animation-timeline is supported (Safari and
+   Firefox get the still frame); reduced motion gets the finished frame. */
+
+/* ---------- Always-on (time-based) */
+.cg .cg-rise { animation: cg-rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes cg-rise { from { opacity: 0; transform: translateY(.35em); } }
+
+.cg .cg-bob { animation: cg-bob 7s ease-in-out infinite alternate; }
+@keyframes cg-bob {
+  from { transform: translate3d(0, -12px, 0) rotateY(-18deg) rotateZ(-4deg); }
+  to { transform: translate3d(0, 14px, 0) rotateY(22deg) rotateZ(5deg); }
+}
+
+.cg .cg-caret { animation: cg-blink 1s steps(1) infinite; }
+@keyframes cg-blink { 50% { opacity: 0; } }
+
+/* The closing NextStep's Book (rendered by the shared component, so reached through the page's own class). */
+.cg .cg-pulse, .branch-covent-garden > .fp-next .fp-btn--primary { animation: cg-pulse 2.4s ease-out infinite; }
+@keyframes cg-pulse {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-tiger) 45%, transparent); }
+  to { box-shadow: 0 0 0 22px color-mix(in srgb, var(--color-tiger) 0%, transparent); }
+}
+
+/* Lift and tip on hover (fp-btn already transitions transform and box-shadow); the pulse pauses so the shadow shows. */
+@media (hover: hover) {
+  .cg .cg-btn3d:hover { animation: none; transform: translateY(-3px) rotateX(10deg); box-shadow: 0 14px 0 -6px var(--color-tiger-deep); }
+}
+
+/* ---------- Scroll-driven */
+@supports (animation-timeline: scroll()) {
+  /* Page scroll, first 90vh: the hero letters spread away, the words fade, the wall grows in, the cut-outs drift. */
+  .cg :is(.cg-spread, .cg-fade, .cg-grow, .cg-d1, .cg-d2, .cg-d3) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  .cg .cg-spread { animation-name: cg-spread; }
+  @keyframes cg-spread { to { letter-spacing: .5em; opacity: 0; transform: translateZ(160px); } }
+  .cg .cg-fade { animation-name: cg-fade; animation-range: 15vh 55vh; }
+  @keyframes cg-fade { to { opacity: 0; transform: translateY(-30px); visibility: hidden; } }
+  .cg .cg-grow { animation-name: cg-grow; }
+  @keyframes cg-grow {
+    from { transform: rotateX(38deg) scale(.62) translateZ(-200px); opacity: .18; }
+    to { transform: none; opacity: 1; }
+  }
+  .cg .cg-d1 { animation-name: cg-d1; }
+  @keyframes cg-d1 { to { transform: translate3d(0, -260px, 120px); } }
+  .cg .cg-d2 { animation-name: cg-d2; }
+  @keyframes cg-d2 { to { transform: translate3d(0, -520px, 260px); } }
+  .cg .cg-d3 { animation-name: cg-d3; }
+  @keyframes cg-d3 { to { transform: translate3d(0, -140px, 40px); } }
+
+  /* Element in view: the wall dollies in, scenes swing round, text slides up, the hours flap down. */
+  .cg :is(.cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+  .cg .cg-dolly { animation-name: cg-dolly; animation-range: entry 0% cover 45%; }
+  @keyframes cg-dolly {
+    from { transform: rotateX(26deg) scale(.84); clip-path: inset(14% 26%); }
+    to { transform: none; clip-path: inset(0); }
+  }
+  .cg .cg-swing-l { animation-name: cg-swing-l; animation-range: entry 0% cover 40%; }
+  @keyframes cg-swing-l { from { transform: rotateY(28deg) translateZ(-160px); opacity: 0; } }
+  .cg .cg-swing-r { animation-name: cg-swing-r; animation-range: entry 0% cover 40%; }
+  @keyframes cg-swing-r { from { transform: rotateY(-28deg) translateZ(-160px); opacity: 0; } }
+  .cg .cg-slide { animation-name: cg-slide; animation-range: entry 0% cover 35%; }
+  @keyframes cg-slide { from { opacity: 0; transform: translateY(40px); } }
+  .cg .cg-flap { animation-name: cg-flap; animation-range: entry 0% entry 100%; }
+  @keyframes cg-flap { from { transform: rotateX(-92deg); opacity: 0; } }
+}
+
+/* ---------- Phones: smaller cut-outs, moved clear of the name */
+@media (max-width: 640px) {
+  .cg .cg-d2 { left: 3%; top: 5%; }
+  .cg .cg-d2 svg { width: 84px; height: 84px; }
+  .cg .cg-d1 { right: 4%; top: 7%; }
+  .cg .cg-d1 svg { width: 52px; height: 70px; }
+  .cg .cg-d3 { bottom: 9%; }
+  .cg .cg-d3 svg { width: 180px; height: 26px; }
+}
+
+/* ---------- Reduced motion: the finished still frame. The hero wall keeps its resting opacity, so the
+   words on it stay readable (its scroll end state is full strength only because the words have gone). */
+@media (prefers-reduced-motion: reduce) {
+  .cg :is(.cg-rise, .cg-bob, .cg-caret, .cg-pulse, .cg-spread, .cg-fade, .cg-grow, .cg-d1, .cg-d2, .cg-d3, .cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap),
+  .branch-covent-garden > .fp-next .fp-btn--primary { animation: none !important; }
+  .cg :is(.cg-rise, .cg-bob, .cg-caret, .cg-spread, .cg-fade, .cg-d1, .cg-d2, .cg-d3, .cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap) { opacity: 1; transform: none; clip-path: none; }
+  .cg .cg-btn3d:hover { transform: none; }
+}
