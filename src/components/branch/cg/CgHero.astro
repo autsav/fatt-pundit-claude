@@ -4,26 +4,25 @@
  * A tall section with a sticky 3D frame; scrolling spreads the letters away and grows the wall in (cg-motion.css).
  * The cut-outs are the gallery's (components/gallery/Cutout.astro), inlined because Cutout hides on phones.
  */
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import mural from '../../../assets/images/covent-garden/mural-pundit.jpg';
 import type { Branch } from '../../../lib/site-data';
 import './cg-motion.css';
 
 interface Props { b: Branch }
 const { b } = Astro.props;
-const wall = (await getImage({ src: mural, width: 1920, format: 'webp', quality: 80 })).src;
 const kicker = `${b.address.street} · ${b.address.city}${b.address.postcode ? ` ${b.address.postcode.split(' ')[0]}` : ''}`;
 ---
 <section class="cg cg-hero surface-paper" data-room-hero style={`view-transition-name: branch-${b.id}`} aria-labelledby="branch-title">
   <div class="cg-frame" data-cg-tilt>
     <div class="cg-layer" data-cg-layer>
-      <Image src={mural} alt="" widths={[800, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" class="cg-hero-wall cg-grow" />
+      <Image src={mural} alt="" widths={[800, 1280, 1920]} sizes="100vw" loading="eager" fetchpriority="high" class="cg-hero-wall cg-grow" data-cg-wall />
       <div class="cg-cut cg-d2" aria-hidden="true"><svg class="cg-bob" width="150" height="150" viewBox="0 0 230 230"><circle cx="115" cy="120" r="96" fill="var(--color-ink)"/><circle cx="115" cy="120" r="80" fill="var(--color-tiger-deep)"/><path d="M70 130 q45 -70 90 0 q-45 30 -90 0z" fill="var(--color-paper-light)"/><path d="M85 112 q12 -18 30 -24 q18 6 30 24" stroke="var(--color-sand)" stroke-width="5" fill="none"/><path d="M120 150 q55 -10 80 30" stroke="var(--color-tiger)" stroke-width="12" stroke-linecap="round" fill="none"/></svg></div>
       <div class="cg-cut cg-d1" aria-hidden="true"><svg class="cg-bob" style="animation-delay: -2s" width="96" height="128" viewBox="0 0 150 200"><path d="M75 30 C120 40 130 120 80 190 C60 150 40 90 75 30z" fill="var(--color-tiger)"/><path d="M75 30 C70 15 80 5 95 2" stroke="var(--color-slate-deep)" stroke-width="10" stroke-linecap="round" fill="none"/></svg></div>
       <div class="cg-cut cg-d3" aria-hidden="true"><svg class="cg-bob" style="animation-delay: -4s" width="280" height="40" viewBox="0 0 420 60"><rect x="0" y="10" width="410" height="12" rx="6" fill="var(--color-sand)"/><rect x="10" y="34" width="400" height="12" rx="6" fill="var(--color-sand)"/><rect x="300" y="8" width="110" height="16" fill="var(--color-tiger-deep)"/><rect x="300" y="32" width="110" height="16" fill="var(--color-tiger-deep)"/></svg></div>
       <div class="cg-stack">
         <p class="cg-kicker cg-fade"><span class="cg-rise">{kicker}</span></p>
-        <h1 id="branch-title" class="cg-title cg-spread" style={`--cg-wall: url(${wall})`}>
+        <h1 id="branch-title" class="cg-title cg-spread" data-cg-title>
           <span class="sr-only">Fatt Pundit </span><span class="cg-win cg-w1 cg-rise" style="animation-delay: .15s">Covent</span>{' '}<span class="cg-win cg-w2 cg-rise" style="animation-delay: .35s">Garden</span>
         </h1>
         <div class="cg-fade cg-after">
@@ -43,6 +42,16 @@ const kicker = `${b.address.street} · ${b.address.city}${b.address.postcode ? `
 </section>
 
 <script>
+  // The window letters reuse the hero photo the browser already chose from its srcset (one download, right size for
+  // the screen). Until it has loaded, and without JavaScript, the letters stay solid ink.
+  const wallImg = document.querySelector<HTMLImageElement>('[data-cg-wall]');
+  const title = document.querySelector<HTMLElement>('[data-cg-title]');
+  if (wallImg && title) {
+    // Only once the photo has really loaded; follows later srcset switches (resize, zoom) too.
+    const useWall = () => { if (!wallImg.currentSrc || !wallImg.naturalWidth) return; title.style.setProperty('--cg-wall', `url("${wallImg.currentSrc}")`); title.dataset.wall = ''; };
+    useWall();
+    wallImg.addEventListener('load', useWall);
+  }
   // Pointer tilt on the hero's 3D layer (±6deg / ±8deg), one update per frame. Off for reduced motion and touch.
   const frame = document.querySelector<HTMLElement>('[data-cg-tilt]');
   const layer = frame?.querySelector<HTMLElement>('[data-cg-layer]');
@@ -65,6 +74,8 @@ const kicker = `${b.address.street} · ${b.address.city}${b.address.postcode ? `
 
 <style>
   .cg-hero { position: relative; height: 165svh; }
+  /* Phones: less scroll before the facts strip; cg-motion.css shortens the scroll story to 0-40vh to match. */
+  @media (max-width: 640px) { .cg-hero { height: 140svh; } }
   .cg-frame { position: sticky; top: 0; height: 100svh; min-height: 640px; overflow: hidden; perspective: 1200px; }
   .cg-layer { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.2, .7, .2, 1); }
   .cg-hero :global(.cg-hero-wall) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 48% 35%; opacity: 0.22; }
@@ -80,9 +91,9 @@ const kicker = `${b.address.street} · ${b.address.city}${b.address.postcode ? `
   .cg-win { display: block; color: var(--color-ink); }
   /* The window: the mural shows through the letters; solid ink where text clipping isn't supported. */
   @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    .cg-win { background: var(--cg-wall) no-repeat; background-size: 120vw auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-    .cg-w1 { background-position: 48% 26%; }
-    .cg-w2 { background-position: 48% 64%; }
+    [data-wall] .cg-win { background: var(--cg-wall) no-repeat; background-size: 120vw auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    [data-wall] .cg-w1 { background-position: 48% 26%; }
+    [data-wall] .cg-w2 { background-position: 48% 64%; }
   }
   .cg-after { display: flex; flex-direction: column; align-items: center; gap: 22px; }
   .cg-line { margin: 0; max-width: 26em; font-family: var(--font-note); font-style: italic; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.45; color: var(--color-ink); }
