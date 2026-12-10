@@ -137,7 +137,7 @@ export default function PlateWall({ dishes }: { dishes: PlateDish[] }) {
               aria-pressed={on}
               aria-label={`${d.name}${d.price ? `, ${d.price}` : ''}`}
               data-plate=""
-              className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full [perspective:800px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[var(--fp-ring)]"
+              className="group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full [perspective:800px] before:absolute before:-inset-[6px] before:rounded-full before:content-[''] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[var(--fp-ring)]"
               style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, aspectRatio: '1' }}
               onClick={() => {
                 set(i, !on);
