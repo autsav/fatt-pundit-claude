@@ -91,7 +91,9 @@ const kicker = `${b.address.street} · ${b.address.city}${b.address.postcode ? `
   .cg-win { display: block; color: var(--color-ink); }
   /* The window: the mural shows through the letters; solid ink where text clipping isn't supported. */
   @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    [data-wall] .cg-win { background: var(--cg-wall) no-repeat; background-size: 120vw auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    /* The tiger's linework alone blurs the letter shapes, so each letter gets a sign-painter's edge: an ink outline and
+       a solid offset shadow (both scale with the type), over a light paper wash that calms the linework. */
+    [data-wall] .cg-win { background: linear-gradient(rgb(246 239 228 / 0.18), rgb(246 239 228 / 0.18)), var(--cg-wall) no-repeat; background-size: 120vw auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 0.012em var(--color-ink); filter: drop-shadow(0.025em 0.025em 0 var(--color-ink)); }
     [data-wall] .cg-w1 { background-position: 48% 26%; }
     [data-wall] .cg-w2 { background-position: 48% 64%; }
   }
