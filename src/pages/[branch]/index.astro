@@ -155,7 +155,7 @@ const ld = {
   '@type': 'Restaurant',
   '@id': new URL(`/${b.id}/#restaurant`, Astro.site).href,
   name: b.name,
-  url: new URL(`/${b.id}/`, Astro.site).href,
+  url: b.homeUrl ?? new URL(`/${b.id}/`, Astro.site).href,
   parentOrganization: { '@id': new URL('/#org', Astro.site).href },
   ...(open ? { hasMenu: new URL(`/${b.id}/menu/`, Astro.site).href } : {}),
   ...(b.geo ? { geo: { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng } } : {}),
@@ -173,7 +173,7 @@ const ld = {
 const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
 const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
-<Base title={title} description={description} og={b.id}>
+<Base title={title} description={description} og={b.id} canonical={b.homeUrl}>
   {heroImg && !cinematic && <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes="100vw" fetchpriority="high" />}
   {/* A room that isn't open yet gets no Restaurant entity (no hours, no reservations); the home page's
       Organization still names it (AUDIT B-24). */}

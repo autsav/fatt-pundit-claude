@@ -5,5 +5,5 @@ export const INFO_PAGES = ['/our-story/', '/book/', '/groups/', '/allergens/', '
 
 export async function publicPaths() {
   const branches = await getBranches();
-  return ['/', ...branches.flatMap((b) => [`/${b.id}/`, ...(b.status === 'open' ? [`/${b.id}/menu/`] : [])]), ...INFO_PAGES];
+  return ['/', ...branches.filter((b) => !b.homeUrl).flatMap((b) => [`/${b.id}/`, ...(b.status === 'open' ? [`/${b.id}/menu/`] : [])]), ...INFO_PAGES];
 }

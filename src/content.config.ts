@@ -27,6 +27,8 @@ const branches = defineCollection({
       name: z.string(),
       shortName: z.string(),
       status: z.enum(['open', 'opening-soon', 'closed']),
+      /** The branch's own domain (Dubai → fattpundit.ae): canonical home, left out of the .co.uk sitemap. */
+      homeUrl: z.url().optional(),
       mark: z.enum(['tiger-indian', 'tiger-chinese']).nullable(),
       address: z.object({
         street: z.string(),
