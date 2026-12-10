@@ -15,14 +15,16 @@ interface Props {
   og?: string;
   /** Text pages: also preload the regular cut, so paragraphs do not re-wrap (layout shift) when it lands. */
   preloadBody?: boolean;
+  /** Absolute canonical URL when the page lives on another domain (Dubai → fattpundit.ae). */
+  canonical?: string;
 }
-const { title, description, noindex = false, og = 'home', preloadBody = false } = Astro.props;
+const { title, description, noindex = false, og = 'home', preloadBody = false, canonical: canonicalProp } = Astro.props;
 // Until launch the whole site is a preview: hidden from search, banner on.
 // Set PUBLIC_LAUNCH=true in the host's build settings on launch day.
 const launched = import.meta.env.PUBLIC_LAUNCH === 'true';
 const hide = noindex || !launched;
 const site = Astro.site ?? new URL('https://www.fattpundit.co.uk');
-const canonical = new URL(Astro.url.pathname, site).href;
+const canonical = canonicalProp ?? new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(`/og/${og}.png`, site).href;
 const icon = await getImage({ src: stamp, width: 64, format: 'png' });
 const touchIcon = await getImage({ src: stamp, width: 180, format: 'png' });
