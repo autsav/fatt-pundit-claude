@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soho v2 — rain, spotlight, bento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=Lora:ital,wght@1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f6efe4}*{box-sizing:border-box}a{color:#2c2925}a:hover{color:#93321b}
+.win{background:linear-gradient(rgba(246,239,228,.12),rgba(246,239,228,.12)),url(/_blob/ca36bf69424c3dff89ce6ae9f556fb88) 50% 14%/110vw auto no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.012em #2c2925;filter:drop-shadow(.025em .025em 0 #2c2925)}
+.rain{background-image:repeating-linear-gradient(100deg,transparent 0 22px,rgba(70,84,96,.16) 22px 23px,transparent 23px 61px);background-size:200% 200%;animation:rain .9s linear infinite}@keyframes rain{to{background-position:-60px 120px}}
+.type{display:inline-block;overflow:hidden;white-space:nowrap;border-right:.08em solid #f15d3d;width:0;animation:type 1.6s steps(22) .5s forwards,caret 1s steps(1) infinite}@keyframes type{to{width:22ch}}@keyframes caret{50%{border-color:transparent}}
+.rise{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(.3em)}}
+.shine{position:relative;overflow:hidden;background:#f15d3d;transition:transform .25s,box-shadow .25s}.shine::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(250,246,239,.6) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}@keyframes shine{60%,100%{transform:translateX(120%)}}.shine:hover{transform:translateY(-3px);box-shadow:0 8px 0 -2px #93321b}
+.marq{display:flex;width:max-content;animation:marq 28s linear infinite}@keyframes marq{to{transform:translateX(-50%)}}
+@property --yr{syntax:'<integer>';inherits:false;initial-value:1990}.count{--yr:1990;counter-reset:yr var(--yr);animation:count 2.4s cubic-bezier(.2,.7,.2,1) .4s forwards}.count::after{content:counter(yr)}@keyframes count{to{--yr:2019}}
+.big{}@media (min-width:700px){.big{grid-column:span 2;grid-row:span 2}}.tile img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.tile:hover img{transform:scale(1.07)}
+.spot{-webkit-mask-image:radial-gradient(circle 190px at var(--mx,50%) var(--my,45%),#000 60%,transparent 100%);mask-image:radial-gradient(circle 190px at var(--mx,50%) var(--my,45%),#000 60%,transparent 100%)}
+.flap{animation:flap .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:50% 0}@keyframes flap{from{transform:rotateX(-92deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rain,.type,.rise,.shine::after,.marq,.count,.flap{animation:none!important}.type{width:auto}.count{--yr:2019}}
+</style>
+</helmet>
+<div style="width: 100%; background: #f6efe4; color: #2c2925; font-family: 'Courier Prime', 'Courier New', monospace; overflow-x: clip">
+
+<header style="position: sticky; top: 0; z-index: 9; background: rgba(246,239,228,.94); border-bottom: 1px solid rgba(44,41,37,.15); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(20px,5vw,80px); flex-wrap: wrap">
+<a href="#" style="font-weight: 700; font-size: 17px; letter-spacing: .26em; text-decoration: none">FATT PUNDIT</a>
+<a href="#" class="shine" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; color: #0d0b09; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-decoration: none">BOOK SOHO</a>
+</header>
+
+<section style="position: relative; min-height: 760px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 72px clamp(16px,4vw,64px); text-align: center; overflow: hidden">
+<div class="rain" aria-hidden="true" style="position: absolute; inset: 0"></div>
+<p class="rise" style="position: relative; margin: 0; font-size: clamp(11px, 1.1vw, 14px); font-weight: 700; letter-spacing: .3em; color: #93321b; text-wrap: balance">77 BERWICK STREET · LONDON W1F</p>
+<h1 class="win rise" style="position: relative; margin: 0; font-size: clamp(96px, 24vw, 340px); line-height: .82; letter-spacing: .02em; animation-delay: .15s"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Fatt Pundit </span>SOHO</h1>
+<p style="position: relative; margin: 0; font-family: Lora, serif; font-style: italic; font-size: clamp(20px, 2vw, 28px); line-height: 1.4"><span class="type">The first Fatt Pundit.</span><br><span class="rise" style="display: inline-block; animation-delay: 2.1s">A slip of a room on Berwick Street.</span></p>
+<div class="rise" style="position: relative; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation-delay: .6s">
+<a href="#" class="shine" style="min-height: 56px; display: inline-flex; align-items: center; padding: 0 32px; color: #0d0b09; font-weight: 700; letter-spacing: .14em; text-decoration: none">BOOK A TABLE</a>
+<a href="#" style="min-height: 56px; display: inline-flex; align-items: center; padding: 0 28px; border: 2px solid #2c2925; font-weight: 700; letter-spacing: .14em; text-decoration: none; background: rgba(246,239,228,.8)">SEE THE MENUS</a>
+</div>
+</section>
+
+<div aria-hidden="true" style="background: #2c2925; color: #faf6ef; border-block: 3px double #cba052; overflow: hidden; padding: 16px 0">
+<div class="marq" style="font-size: clamp(16px, 1.6vw, 22px); font-weight: 700; letter-spacing: .2em; white-space: nowrap">
+<span style="padding-right: 48px">KID GOAT MOMO <span style="color: #f15d3d">✕</span> CRACKLING SPINACH <span style="color: #f15d3d">✕</span> POPCORN CAULIFLOWER <span style="color: #f15d3d">✕</span> HAKKA CHILLY PANEER <span style="color: #f15d3d">✕</span> VEGETABLE HAKKA NOODLES <span style="color: #f15d3d">✕</span> 77 BERWICK STREET <span style="color: #f15d3d">✕</span></span>
+<span style="padding-right: 48px">KID GOAT MOMO <span style="color: #f15d3d">✕</span> CRACKLING SPINACH <span style="color: #f15d3d">✕</span> POPCORN CAULIFLOWER <span style="color: #f15d3d">✕</span> HAKKA CHILLY PANEER <span style="color: #f15d3d">✕</span> VEGETABLE HAKKA NOODLES <span style="color: #f15d3d">✕</span> 77 BERWICK STREET <span style="color: #f15d3d">✕</span></span>
+</div>
+</div>
+
+<section style="padding: 120px clamp(20px,5vw,80px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(32px,6vw,96px); max-width: 1320px; margin: 0 auto">
+<div style="flex: 0 0 auto; text-align: center">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .34em; color: #93321b">ON BERWICK STREET SINCE</p>
+<p class="count" aria-label="2019" style="margin: 6px 0 0; font-size: clamp(96px, 12vw, 176px); font-weight: 700; line-height: .9"></p>
+</div>
+<div style="flex: 1 1 360px; max-width: 520px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-family: Lora, serif; font-style: italic; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.35">Folded by hand.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.6">Incense, ginger and a queue on a Thursday. Born here: the kid goat momo, with garam masala, cardamom, ginger and garlic.</p>
+</div>
+</section>
+
+<section style="padding: 0 clamp(20px,5vw,80px) 120px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-top: 1px solid rgba(44,41,37,.25); padding-top: 16px">
+<h2 style="margin: 0; font-size: clamp(36px, 4vw, 60px); line-height: 1">THE WINDOW</h2>
+<p style="margin: 0; font-family: Lora, serif; font-style: italic; font-size: 19px">Move across the glass to light it up.</p>
+</div>
+<figure onMouseMove="{{spot}}" style="margin: 0; position: relative; overflow: hidden; aspect-ratio: 2.1 / 1; box-shadow: 0 30px 50px -30px rgba(44,41,37,.55); cursor: crosshair">
+<img src="/_blob/ca36bf69424c3dff89ce6ae9f556fb88" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; filter: grayscale(1) contrast(.9) brightness(1.08); opacity: .55">
+<img src="/_blob/ca36bf69424c3dff89ce6ae9f556fb88" alt="The engraved shopfront of 77 Berwick Street at night, lamps lit and diners inside" class="spot" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; {{spotVars}}">
+<figcaption style="position: absolute; left: 0; right: 0; bottom: 18px; text-align: center"><span style="padding: 4px 10px; background: rgba(13,11,9,.62); color: #faf6ef; font-family: Lora, serif; font-style: italic; font-size: 18px">77 Berwick Street, after dark.</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section style="padding: 0 clamp(20px,5vw,80px) 120px">
+<div style="max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-top: 1px solid rgba(44,41,37,.25); padding-top: 16px">
+<h2 style="margin: 0; font-size: clamp(36px, 4vw, 60px); line-height: 1">ON THE PASS</h2>
+<a href="#" style="font-weight: 700; letter-spacing: .14em; font-size: 14px">SEE THE FULL MENU →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); grid-auto-rows: 240px; gap: 14px">
+<sc-for list="{{dishes}}" as="d" hint-placeholder-count="5">
+<a href="#" class="{{d.cls}}" style="position: relative; display: block; overflow: hidden; text-decoration: none; color: #faf6ef; background: #2c2925">
+<img src="{{d.src}}" alt="{{d.name}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(13,11,9,.82)); display: flex; justify-content: space-between; align-items: flex-end; gap: 12px"><span style="font-weight: 700; font-size: 17px; line-height: 1.2">{{d.name}}</span><span style="flex: none; padding: 4px 8px; background: #f15d3d; color: #0d0b09; font-weight: 700; font-size: 14px">{{d.price}}</span></span>
+</a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="padding: 0 clamp(20px,5vw,80px) 140px; text-align: center">
+<p style="margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .4em; color: #93321b">THE HOURS</p>
+<div style="display: inline-flex; flex-direction: column; gap: 8px; margin-top: 28px; text-align: left; font-size: clamp(15px, 1.6vw, 20px); perspective: 800px">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="3">
+<p class="flap" style="margin: 0; padding: 10px 16px; background: #2c2925; color: #faf6ef; border-bottom: 2px solid #0d0b09; white-space: pre-wrap; animation-delay: {{h.delay}}">{{h.t}}</p>
+</sc-for>
+<p style="margin: 10px 0 0; font-weight: 700">77 Berwick Street, W1F · <a href="#">020 7287 7900</a></p>
+</div>
+</section>
+
+<section style="position: relative; padding: 120px clamp(20px,5vw,80px); text-align: center; background: #dac7b5; overflow: hidden">
+<div class="rain" aria-hidden="true" style="position: absolute; inset: 0; opacity: .7"></div>
+<p style="position: relative; margin: 0; font-family: Lora, serif; font-style: italic; font-size: clamp(22px, 2.4vw, 32px)">Come in out of the rain.</p>
+<a href="#" class="shine" style="position: relative; display: inline-flex; align-items: center; min-height: 60px; margin-top: 30px; padding: 0 44px; color: #0d0b09; font-weight: 700; font-size: 18px; letter-spacing: .16em; text-decoration: none">BOOK SOHO</a>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3700}}'>
+class Component extends DCLogic {
+renderVals() {
+const mx = this.state.mx ?? '50%', my = this.state.my ?? '45%';
+return {
+spotVars: '--mx: ' + mx + '; --my: ' + my,
+spot: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ mx: Math.round(e.clientX - r.left) + 'px', my: Math.round(e.clientY - r.top) + 'px' }); },
+dishes: [
+{ name: 'Kid goat momo', price: '£8.50', src: '/_blob/44ae458a704f186b6090b2dcd9dee8fb', cls: 'tile big' },
+{ name: 'Crackling spinach', price: '£11', src: '/_blob/860f3cbd38d8423b02afa8bb656ab9f9', cls: 'tile' },
+{ name: 'Popcorn cauliflower', price: '£11', src: '/_blob/84fbc503831e983e63b8f406e3061a20', cls: 'tile' },
+{ name: 'Hakka chilly paneer lettuce cups', price: '£13.75', src: '/_blob/403d426795fcfa54d23b2d3adda14825', cls: 'tile' },
+{ name: 'Vegetable Hakka noodles', price: '£12', src: '/_blob/415df21c4883b8b6fb111f54427e234e', cls: 'tile' }
+],
+hours: [
+{ t: 'MON–FRI     12–2.30 · 5–10.30', delay: '.1s' },
+{ t: 'SATURDAY    12–10.30pm', delay: '.25s' },
+{ t: 'SUNDAY      closed', delay: '.4s' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+---
+/**
+ * Soho's room chapter (tasks/2026-12-10-soho-v2-reference.dc.html): the dish ticker, the year, the window you
+ * light with the pointer, and the pass as a bento. Prices and photos come from the dish data. Motion: soho.css.
+ */
+import { Image } from 'astro:assets';
+import { dish, priceOf, type Branch } from '../../../lib/site-data';
+import { dishPhoto } from '../../../lib/dish-photos';
+import sohoArt from '../../../assets/images/rooms/art-soho.jpg';
+import './soho.css';
+
+interface Props { b: Branch }
+const { b } = Astro.props;
+const year = b.page.opened ?? '2019';
+const menu = `/${b.id}/menu/`;
+const TICKER = ['Kid goat momo', 'Crackling spinach', 'Popcorn cauliflower', 'Hakka chilly paneer', 'Vegetable Hakka noodles', '77 Berwick Street'];
+const PASS = ['momo-kid-goat', 'crackling-spinach', 'popcorn-cauliflower', 'hakka-chilly-paneer-lettuce-cups', 'vegetable-hakka-noodles'];
+const pass = (await Promise.all(PASS.map(async (id) => { const d = await dish(id); return { id, name: d.name, price: priceOf(d), photo: dishPhoto(id) }; }))).filter((d) => d.photo);
+---
+<div class="sh-ticker surface-night" aria-hidden="true">
+  <div class="sh-track">
+    {[0, 1].map(() => <span>{TICKER.map((t) => <>{t} <span class="sh-x">✕</span> </>)}</span>)}
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sh-since">
+    <div class="sh-since-year">
+      <p class="sh-kicker">On Berwick Street since</p>
+      <p class="sh-yr" aria-hidden="true"></p><span class="sr-only">{year}</span>
+    </div>
+    <div class="sh-since-text">
+      <p class="sh-note">Folded by hand.</p>
+      <p class="sh-body">Incense, ginger and a queue on a Thursday. Born here: the kid goat momo, with garam masala, cardamom, ginger and garlic.</p>
+    </div>
+  </div>
+
+  <section class="sh-block" aria-labelledby="sh-window-h">
+    <div class="sh-head">
+      <h2 id="sh-window-h" class="fp-h2">The window</h2>
+      <p class="sh-hint">Move across the glass to light it up.</p>
+    </div>
+    <figure class="sh-window" data-sh-spot>
+      <Image src={sohoArt} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1300px) 1200px, 100vw" loading="lazy" class="sh-base" />
+      <Image src={sohoArt} alt="The engraved shopfront of 77 Berwick Street at night, lamps lit and diners inside" widths={[800, 1280, 1920]} sizes="(min-width: 1300px) 1200px, 100vw" loading="lazy" class="sh-lit" />
+      <figcaption><span>77 Berwick Street, after dark.</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="sh-block" aria-labelledby="sh-pass-h">
+    <div class="sh-head">
+      <h2 id="sh-pass-h" class="fp-h2">On the pass</h2>
+      <a class="fp-link fp-link--strong" href={menu}>See the full menu&nbsp;<span aria-hidden="true">→</span></a>
+    </div>
+    <div class="sh-bento">
+      {pass.map((d, i) => (
+        <a class:list={['sh-tile', { 'sh-big': i === 0 }]} href={menu}>
+          <Image src={d.photo!} alt="" widths={[480, 800, 1200]} sizes={i === 0 ? '(min-width: 700px) 66vw, 100vw' : '(min-width: 700px) 33vw, 100vw'} loading="lazy" />
+          <span class="sh-foot"><span class="sh-name">{d.name}</span>{d.price && <span class="sh-price">{d.price}</span>}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  // The window's light follows the pointer, one update per frame. Touch and no-JS keep the lit centre (50% 45%).
+  const fig = document.querySelector<HTMLElement>('[data-sh-spot]');
+  if (fig) {
+    let raf = 0, x = 0, y = 0;
+    fig.addEventListener('pointermove', (e) => {
+      x = e.clientX; y = e.clientY;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = fig.getBoundingClientRect();
+        fig.style.setProperty('--mx', `${Math.round(x - r.left)}px`);
+        fig.style.setProperty('--my', `${Math.round(y - r.top)}px`);
+      });
+    });
+  }
+</script>

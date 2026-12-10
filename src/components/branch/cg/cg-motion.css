@@ -1,5 +1,5 @@
-/* Covent Garden cinematic page (tasks/2026-12-09-cg-cinematic-plan.md): motion for CgHero, CgScenes and CgCredits.
-   Everything sits under .cg so nothing leaks to Soho or Dubai (this file ships with the shared branch route).
+/* Cinematic room pages, Covent Garden and Soho (tasks/2026-12-09-cg-cinematic-plan.md): motion for CgHero, CgScenes and CgCredits.
+   Everything sits under .cg so nothing leaks to Dubai (this file ships with the shared branch route).
    Time-based motion always; scroll-driven motion only where animation-timeline is supported (Safari and
    Firefox get the still frame); reduced motion gets the finished frame. */
 
@@ -17,7 +17,7 @@
 @keyframes cg-blink { 50% { opacity: 0; } }
 
 /* The closing NextStep's Book (rendered by the shared component, so reached through the page's own class). */
-.cg .cg-pulse, .branch-covent-garden > .fp-next .fp-btn--primary { animation: cg-pulse 2.4s ease-out infinite; }
+.cg .cg-pulse, :is(.branch-covent-garden, .branch-soho) > .fp-next .fp-btn--primary { animation: cg-pulse 2.4s ease-out infinite; }
 @keyframes cg-pulse {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-tiger) 45%, transparent); }
   to { box-shadow: 0 0 0 22px color-mix(in srgb, var(--color-tiger) 0%, transparent); }
@@ -91,7 +91,7 @@
    words on it stay readable (its scroll end state is full strength only because the words have gone). */
 @media (prefers-reduced-motion: reduce) {
   .cg :is(.cg-rise, .cg-bob, .cg-caret, .cg-pulse, .cg-spread, .cg-fade, .cg-grow, .cg-d1, .cg-d2, .cg-d3, .cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap),
-  .branch-covent-garden > .fp-next .fp-btn--primary { animation: none !important; }
+  :is(.branch-covent-garden, .branch-soho) > .fp-next .fp-btn--primary { animation: none !important; }
   .cg :is(.cg-rise, .cg-bob, .cg-caret, .cg-spread, .cg-fade, .cg-d1, .cg-d2, .cg-d3, .cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap) { opacity: 1; transform: none; clip-path: none; }
   .cg .cg-btn3d:hover { transform: none; }
 }

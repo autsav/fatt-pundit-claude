@@ -19,7 +19,6 @@ import momosChutney from '../../assets/images/journey/04-momos-chutney.jpg';
 import BranchArrival from '../../components/branch/BranchArrival.tsx';
 import VisitStrip from '../../components/branch/VisitStrip.astro';
 import PlateWall from '../../components/branch/PlateWall.tsx';
-import WalkTheRoom from '../../components/branch/WalkTheRoom.tsx';
 import RoomContactSheet from '../../components/scenes/RoomContactSheet.tsx';
 import TonightBoard from '../../components/branch/TonightBoard.tsx';
 import { loadSpecials } from '../../lib/specials';
@@ -34,7 +33,13 @@ import Peaks from '../../components/gallery/Peaks.astro';
 import CgHero from '../../components/branch/cg/CgHero.astro';
 import CgScenes from '../../components/branch/cg/CgScenes.astro';
 import CgCredits from '../../components/branch/cg/CgCredits.astro';
+import SohoRoom from '../../components/branch/soho/SohoRoom.astro';
 import stampGoldArt from '../../assets/images/brand/stamp-gold.png';
+import cgMural from '../../assets/images/covent-garden/mural-pundit.jpg';
+import cgBooths from '../../assets/images/covent-garden/gallery-01.jpg';
+import cgBar from '../../assets/images/covent-garden/gallery-03.jpg';
+import cgCorner from '../../assets/images/covent-garden/gallery-06.jpg';
+import sohoArt from '../../assets/images/rooms/art-soho.jpg';
 
 export const getStaticPaths = (async () => {
   const branches = await getBranches();
@@ -62,10 +67,10 @@ const ALTS: Record<string, string> = {
   'gallery-07': 'Hindi and Chinese lettering on plaster walls above teal banquettes, a red door',
   'gallery-08': 'Hindi lettering over teal banquettes and wooden tables',
 };
-// Soho has no approved room photo yet (CLIENT-INPUTS #35, #46): its hero is the momo photograph, with
-// the Berwick Street sign on it, until the shoot.
+// Soho has no approved room photo yet (CLIENT-INPUTS #35, #46): the momo photograph stands in as its
+// search-engine image until the shoot (the page's hero is the engraved shopfront, CgHero).
 const heroSrc: ImageMetadata | null = (p.hero ? photo(p.hero) : undefined) ?? (b.id === 'soho' ? momosChutney : null);
-const heroAlt = p.hero && photo(p.hero) ? ALTS[p.hero] ?? '' : 'A momo lifted out of a pot of red chutney with chopsticks';
+const heroAlt = p.hero ? ALTS[p.hero] ?? '' : '';
 const heroImg = heroSrc ? await getImage({ src: heroSrc, width: 2000, format: 'webp', quality: 80 }) : null;
 const heroSet = heroSrc ? (await Promise.all([800, 1200, 1600, 2400].map(async (w) => `${(await getImage({ src: heroSrc, width: w, format: 'webp', quality: 80 })).src} ${w}w`))).join(', ') : undefined;
 const gallery = p.gallery.map((k) => ({ key: k, src: photo(k)!, alt: ALTS[k] ?? '' })).filter((g) => g.src);
@@ -87,15 +92,6 @@ const teaser = await Promise.all(p.teaser.map(dish));
 // Covent Garden's plate wall: dishes from this kitchen, prices from the data.
 const PLATES = ['momo-kid-goat', 'crackling-spinach', 'hakka-chilly-paneer-lettuce-cups', 'crunchy-pepper-crab', 'kolkata-chilli-duck', 'bombay-chilly-prawns', 'shredded-chilly-venison', 'lady-kenny', 'white-tiger'];
 const plates = b.id === 'covent-garden' ? await Promise.all(PLATES.map(async (id) => { const d = await dish(id); return { id, name: d.name, price: priceOf(d) ?? undefined, kind: d.kind }; })) : [];
-
-// Soho's walk through the room (DesignMyNight's description of the room). Photos to come.
-const sohoStops = [
-  { title: 'The door', zone: 'door' as const, note: 'On Berwick Street, just short of Oxford Street and Wardour Street.' },
-  { title: 'The bar, on your left', zone: 'bar' as const, note: 'Stools and hanging lights.' },
-  { title: 'Tables for two and four', zone: 'tables' as const, note: 'Along the right-hand wall, on a reclaimed wood and brick floor.' },
-  { title: 'The graffiti wall', zone: 'graffiti' as const, note: 'Chinese lettering, teal paint, tiffin carriers on the shelves.' },
-  { title: 'The kitchen', zone: 'kitchen' as const, note: 'At the end of the room, where the momos come from.' },
-];
 
 // Menus (Phase 7 §4.2): two short groups of links, the general menus and the dietary ones.
 const menuRows = open ? (await Promise.all(b.menus.map((id) => getEntry('menus', id)))).filter(Boolean).map((m) => ({ id: m!.data.id ?? m!.id, title: MENU_TABS[m!.id] ?? m!.data.title, diet: m!.data.kind === 'diet' })) : [];
@@ -141,6 +137,17 @@ const listEmail = b.email ?? '';
 
 const showRoom = open || gallery.length > 0;
 
+// Covent Garden and Soho get the cinematic page (components/branch/cg): window-letter hero, scenes, end credits.
+const cinematic = b.id === 'covent-garden' || b.id === 'soho';
+const cgScenes = {
+  wall: { src: cgMural, alt: 'Our turbaned tiger painted in black and white on the brick wall at Covent Garden', caption: 'The wall, Covent Garden.' },
+  scenes: [
+    { no: '01', tc: '00:04:18', title: 'The booths', line: 'Green walls, red leather, a lamp over every table.', src: cgBooths, pos: 'center 62%', alt: ALTS['gallery-01'] },
+    { no: '02', tc: '00:11:42', title: 'The bar', line: 'Mirrors, bottles, and the long walk to the back room.', src: cgBar, pos: 'center 50%', alt: ALTS['gallery-03'] },
+    { no: '03', tc: '00:23:07', title: 'The corner table', line: 'Set for two. Or for the whole family.', src: cgCorner, pos: 'center 60%', alt: ALTS['gallery-06'] },
+  ],
+};
+
 // Search engines: one Restaurant per page.
 const DAY_NAMES: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const ld = {
@@ -167,7 +174,7 @@ const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restauran
 const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
 <Base title={title} description={description} og={b.id}>
-  {heroImg && b.id !== 'covent-garden' && <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes="100vw" fetchpriority="high" />}
+  {heroImg && !cinematic && <link slot="head" rel="preload" as="image" imagesrcset={heroSet} imagesizes="100vw" fetchpriority="high" />}
   {/* A room that isn't open yet gets no Restaurant entity (no hours, no reservations); the home page's
       Organization still names it (AUDIT B-24). */}
   {open && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
@@ -177,15 +184,13 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   <main id="content" class={`branch branch-${b.id}`} style={`--lead: ${LEAD}; --second: ${p.second};`}>
     <!-- 1 · Arrival (Phase 8): the name on the departure board is the page's one bold thing; one Book,
          one link to the menus. Today's status lives once, in the facts strip directly below. -->
-    <!-- Covent Garden: the name as a window onto the painted wall (components/branch/cg). -->
-    {b.id === 'covent-garden' && <CgHero b={b} />}
-    {b.id !== 'covent-garden' && <section class="arrival" data-room-hero style={`view-transition-name: branch-${b.id}`} aria-labelledby="branch-title">
+    <!-- Covent Garden and Soho: the name as a window onto the room's picture (components/branch/cg). -->
+    {b.id === 'covent-garden' && <CgHero b={b} art={cgMural} words={['Covent', 'Garden']} slices={['48% 26%', '48% 64%']} artPos="48% 35%" line="A tiger in a turban, painted on the brick. Dinner is through the door." />}
+    {b.id === 'soho' && <CgHero b={b} art={sohoArt} words={['Soho']} slices={['50% 14%']} artPos="50% 40%" line="The first Fatt Pundit. A slip of a room on Berwick Street." soho />}
+    {!cinematic && <section class="arrival" data-room-hero style={`view-transition-name: branch-${b.id}`} aria-labelledby="branch-title">
       <div class={`arrival-media ${heroImg ? 'is-photo' : 'is-art'}`}>
         {heroImg ? (
-          <>
-            <img class="arrival-bg" src={heroImg.src} srcset={heroSet} sizes="100vw" alt={heroAlt} width={heroImg.attributes.width} height={heroImg.attributes.height} fetchpriority="high" />
-            {b.id === 'soho' && <div class="street-sign" aria-hidden="true"><span class="sign-name">Berwick Street</span><span class="sign-code">W1</span><span class="sign-city">City of Westminster</span></div>}
-          </>
+          <img class="arrival-bg" src={heroImg.src} srcset={heroSet} sizes="100vw" alt={heroAlt} width={heroImg.attributes.width} height={heroImg.attributes.height} fetchpriority="high" />
         ) : (
           <div class="arrival-bg art-gate" aria-hidden="true"><span class="gate-code">DXB</span></div>
         )}
@@ -303,18 +308,18 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
       </div>
     </section>
 
-    <!-- 3 · The room (Soho's walk on night ink; Covent Garden's wall, plates and contact sheet on sand). -->
-    {showRoom && <section class={`chapter room${b.id === 'soho' ? ' ink' : b.id === 'covent-garden' ? ' surface-paper fp-grain' : ' surface-deep'}`} aria-labelledby="room-title">
-      <div class="wrap">
+    <!-- 3 · The room (Covent Garden's wall, plates and contact sheet; Soho's ticker, year, window and pass, on paper). -->
+    {showRoom && <section class={`chapter room${cinematic ? ' surface-paper fp-grain' : ' surface-deep'}`} aria-labelledby="room-title">
+      {b.id === 'soho' ? <><h2 id="room-title" class="sr-only">The room</h2><SohoRoom b={b} /></> : <div class="wrap">
         <header class="b-head">
           <h2 id="room-title" class="fp-h2"><span class="sr-only">The room: </span>{p.lines[0]}</h2>
           {p.lines.length > 1 && <p class="fp-spoken room-spoken">{p.lines.slice(1).join(' ')}</p>}
         </header>
-        {(b.id === 'covent-garden' || gallery.length > 0) && (
+        {(cinematic || gallery.length > 0) && (
           <div class="chapter-body room-wall">
             {b.id === 'covent-garden' && (
               <>
-                <CgScenes />
+                <CgScenes {...cgScenes} />
                 <LightsOn src={lightsOnClip} off={wallOff} lit={wallLit} litSet={wallLitSet} label={ALTS['gallery-02']} lamps={WALL_LAMPS} ratio={1760 / 1176} place="Maiden Lane" />
                 <p class="wall-intro fp-h3">Now turn the plates over: each one hides something from the kitchen.</p>
                 <PlateWall client:visible dishes={plates} />
@@ -327,15 +332,14 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
             )}
           </div>
         )}
-      </div>
-      {b.id === 'soho' && <div class="room-walk"><WalkTheRoom client:visible stops={sohoStops} accent={p.second} /></div>}
+      </div>}
     </section>}
 
     <!-- 4 · Visit and book: the week's hours, map apps, email, delivery; the one Book with its proof and the
          group rule beside it; the other rooms last. Address, stations and Call live in the strip above. -->
     {open ? (
       <section id="visit" class="chapter visit surface-sea" aria-labelledby="visit-title">
-        <Peaks fill={showRoom && b.id !== 'covent-garden' ? (b.id === 'soho' ? 'var(--color-ink)' : 'var(--color-ink-deep)') : 'var(--color-paper)'} />
+        <Peaks fill={showRoom && !cinematic ? 'var(--color-ink-deep)' : 'var(--color-paper)'} />
         <div class="wrap">
           <header class="b-head">
             <p class="fp-section-label b-kicker">Visit · Hours</p>
@@ -343,7 +347,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           </header>
           <div class="chapter-body visit-grid">
             <div class="visit-hours">
-              {hours.length > 0 && b.id === 'covent-garden' ? (
+              {hours.length > 0 && cinematic ? (
                 <CgCredits hours={hours} phone={b.phone} address={fullAddress(b)} directionsHref={directionsUrl(b)} />
               ) : hours.length > 0 ? (<div class="hours-card surface-paper-light">
                 <table class="fp-hours" data-hours-tz={b.timezone}>
@@ -419,7 +423,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
       </section>
     )}
     {open ? (
-      <NextStep label="Ready?" title={`Book at ${b.shortName}.`} line={b.address.street} photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
+      <NextStep label="Ready?" title={b.id === 'soho' ? 'Come in out of the rain.' : `Book at ${b.shortName}.`} line={b.address.street} photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
         ...(b.booking ? [{ href: b.booking.url, label: `Book at ${b.shortName}`, primary: true, book: b.id, external: true }] : []),
         { href: `/${b.id}/menu/`, label: 'See the menus' },
       ]} />
@@ -538,13 +542,6 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   @media (min-width: 900px) { .arrival { min-height: min(80svh, 860px); } .arrival-in { padding-block: 120px 56px; } }
   @media (min-width: 1024px) { .arrival { min-height: 560px; height: calc(100svh - var(--header-h, 72px)); } }
 
-  /* Soho: the Westminster street sign, screwed to the wall in the corner of the photo, at sign scale. */
-  .street-sign { position: absolute; z-index: 1; right: clamp(16px, 4vw, 72px); top: clamp(16px, 3vw, 48px); display: grid; grid-template-columns: auto auto; gap: 2px 14px; align-items: end; background: #fbfaf6; color: #1b1b1b; padding: 12px 18px 10px; border: 2px solid #1b1b1b; outline: 4px solid #fbfaf6; transform: rotate(-2deg); box-shadow: 0 18px 40px rgb(0 0 0 / 0.5); font-family: var(--font-display); }
-  .sign-name, .sign-code { font-size: clamp(18px, 2.2vw, 34px); font-weight: 700; line-height: 1; }
-  .sign-name { letter-spacing: var(--tracking-title); text-transform: uppercase; }
-  .sign-code { color: var(--color-tiger-deep); }
-  .sign-city { grid-column: 1 / -1; font-size: clamp(8px, 0.75vw, 11px); letter-spacing: var(--tracking-title); text-transform: uppercase; }
-
   /* Dubai: a departure gate in slate and gold. */
   .art-gate { background: radial-gradient(70% 60% at 70% 30%, rgb(203 160 82 / 0.28), transparent 70%), linear-gradient(160deg, #5f6e79, #2c2925 75%); display: grid; place-items: center end; padding-right: 6vw; }
   @media (max-width: 899px) { .art-gate { place-items: start center; padding: 12% 0 0; } }
@@ -556,19 +553,15 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   }
 
   /* Sections (Phase 8): a plain heading, no numbered label rail and no rule over it; the body starts on
-     the heading's own line. Day sections on sand; Soho's room is night. */
+     the heading's own line. Day sections on sand. */
   .chapter { position: relative; }
   .b-head { display: grid; gap: var(--space-3); margin-bottom: var(--section-gap); }
   .b-head .fp-h2 { font-size: var(--step-h2); line-height: 1.05; }
-  /* The light cut breaks up on ink: regular weight there (Phase 8, flaw 6). */
-  .ink .b-head .fp-h2 { font-weight: 400; }
   .b-head :is(.fp-spoken, .chapter-intro) { max-width: 36em; }
   .branch .chapter-body { margin-inline-start: 0; }
-  .branch .room-walk { --walk-start: var(--walk-edge); }
 
   /* The room */
   .room-spoken { color: var(--fp-fg-muted); }
-  .room:has(.room-walk) .b-head { margin-bottom: 0; }
   .room-wall { display: grid; gap: var(--section-gap); }
   .wall-intro { width: 100%; max-width: 980px; margin: 0 auto calc(var(--space-5) - var(--section-gap)); text-wrap: balance; }
 

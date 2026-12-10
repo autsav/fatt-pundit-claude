@@ -1,30 +1,26 @@
 ---
 /**
- * Covent Garden's room as scenes (tasks/2026-12-09-cg-cinematic-plan.md): the painted wall dollies in,
- * then three rooms swing round from alternating sides. Motion lives in cg-motion.css.
+ * A room as scenes (tasks/2026-12-09-cg-cinematic-plan.md; Covent Garden and Soho): the wall picture dollies in,
+ * then the scenes swing round from alternating sides. Motion lives in cg-motion.css.
  */
+import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import mural from '../../../assets/images/covent-garden/mural-pundit.jpg';
-import booths from '../../../assets/images/covent-garden/gallery-01.jpg';
-import bar from '../../../assets/images/covent-garden/gallery-03.jpg';
-import corner from '../../../assets/images/covent-garden/gallery-06.jpg';
 import './cg-motion.css';
 
-// Alts as in the branch page's ALTS map.
-const scenes = [
-  { no: '01', tc: '00:04:18', title: 'The booths', line: 'Green walls, red leather, a lamp over every table.', src: booths, pos: 'center 62%', swing: 'cg-swing-l', alt: 'Pink booths and bentwood chairs under shelves of lamps and pots, against a green plaster wall' },
-  { no: '02', tc: '00:11:42', title: 'The bar', line: 'Mirrors, bottles, and the long walk to the back room.', src: bar, pos: 'center 50%', swing: 'cg-swing-r', alt: 'The bar, its shelves of bottles lit by brass lamps, with tables leading to it' },
-  { no: '03', tc: '00:23:07', title: 'The corner table', line: 'Set for two. Or for the whole family.', src: corner, pos: 'center 60%', swing: 'cg-swing-l', alt: 'A pink booth against a green plaster wall, glasses set for dinner' },
-];
+interface Props {
+  wall: { src: ImageMetadata; alt: string; caption: string; pos?: string };
+  scenes: { no: string; tc: string; title: string; line: string; src: ImageMetadata; pos: string; alt: string }[];
+}
+const { wall, scenes } = Astro.props;
 ---
 <div class="cg cg-scenes">
   <figure class="cg-wall cg-dolly">
-    <Image src={mural} alt="Our turbaned tiger painted in black and white on the brick wall at Covent Garden" widths={[800, 1280, 1920]} sizes="(min-width: 1400px) 1320px, 100vw" loading="lazy" class="cg-wall-img" />
-    <figcaption class="cg-sub"><span>The wall, Covent Garden.</span></figcaption>
+    <Image src={wall.src} alt={wall.alt} widths={[800, 1280, 1920]} sizes="(min-width: 1400px) 1320px, 100vw" loading="lazy" class="cg-wall-img" style={wall.pos ? `object-position: ${wall.pos}` : undefined} />
+    <figcaption class="cg-sub"><span>{wall.caption}</span></figcaption>
   </figure>
   {scenes.map((s, i) => (
     <section class:list={['cg-scene', { 'is-flip': i % 2 }]} aria-labelledby={`cg-scene-${s.no}`}>
-      <figure class:list={['cg-shot', s.swing]}>
+      <figure class:list={['cg-shot', i % 2 ? 'cg-swing-r' : 'cg-swing-l']}>
         <Image src={s.src} alt={s.alt} widths={[640, 960, 1280]} sizes="(min-width: 900px) 55vw, 100vw" loading="lazy" style={`object-position: ${s.pos}`} />
       </figure>
       <div class="cg-scene-text cg-slide">
