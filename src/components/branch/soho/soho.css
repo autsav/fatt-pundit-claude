@@ -1,0 +1,79 @@
+/* Soho v2 (tasks/2026-12-10-soho-v2-reference.dc.html): rain, typewriter and shine on the hero (CgHero soho),
+   then the ticker, the year, the window and the pass (SohoRoom). Every class is .sh-*, or reached through
+   .branch-soho, so nothing reaches Covent Garden or Dubai. Reduced motion: the finished, still frame. */
+
+/* ---------- Rain: diagonal hairlines falling. Inset past the top and left so the tile seam stays off-screen;
+   the shift (-83px, 120px) is one 61px period along the gradient, so the loop has no jump. */
+.sh-rain { position: absolute; inset: -140px 0 0 -100px; pointer-events: none; background-image: repeating-linear-gradient(100deg, transparent 0 22px, color-mix(in srgb, var(--color-ink) 12%, transparent) 22px 23px, transparent 23px 61px); animation: sh-rain 0.9s linear infinite; }
+@keyframes sh-rain { to { background-position: -83px 120px; } }
+
+/* ---------- Typewriter: the text is revealed by a stepped clip and the caret moves with the same steps, so it
+   always sits on the clip edge (flush after the last letter at the end, whatever Lora's glyph widths). */
+.sh-type { position: relative; display: inline-block; white-space: nowrap; }
+.sh-type-t { display: inline-block; clip-path: inset(0 100% 0 0); animation: sh-type 1.6s steps(var(--n, 22)) 0.9s forwards; }
+@keyframes sh-type { to { clip-path: inset(0 0 0 0); } }
+.sh-type::after { content: ''; position: absolute; top: 0.2em; bottom: 0.15em; left: 0; width: 0.08em; background: var(--color-tiger); animation: sh-caret 1.6s steps(var(--n, 22)) 0.9s forwards, cg-blink 1s steps(1) infinite; }
+@keyframes sh-caret { to { left: 100%; } }
+.sh-rest { display: inline-block; }
+
+/* ---------- Shine: a light band across the primary Book (hero and closing). Under the label, over the fill. */
+.sh-shine::after, .branch-soho > .fp-next .fp-btn--primary::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--color-paper-light) 60%, transparent) 50%, transparent 65%); transform: translateX(-120%); animation: sh-shine 3.2s ease-in-out infinite; }
+@keyframes sh-shine { 60%, 100% { transform: translateX(120%); } }
+
+/* ---------- Dish ticker: ink band, gold double rules, the list twice so -50% loops seamlessly. Clipped. */
+.sh-ticker { overflow: hidden; padding-block: 16px; border-block: 3px double var(--color-gold); }
+.sh-track { display: flex; width: max-content; animation: sh-marq 28s linear infinite; }
+.sh-track > span { padding-right: 48px; font-family: var(--font-display); font-size: clamp(16px, 1.6vw, 22px); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
+.sh-x { color: var(--color-tiger); }
+@keyframes sh-marq { to { transform: translateX(-50%); } }
+
+/* ---------- Since: the year counts up from 1990 as it scrolls in (2019 where scroll timelines aren't supported). */
+@property --sh-yr { syntax: '<integer>'; inherits: false; initial-value: 2019; }
+.sh-since { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(32px, 6vw, 96px); padding-block: var(--section-pad); }
+.sh-since-year { flex: 0 0 auto; text-align: center; }
+.sh-kicker { font-family: var(--font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-tiger-deep); }
+.sh-yr { --sh-yr: 2019; counter-reset: sh-yr var(--sh-yr); margin-top: 6px; font-family: var(--font-display); font-size: clamp(96px, 12vw, 176px); font-weight: 700; line-height: 0.9; color: var(--color-ink); }
+.sh-yr::after { content: counter(sh-yr); }
+@supports (animation-timeline: view()) {
+  .sh-yr { animation: sh-count linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+  @keyframes sh-count { from { --sh-yr: 1990; } to { --sh-yr: 2019; } }
+}
+.sh-since-text { flex: 1 1 360px; max-width: 520px; display: grid; gap: 18px; }
+.sh-note { font-family: var(--font-note); font-style: italic; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.35; }
+.sh-body { font-size: 17px; line-height: 1.6; }
+
+/* ---------- Section heads (the window, the pass) */
+.sh-block { display: grid; gap: 22px; padding-bottom: var(--section-pad); }
+.sh-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 16px; border-top: var(--border-rule) solid var(--fp-rule-strong); }
+.sh-head .fp-h2 { line-height: 1; }
+.sh-hint { font-family: var(--font-note); font-style: italic; font-size: 19px; }
+@media (hover: none) { .sh-hint { display: none; } }
+
+/* ---------- The window: a grey base, and the same picture lit through a moving circle (--mx/--my, set by script). */
+.sh-window { position: relative; margin: 0; overflow: hidden; aspect-ratio: 2.1 / 1; cursor: crosshair; box-shadow: 0 30px 50px -30px color-mix(in srgb, var(--color-ink) 55%, transparent); }
+@media (max-width: 699px) { .sh-window { aspect-ratio: 4 / 5; } }
+.sh-window img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; }
+.sh-window .sh-base { filter: grayscale(1) contrast(0.9) brightness(1.08); opacity: 0.55; }
+.sh-window .sh-lit { -webkit-mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 45%), black 60%, transparent 100%); mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 45%), black 60%, transparent 100%); }
+.sh-window figcaption { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; }
+.sh-window figcaption span { padding: 4px 10px; background: color-mix(in srgb, var(--color-night) 80%, transparent); color: var(--color-paper-light); font-family: var(--font-note); font-style: italic; font-size: 18px; }
+
+/* ---------- On the pass: a bento of five, the momo big. */
+.sh-bento { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); grid-auto-rows: 240px; grid-auto-flow: dense; gap: 14px; }
+@media (min-width: 700px) { .sh-big { grid-column: span 2; grid-row: span 2; } }
+.sh-tile { position: relative; display: block; overflow: hidden; text-decoration: none; color: var(--color-sand); background: var(--color-ink); }
+.sh-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) { .sh-tile:hover img { transform: scale(1.07); } }
+.sh-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 48px 18px 14px; background: linear-gradient(transparent, color-mix(in srgb, var(--color-night) 88%, transparent) 55%); }
+.sh-name { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.2; }
+/* The action pair (tokens.css --fp-action-bg / -fg): ink-deep on tiger passes AA. */
+.sh-price { flex: none; padding: 4px 8px; background: var(--color-tiger); color: var(--color-ink-deep); font-weight: 700; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-rain, .sh-track, .sh-yr, .sh-type-t, .sh-shine::after, .branch-soho > .fp-next .fp-btn--primary::after { animation: none !important; }
+  .sh-type-t { clip-path: none; }
+  .sh-type::after, .sh-shine::after, .branch-soho > .fp-next .fp-btn--primary::after { display: none; }
+  .sh-yr { --sh-yr: 2019; }
+  .sh-tile img { transition: none; }
+  .sh-tile:hover img { transform: none; }
+}
