@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
-  "rewrites": [
-    { "source": "/", "has": [{ "type": "host", "value": "fattpundit.ae" }], "destination": "/dubai/" }
-  ],
   "redirects": [
     { "source": "/:path*", "has": [{ "type": "host", "value": "fattpundit.co.uk" }], "destination": "https://www.fattpundit.co.uk/:path*", "permanent": true },
     { "source": "/soho/reserve-a-table", "destination": "/book/?branch=soho", "statusCode": 301 },
