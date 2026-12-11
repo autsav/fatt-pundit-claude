@@ -1,0 +1,107 @@
+---
+/**
+ * fattpundit.ae holding page (owner's call, 11 Dec 2026): every page on the .ae domain shows this
+ * until the Dubai site is ready. middleware.js rewrites .ae requests here. Hidden from search.
+ */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import stamp from '../assets/images/brand/stamp-gold.png';
+import map from '../assets/images/brand/map.webp';
+import { getBranches } from '../lib/site-data';
+
+const dubai = (await getBranches()).find((b) => b.id === 'dubai');
+const where = dubai ? `${dubai.address.street}, ${dubai.address.city}` : 'Dubai';
+---
+<Base title="Fatt Pundit Dubai · Under construction" description="Our Dubai site is being built. Fatt Pundit opens soon in Dubai." noindex>
+  <main id="content" class="uc">
+    <Image src={map} alt="" class="uc-map" widths={[700, 1295]} sizes="100vw" loading="eager" />
+    <div class="uc-glow" aria-hidden="true"></div>
+
+    <div class="uc-wrap">
+      <Image src={stamp} alt="Fatt Pundit" class="uc-logo" width={240} loading="eager" />
+      <p class="uc-kicker">Tangra <span aria-hidden="true">→</span> London <span aria-hidden="true">→</span> Dubai</p>
+
+      <div class="uc-card">
+        <h1 class="uc-title">Under construction</h1>
+        <p class="uc-line">The wok is heating up. Our Dubai home is being built, brick by brick, momo by momo.</p>
+
+        <dl class="uc-board">
+          <div><dt>Destination</dt><dd>Dubai</dd></div>
+          <div><dt>Gate</dt><dd>{where}</dd></div>
+          <div><dt>Status</dt><dd class="uc-status"><span class="uc-dot" aria-hidden="true"></span>Opening soon</dd></div>
+        </dl>
+
+        <a class="uc-cta" href="https://www.instagram.com/fattpundit/" target="_blank" rel="noopener">
+          Follow @fattpundit for the date<span class="sr-only"> (opens Instagram)</span>
+        </a>
+      </div>
+
+      <p class="uc-foot">Indo-Chinese Hakka cooking from Tangra, Calcutta's Hakka Chinatown.</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .uc {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: 100svh; display: grid; place-items: center;
+    padding: clamp(24px, 5vw, 64px) 16px;
+    background: var(--color-night); color: var(--color-paper);
+  }
+  .uc-map { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0.07; filter: sepia(1) saturate(0.6); }
+  .uc-glow {
+    position: absolute; inset: -20% -10% auto; height: 90%; z-index: -1;
+    background: radial-gradient(ellipse 50% 45% at 50% 40%, rgb(241 93 61 / 0.22), rgb(203 160 82 / 0.08) 55%, transparent 75%);
+  }
+  .uc-wrap { width: min(100%, 560px); display: grid; justify-items: center; gap: clamp(16px, 3vw, 24px); text-align: center; }
+  .uc-logo { width: clamp(84px, 12vw, 120px); height: auto; filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.45)); }
+  .uc-kicker { margin: 0; font-size: var(--step-tag, 0.8rem); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-sand); }
+
+  .uc-card {
+    position: relative; width: 100%;
+    padding: clamp(40px, 7vw, 56px) clamp(20px, 5vw, 40px) clamp(24px, 5vw, 36px);
+    background: var(--color-paper); color: var(--color-ink);
+    box-shadow: 8px 8px 0 var(--color-tiger);
+    display: grid; gap: 18px; justify-items: center;
+  }
+  /* Ticket edge: a perforated rule across the top. */
+  .uc-card::before {
+    content: ''; position: absolute; inset: 12px 12px auto; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--color-rule-sand, #a8957f) 0 8px, transparent 8px 14px);
+  }
+  .uc-title {
+    margin: 0; font-size: clamp(2rem, 1.2rem + 3.6vw, 3.4rem); font-weight: 700; line-height: 0.95;
+    letter-spacing: 0.08em; text-transform: uppercase; text-wrap: balance;
+  }
+  .uc-line { margin: 0; max-width: 34ch; font-family: var(--font-lora), Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); line-height: 1.35; color: var(--color-ink-muted, #4d463e); text-wrap: pretty; }
+
+  .uc-board { margin: 4px 0 0; width: 100%; display: grid; gap: 1px; background: var(--color-ink); border: 1px solid var(--color-ink); text-align: left; }
+  .uc-board div { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; background: var(--color-ink-deep); padding: 10px 14px; }
+  .uc-board dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-slate-bright, #a9b6bf); }
+  .uc-board dd { margin: 0; font-weight: 700; letter-spacing: 0.06em; color: var(--color-gold); }
+  .uc-status { display: flex; align-items: center; gap: 8px; color: var(--color-tiger-bright, #f5836a) !important; }
+  .uc-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: uc-blink 1.6s steps(2, jump-none) infinite; }
+
+  .uc-cta {
+    display: inline-block; margin-top: 4px; padding: 14px 22px;
+    background: var(--color-tiger); color: var(--color-ink-deep);
+    font-weight: 700; letter-spacing: 0.06em; text-decoration: none;
+    box-shadow: 4px 4px 0 var(--color-ink); transition: translate 0.15s, box-shadow 0.15s;
+  }
+  .uc-cta:hover { translate: -2px -2px; box-shadow: 6px 6px 0 var(--color-ink); }
+  .uc-cta:active { translate: 2px 2px; box-shadow: 2px 2px 0 var(--color-ink); }
+  .uc-cta:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; }
+  .uc-foot { margin: 0; font-size: 0.85rem; color: var(--color-sand); opacity: 0.8; }
+
+  .uc-wrap > * { animation: uc-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .uc-wrap > :nth-child(2) { animation-delay: 0.1s; }
+  .uc-wrap > :nth-child(3) { animation-delay: 0.2s; }
+  .uc-wrap > :nth-child(4) { animation-delay: 0.35s; }
+
+  @keyframes uc-rise { from { opacity: 0; translate: 0 14px; } }
+  @keyframes uc-blink { 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) {
+    .uc-wrap > *, .uc-dot { animation: none; }
+  }
+  @media (max-width: 420px) { .uc-board div { grid-template-columns: 1fr; gap: 2px; } }
+</style>
