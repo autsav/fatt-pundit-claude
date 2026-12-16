@@ -4,10 +4,15 @@
 // To go live with the Dubai page instead: rewrite '/' to '/dubai/' and let other paths through.
 import { next, rewrite } from '@vercel/functions';
 
-// Pages only: skip build assets (/_astro/), share images (/og/) and anything with a file extension.
-export const config = { matcher: '/((?!_astro/|og/|.*\\.).*)' };
+// Build assets never need the check. Everything else is sorted below: a path-to-regexp matcher
+// that also excluded "has a dot" let /index.html, /styleguide/index.html etc. serve full preview pages.
+export const config = { matcher: '/((?!_astro/).*)' };
+
+/** A file other than a page (image, video, icon, manifest, robots.txt): served as is. */
+const isAsset = (path) => /\.[a-z0-9]+$/i.test(path) && !/\.html?$/i.test(path);
 
 export default function middleware(request) {
-  const host = new URL(request.url).hostname;
-  return host === 'fattpundit.ae' ? rewrite(new URL('/under-construction/', request.url)) : next();
+  const url = new URL(request.url);
+  if (url.hostname !== 'fattpundit.ae' || isAsset(url.pathname) || url.pathname === '/under-construction/') return next();
+  return rewrite(new URL('/under-construction/', request.url));
 }

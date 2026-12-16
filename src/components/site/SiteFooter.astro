@@ -141,13 +141,18 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
   show();
 
   // Live status per room, in its own time zone ("Open until 10.30pm"). Far below the fold, so no layout shift.
-  for (const el of document.querySelectorAll<HTMLElement>('[data-foot-hours]')) {
-    try {
-      const s = openStatus(JSON.parse(el.dataset.footHours!), el.dataset.tz!);
-      el.querySelector('[data-status]')!.textContent = statusLine('', s);
-      el.dataset.state = s.open ? 'open' : 'closed';
-    } catch {}
-  }
+  // Repainted every minute, so a tab left open doesn't say "Open until 10.30pm" after closing.
+  const footStatus = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-foot-hours]')) {
+      try {
+        const s = openStatus(JSON.parse(el.dataset.footHours!), el.dataset.tz!);
+        el.querySelector('[data-status]')!.textContent = statusLine('', s);
+        el.dataset.state = s.open ? 'open' : 'closed';
+      } catch {}
+    }
+  };
+  footStatus();
+  setInterval(footStatus, 60_000);
 
   // Wordmark: slides out of its slot in till steps once on screen. No JS / calm / paused: already in place (CSS).
   const mark = document.querySelector<HTMLElement>('[data-foot-mark]');

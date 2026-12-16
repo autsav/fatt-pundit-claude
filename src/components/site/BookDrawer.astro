@@ -38,7 +38,7 @@ const data = branches.map((b) => ({
     <div class="book-head">
       <p class="book-kicker">Your table</p>
       <h2 id="book-title" class="book-title">Book <span data-book-name>a table</span></h2>
-      <button class="book-x" value="close" aria-label="Close">×</button>
+      <button type="button" class="book-x" data-book-x aria-label="Close">×</button>
     </div>
 
     <fieldset class="book-field" data-book-where>
@@ -261,6 +261,8 @@ const data = branches.map((b) => ({
     const showForm = () => { form$.hidden = false; done.hidden = true; };
     const longDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
     done.querySelector('[data-book-close]')!.addEventListener('click', () => dlg.close());
+    // type="button": as a submit button it was the form's default, so Enter in Guests closed the drawer.
+    $<HTMLElement>('[data-book-x]').addEventListener('click', () => dlg.close());
     done.querySelector('[data-book-change]')!.addEventListener('click', () => { showForm(); go.focus(); });
     for (const g of [daysEl, timesEl]) g.addEventListener('keydown', (e) => {
       const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
@@ -314,7 +316,8 @@ const data = branches.map((b) => ({
       form$.hidden = true; done.hidden = false;
       done.querySelector<HTMLElement>('[data-book-done-title]')!.focus();
     });
-    dlg.addEventListener('close', () => { opener?.focus(); unlockScroll(); });
+    // An opener inside the header's (now closed) index sheet can't take focus: use the header's Menu.
+    dlg.addEventListener('close', () => { (opener?.getClientRects().length ? opener : document.querySelector<HTMLElement>('[data-index-open]'))?.focus(); unlockScroll(); });
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
     // With JavaScript these links open this drawer, not the provider's tab: say so (AUDIT B-15).
@@ -334,8 +337,10 @@ const data = branches.map((b) => ({
       opener = t;
       $<HTMLElement>('[data-book-where]').hidden = Boolean(id) || all.length < 2;
       const want = id || savedId() || all[0].id;
-      // Drawn ahead at idle (below); redrawn only for another room or a new day.
+      // Drawn ahead at idle (below); redrawn in full only for another room or a new day.
+      // Same room and day: redraw the times so slots that have passed since drop out (keeps the guest's picks).
       if (drawn !== `${want}@${local(b.tz).ymd}`) pick(want);
+      else { drawTimes(); update(); }
       showForm();
       dlg.showModal();
       lockScroll();

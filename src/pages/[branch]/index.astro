@@ -285,7 +285,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
           )}
 
           <!-- Tonight's board: only real lines from the client's sheet, never the samples (Phase 8). -->
-          {specials.length > 0 && <div class="eat-tonight"><TonightBoard client:visible branch={b.id} name={b.shortName} tz={b.timezone} rows={specials} csvUrl={import.meta.env.PUBLIC_SPECIALS_CSV_URL} /></div>}
+          {(specials.length > 0 || (open && import.meta.env.PUBLIC_SPECIALS_CSV_URL)) && <div class="eat-tonight"><TonightBoard client:idle branch={b.id} name={b.shortName} tz={b.timezone} rows={specials} csvUrl={import.meta.env.PUBLIC_SPECIALS_CSV_URL} /></div>}
 
           {menuGroups.length > 0 && (
             <dl id="menu" class="menu-ledger">
@@ -497,7 +497,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
       }
       btn.setAttribute('aria-busy', 'true');
       try {
-        const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        // A hung endpoint left the button busy with no message: give up after 15 s (timeout(): Safari 16+).
+        const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15000) : undefined });
         if (!res.ok) throw new Error(String(res.status));
         say(`You're on the list. We'll email ${email} when Dubai takes bookings.`, 'success', 'status');
         form.reset();
@@ -610,6 +611,8 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
   .order-desc { padding-bottom: var(--space-5); font-family: var(--font-note); font-style: italic; font-size: var(--step-small); line-height: var(--lh-small); color: var(--fp-fg-muted); }
 
   .eat-tonight { margin-top: var(--section-gap); max-width: 40rem; }
+  /* Mounted for the live sheet before it has lines: no gap until the board draws. */
+  .eat-tonight:not(:has(.tonight)) { display: none; }
 
   /* Every menu in a short ledger: one row of menus, one of dietary menus, one about allergies. */
   .menu-ledger { margin: var(--section-gap) 0 0; max-width: 60rem; border-top: var(--border-rule) solid var(--fp-rule-strong); }

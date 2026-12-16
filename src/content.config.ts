@@ -15,7 +15,9 @@ const money = z
 const priceOption = z.object({ label: z.string().min(1), price: money });
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'time must be HH:MM (24h)');
-const day = z.array(z.tuple([time, time])); // [] = closed that day
+// [] = closed that day. Close must be after open: hours.ts and booking.ts don't handle a shift past midnight
+// (17:00–01:00 read as closed at 23:30; 00:00 would book the start of the same day).
+const day = z.array(z.tuple([time, time]).refine(([o, c]) => o < c, 'closing time must be after opening (no shifts past midnight)'));
 const hours = z.object({ mon: day, tue: day, wed: day, thu: day, fri: day, sat: day, sun: day });
 
 const branches = defineCollection({

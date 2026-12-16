@@ -5,6 +5,8 @@
 /covent-garden/reserve-a-table/ /book/?branch=covent-garden 301
 /soho/monetary-voucher /soho/ 301
 /soho/monetary-voucher/ /soho/ 301
+/private-dining /groups/ 308
+/private-dining/ /groups/ 308
 /soho/food-pickup /soho/#at-home 301
 /soho/food-pickup/ /soho/#at-home 301
 /2017/07 / 301

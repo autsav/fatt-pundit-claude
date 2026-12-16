@@ -153,23 +153,36 @@ const no = () => String(++n).padStart(2, '0');
     const daySel = when.querySelector<HTMLSelectElement>('[data-desk-day]')!;
     const timeSel = when.querySelector<HTMLSelectElement>('[data-desk-time]')!;
     const sizeIn = when.querySelector<HTMLSelectElement>('[data-desk-size]')!;
-    const today = local(rows[0].r.tz).ymd;
+    // Recomputed on refresh (below): a tab left open past midnight moves "Today" on.
+    let today = '';
     const longDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-    for (let i = 0; i < 21; i++) {
-      const ymd = addDays(today, i);
-      const short = new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-      daySel.add(new Option(i === 0 ? `Today, ${short}` : i === 1 ? `Tomorrow, ${short}` : short, ymd));
-    }
+    const fillDays = () => {
+      const keep = daySel.value;
+      today = local(rows[0].r.tz).ymd;
+      daySel.replaceChildren();
+      for (let i = 0; i < 21; i++) {
+        const ymd = addDays(today, i);
+        const short = new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+        daySel.add(new Option(i === 0 ? `Today, ${short}` : i === 1 ? `Tomorrow, ${short}` : short, ymd));
+      }
+      if (keep >= today) daySel.value = keep;
+    };
     const size = () => Math.min(9, Math.max(1, Math.round(Number(sizeIn.value)) || 2));
     const fillTimes = () => {
       const keep = timeSel.value;
       const per = rows.map(({ r }) => slots(r.hours, r.tz, daySel.value, r.grid));
       const all = [...new Set(per.flat())].sort((a, b) => a - b);
-      timeSel.replaceChildren(...all.map((m) => new Option(prettyMin(m), hhmm(m))));
-      if (!all.length) timeSel.add(new Option('Closed that day', ''));
-      // Default: a time every open room offers (7pm or later if possible), else the best any room has.
+      // Rebuilt only when the list changes: the minute refresh must not close or re-announce an open select.
+      const sig = all.join(',');
+      if (timeSel.dataset.sig !== sig) {
+        timeSel.dataset.sig = sig;
+        timeSel.replaceChildren(...all.map((m) => new Option(prettyMin(m), hhmm(m))));
+        if (!all.length) timeSel.add(new Option('Closed that day', ''));
+      }
+      // Default: 7pm or later, a time every open room offers if there is one. The rooms' dinner grids differ
+      // (:00/:30 and :15/:45), so "both first" alone picked 12pm on lunch days.
       const both = all.filter((m) => per.every((p) => !p.length || p.includes(m)));
-      const pick = both.find((m) => m >= 19 * 60) ?? both[0] ?? all.find((m) => m >= 19 * 60) ?? all[0];
+      const pick = both.find((m) => m >= 19 * 60) ?? all.find((m) => m >= 19 * 60) ?? both[0] ?? all[0];
       timeSel.value = all.some((m) => hhmm(m) === keep) ? keep : pick !== undefined ? hhmm(pick) : '';
     };
     const paint = () => {
@@ -192,7 +205,8 @@ const no = () => String(++n).padStart(2, '0');
         } else if (!ok) {
           const s = openStatus(r.hours as Hours, r.tz);
           const none = !slots(r.hours, r.tz, day, r.grid).length;
-          fit.textContent = none ? (day === today && !s.open && s.opens ? `Closed today · ${statusLine('', s).replace(/^Opens/, 'opens')}` : `Closed ${when$}`) : 'Outside opening hours';
+          // Open now but past the last online seating: not "Closed" (the badge beside it says open).
+          fit.textContent = !none ? 'Outside opening hours' : s.open ? (day === today ? 'No more online times today' : `Closed ${when$}`) : day === today && s.opens ? `Closed today · ${statusLine('', s).replace(/^Opens/, 'opens')}` : `Closed ${when$}`;
           go.href = r.url; go.target = '_blank';
         } else {
           fit.textContent = `${PROVIDER[r.provider] ?? 'The booking page'} opens with ${n} guest${n === 1 ? '' : 's'}, ${longDay(day)}, ${prettyMin(at!)}.`;
@@ -214,6 +228,11 @@ const no = () => String(++n).padStart(2, '0');
       e.stopPropagation();
       window.dispatchEvent(new CustomEvent('fp:booking-click', { detail: { branch: r.id, size: size() } }));
     });
-    fillTimes(); paint();
+    // Times that have passed drop out, and "Today" follows the clock, while the tab stays open.
+    const refresh = () => { if (local(rows[0].r.tz).ymd !== today) fillDays(); fillTimes(); paint(); };
+    fillDays(); fillTimes(); paint();
+    setInterval(refresh, 60_000);
+    addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
   }
 </script>
