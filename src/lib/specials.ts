@@ -37,13 +37,34 @@ export function parseCsv(text: string): Special[] {
     .filter((r) => r.branch && r.line);
 }
 
-/** Today's date (YYYY-MM-DD) in a branch's own time zone. */
-export const todayIn = (tz: string, d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d);
+/** Today's date (YYYY-MM-DD) in a branch's own time zone (from parts: en-CA's pattern has changed before). */
+export function todayIn(tz: string, d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
 
-/** Lines for one branch on one day: dated rows that cover today, plus undated ones; at most 3. */
+/**
+ * A sheet date as YYYY-MM-DD, or null if it isn't one. A UK-locale Google Sheet publishes date cells
+ * as dd/mm/yyyy even when staff type 2026-12-16, so both are read; anything else is not a date.
+ */
+export function isoDate(s: string): string | null {
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  const [y, mo, d] = m ? [m[1], m[2], m[3]] : (m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/)) ? [m[3], m[2], m[1]] : [];
+  if (!y || !mo || !d) return null;
+  const iso = `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  const t = new Date(`${iso}T12:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.getUTCDate() === Number(d) && t.getUTCMonth() + 1 === Number(mo) ? iso : null;
+}
+
+/** Lines for one branch on one day: dated rows that cover today, plus undated ones; at most 3. A row whose date can't be read is left out. */
 export function pick(rows: Special[], branch: string, today: string) {
   return rows
-    .filter((r) => (r.branch === branch || r.branch === 'all') && (!r.from || r.from <= today) && (!r.to || r.to >= today))
+    .filter((r) => {
+      if (r.branch !== branch && r.branch !== 'all') return false;
+      const from = r.from ? isoDate(r.from) : '';
+      const to = r.to ? isoDate(r.to) : '';
+      return from !== null && to !== null && (!from || from <= today) && (!to || to >= today);
+    })
     .slice(0, 3);
 }
 

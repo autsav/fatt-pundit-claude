@@ -95,3 +95,7 @@
   .cg :is(.cg-rise, .cg-bob, .cg-caret, .cg-spread, .cg-fade, .cg-d1, .cg-d2, .cg-d3, .cg-dolly, .cg-swing-l, .cg-swing-r, .cg-slide, .cg-flap) { opacity: 1; transform: none; clip-path: none; }
   .cg .cg-btn3d:hover { transform: none; }
 }
+
+/* ---------- Footer "Pause motion" (WCAG 2.2.2): the loops that never end stop where they are. */
+html[data-motion='paused'] .cg :is(.cg-bob, .cg-caret, .cg-pulse),
+html[data-motion='paused'] :is(.branch-covent-garden, .branch-soho) > .fp-next .fp-btn--primary { animation-play-state: paused; }

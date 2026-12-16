@@ -77,3 +77,9 @@
   .sh-tile img { transition: none; }
   .sh-tile:hover img { transform: none; }
 }
+
+/* Footer "Pause motion" (WCAG 2.2.2): the loops stop where they are; the caret finishes typing, then stops blinking. */
+html[data-motion='paused'] :is(.sh-rain, .sh-track),
+html[data-motion='paused'] .sh-shine::after,
+html[data-motion='paused'] .branch-soho > .fp-next .fp-btn--primary::after { animation-play-state: paused; }
+html[data-motion='paused'] .sh-type::after { animation-play-state: running, paused; }

@@ -25,7 +25,8 @@ const launched = import.meta.env.PUBLIC_LAUNCH === 'true';
 const hide = noindex || !launched;
 const site = Astro.site ?? new URL('https://www.fattpundit.co.uk');
 const canonical = canonicalProp ?? new URL(Astro.url.pathname, site).href;
-const ogImage = new URL(`/og/${og}.png`, site).href;
+// From the page's own host when it names one (fattpundit.ae): www.fattpundit.co.uk/og/ is the old site until cutover.
+const ogImage = new URL(`/og/${og}.png`, canonicalProp ?? site).href;
 const icon = await getImage({ src: stamp, width: 64, format: 'png' });
 const touchIcon = await getImage({ src: stamp, width: 180, format: 'png' });
 ---

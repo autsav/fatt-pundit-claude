@@ -163,6 +163,8 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
   let lastOpener: HTMLElement | null = null;
   for (const d of Object.values(sheets)) d?.addEventListener('close', () => { unlockScroll(); lastOpener?.focus({ preventScroll: true }); lastOpener = null; });
   const pop = document.querySelector<HTMLDetailsElement>('[data-menus-pop]');
+  // Capture phase: the openers are #footer-menus / #site-index links, and the smooth-scroll anchor handler
+  // (registered first) would otherwise jump the page to the footer and push a history entry before the sheet opens.
   document.addEventListener('click', (e) => {
     const t = e.target as Element;
     const opener = t.closest<HTMLElement>('[data-index-open], [data-menus-open]');
@@ -189,7 +191,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
       field.scrollIntoView({ block: 'center' });
       field.focus({ preventScroll: true });
     }
-  });
+  }, true);
   // Room pages: the header's Book and the dock wait until the hero (which has its own Book) is gone.
   // The swap happens when the hero's own Book passes under the header's bottom edge.
   const heroSection = document.querySelector('section[data-room-hero]');

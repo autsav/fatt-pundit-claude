@@ -134,6 +134,8 @@ const { src, off, lit, litSet, label, lamps, ratio, place } = Astro.props;
   /* The lamps warm up: two long beats, the one slow fade on the site (light, not an object). */
   .lit { opacity: 0; transition: opacity calc(var(--dur-story-long) * 2) var(--curve-in-out); }
   [data-still] .lit { opacity: 1; }
+  /* No JavaScript (or the script never ran): the lit photo, not an empty frame. */
+  :global(html:not(.js)) .lit { opacity: 1; transition: none; }
   /* Evening: a deep blue-ink multiply that grows with scroll, darker at the edges. */
   .dusk { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: calc(var(--dusk) * 0.55);
     background: radial-gradient(120% 90% at 40% 30%, var(--color-slate), color-mix(in srgb, var(--color-slate-deep) 55%, var(--color-ink)) 70%, var(--color-ink)); }

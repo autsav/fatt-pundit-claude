@@ -42,7 +42,11 @@ for (const room of Object.keys(RULES) as (keyof typeof RULES)[]) {
         if (await dlg.locator('[data-book-where]').isVisible()) await dlg.locator('.book-chip', { hasText: room }).click();
         await dlg.locator('[data-book-size]').fill(String(size));
         await dlg.locator('[data-book-size]').dispatchEvent('change');
-        await dlg.locator('.book-day').nth(day === 'today' ? 0 : 3).click();
+        // Future: the first Tuesday–Saturday from day 2 on (Soho closes Sundays, Covent Garden Mondays), so the
+        // test always has times to check; a fixed +3 days fell on a closed day on Thursdays and Fridays.
+        const labels = await dlg.locator('.book-day').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+        const idx = day === 'today' ? 0 : labels.findIndex((l, i) => i >= 2 && /^(Tuesday|Wednesday|Thursday|Friday|Saturday)/.test(l));
+        await dlg.locator('.book-day').nth(idx).click();
         const deposit = dlg.locator('[data-book-deposit]');
         if (size >= 4) await expect(deposit).toBeVisible(); else await expect(deposit).toBeHidden();
         const tooMany = size > RULES[room].online;
@@ -50,7 +54,13 @@ for (const room of Object.keys(RULES) as (keyof typeof RULES)[]) {
         await expect(dlg.locator('[data-book-go]')).toBeVisible({ visible: !tooMany });
         if (size >= 8) await expect(dlg.locator('[data-book-group-text]')).toContainText('set menu');
         const times = dlg.locator('.book-time');
-        if (tooMany || !(await times.count())) return; // today can be over: the closed note shows instead
+        if (tooMany) return;
+        if (!(await times.count())) {
+          // Only today may be over (or closed), and then the drawer must say so.
+          expect(day).toBe('today');
+          await expect(dlg.locator('[data-book-closed]')).toBeVisible();
+          return;
+        }
         await times.first().click();
         await dlg.locator('[data-book-go]').click();
         const url = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened.at(-1) ?? '');

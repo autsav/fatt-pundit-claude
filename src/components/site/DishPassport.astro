@@ -120,7 +120,8 @@ const { branch, name } = Astro.props;
     btnOpen.addEventListener('click', () => { done.textContent = ''; dlg.showModal(); lockScroll(); });
     root.querySelector('[data-pp-close]')!.addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', () => { window.clearTimeout(undoTimer); unlockScroll(); render(); btnOpen.focus(); });
+    // After Clear the passport hides itself: focus the header's Menu instead of losing it to <body>.
+    dlg.addEventListener('close', () => { window.clearTimeout(undoTimer); unlockScroll(); render(); (btnOpen.getClientRects().length ? btnOpen : document.querySelector<HTMLElement>('[data-index-open]'))?.focus(); });
     // Clear can be undone for a few seconds.
     let undoTimer = 0;
     const endUndo = () => { window.clearTimeout(undoTimer); done.textContent = ''; };

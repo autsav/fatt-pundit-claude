@@ -12,7 +12,7 @@ import { getBranches } from '../lib/site-data';
 const dubai = (await getBranches()).find((b) => b.id === 'dubai');
 const where = dubai ? `${dubai.address.street}, ${dubai.address.city}` : 'Dubai';
 ---
-<Base title="Fatt Pundit Dubai · Under construction" description="Our Dubai site is being built. Fatt Pundit opens soon in Dubai." noindex>
+<Base title="Fatt Pundit Dubai · Under construction" description="Our Dubai site is being built. Fatt Pundit opens soon in Dubai." noindex canonical="https://fattpundit.ae/">
   <main id="content" class="uc">
     <Image src={map} alt="" class="uc-map" widths={[700, 1295]} sizes="100vw" loading="eager" />
     <div class="uc-glow" aria-hidden="true"></div>
