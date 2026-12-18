@@ -1,0 +1,137 @@
+---
+/**
+ * Dubai arrival: a small card of the dusk film grows to full screen as you scroll while "Next stop / Dubai"
+ * slide apart, then the name, the local time and the two actions land (tasks/2026-12-18-dubai-scroll-hero-plan.md).
+ * No JS, or reduced motion: the landed state, no scroll track. Scrolling is never captured.
+ */
+import { getImage } from 'astro:assets';
+import bg from '../../../assets/images/dubai-page/bg-dunes.jpg';
+import { listCta } from '../../../lib/waitlist';
+
+interface Props { name: string; street: string; tz: string }
+const { name, street, tz } = Astro.props;
+const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 72 });
+const cta = listCta({ id: 'dubai', shortName: name });
+---
+<section class="dxb-hero" data-dxb-hero aria-labelledby="dxb-title">
+  <div class="stage">
+    <img class="bg" src={bgImg.src} alt="" width={bgImg.attributes.width} height={bgImg.attributes.height} />
+    <div class="card">
+      <video class="film" muted loop playsinline preload="metadata" poster="/video/dubai/poster-16x9.jpg" data-dxb-film aria-label="Dusk over the dunes, the Dubai skyline rising beyond them">
+        <source media="(max-width: 699px)" src="/video/dubai/hero-9x16.webm" type="video/webm" />
+        <source media="(max-width: 699px)" src="/video/dubai/hero-9x16.mp4" type="video/mp4" />
+        <source src="/video/dubai/hero-16x9.webm" type="video/webm" />
+        <source src="/video/dubai/hero-16x9.mp4" type="video/mp4" />
+      </video>
+      <div class="shade" aria-hidden="true"></div>
+    </div>
+    <div class="split" aria-hidden="true"><span class="l">Next stop</span><span class="r">{name}</span></div>
+    <div class="labels" aria-hidden="true"><span>The Hangout · MoE</span><span>Scroll to land ↓</span></div>
+    <div class="landed">
+      <div class="wrap landed-in">
+        <p class="eyebrow">{street}</p>
+        <h1 id="dxb-title" class="name"><span class="sr-only">Fatt Pundit </span>{name}</h1>
+        <div class="row">
+          <div class="lines">
+            <p class="note">Next stop: {name}.</p>
+            <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong> · </span>Opening soon</p>
+          </div>
+          <div class="actions">
+            <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.short}<span class="sr-only">{cta.sr}</span></a>
+            <a class="btn-line" href="#find-us">Find us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script is:inline>
+  // Scroll mode before first paint (no jump); the module script below keeps it in step with the setting.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('[data-dxb-hero]').classList.add('is-scrolly');
+</script>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-dxb-hero]');
+  const film = document.querySelector<HTMLVideoElement>('[data-dxb-film]');
+  const clock = document.querySelector<HTMLElement>('[data-dxb-clock]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (clock) {
+    clock.closest<HTMLElement>('[data-dxb-when]')!.hidden = false;
+    const tick = () => { clock.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: clock.dataset.tz, hour: '2-digit', minute: '2-digit' }).format(new Date()); };
+    tick();
+    setInterval(tick, 20_000);
+  }
+  if (hero) {
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      if (!hero.classList.contains('is-scrolly')) return;
+      const p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight)));
+      hero.style.setProperty('--p', p.toFixed(4));
+      hero.style.setProperty('--e', (p * p * (3 - 2 * p)).toFixed(4));
+      hero.classList.toggle('is-landed', p > 0.9);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    const mode = () => {
+      hero.classList.toggle('is-scrolly', !still.matches);
+      if (still.matches) { hero.style.removeProperty('--p'); hero.style.removeProperty('--e'); film?.pause(); }
+      else { if (onScreen) film?.play().catch(() => {}); measure(); }
+    };
+    let onScreen = true;
+    new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (!film || still.matches) return;
+      if (onScreen) film.play().catch(() => {}); else film.pause();
+    }).observe(hero);
+    still.addEventListener('change', mode);
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    mode();
+  }
+</script>
+
+<style>
+  /* Landed state is the default (no JS, reduced motion): --p and --e = 1. */
+  .dxb-hero { --p: 1; --e: 1; --w0: 240px; --h0: 320px; position: relative; background: var(--color-night); color: var(--color-paper); }
+  .stage { position: relative; height: max(640px, 92svh); overflow: hidden; }
+  .is-scrolly { height: 260svh; }
+  .is-scrolly .stage { position: sticky; top: 0; height: 100svh; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; opacity: calc(1 - var(--e) * 0.9); }
+  .card {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; background: var(--color-night);
+    width: calc(var(--w0) + (100% - var(--w0)) * var(--e)); height: calc(var(--h0) + (100% - var(--h0)) * var(--e));
+    border-radius: calc((1 - var(--e)) * 18px); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.85);
+  }
+  .film { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(13 11 9 / 0.1) 0%, rgb(13 11 9 / 0) 40%, rgb(13 11 9 / 0.85) 100%); opacity: var(--landed); }
+  .split {
+    position: absolute; inset: 50% 0 auto; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
+    pointer-events: none; mix-blend-mode: difference; color: var(--color-paper); white-space: nowrap;
+    font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; line-height: 0.9; font-size: clamp(44px, 7.5vw, 116px);
+    opacity: calc(1 - clamp(0, (var(--p) - 0.5) / 0.3, 1));
+  }
+  .split .l { transform: translateX(calc(var(--e) * -60vw)); }
+  .split .r { transform: translateX(calc(var(--e) * 60vw)); }
+  .labels {
+    position: absolute; left: 0; right: 0; top: calc(50% + (var(--h0) + (100% - var(--h0)) * var(--e)) / 2 + 22px); display: flex; justify-content: center;
+    gap: calc(24px + var(--e) * 40vw); padding: 0 16px; white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--color-gold);
+    opacity: calc(1 - clamp(0, var(--p) / 0.35, 1));
+  }
+  .landed { --landed: clamp(0, (var(--p) - 0.8) / 0.2, 1); position: absolute; inset: auto 0 0; padding-bottom: clamp(40px, 7vh, 72px); opacity: var(--landed); transform: translateY(calc((1 - var(--landed)) * 24px)); pointer-events: none; }
+  .stage { --landed: clamp(0, (var(--p) - 0.8) / 0.2, 1); }
+  .dxb-hero:not(.is-scrolly) .landed, .is-landed .landed { pointer-events: auto; }
+  .is-scrolly:not(.is-landed) .actions { visibility: hidden; }
+  .landed-in { display: flex; flex-direction: column; gap: 18px; }
+  .eyebrow { margin: 0; font-size: clamp(11px, 1.1vw, 14px); font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--color-gold); }
+  .name { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(84px, 17vw, 260px); line-height: 0.8; letter-spacing: 0.03em; color: var(--color-paper); text-shadow: 0.03em 0.03em 0 var(--color-tiger-deep); }
+  .row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .lines { display: flex; flex-direction: column; gap: 10px; }
+  .note { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.3; }
+  .clock { margin: 0; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .clock strong { color: var(--color-gold); }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn-line { min-height: 48px; display: inline-flex; align-items: center; padding: 0 24px; border: 2px solid var(--color-gold); color: var(--color-paper); font-weight: 700; text-decoration: none; }
+  .btn-line:hover, .btn-line:focus-visible { background: var(--color-gold); color: var(--color-night); }
+  .labels span:first-child { display: none; }
+  @media (min-width: 700px) { .dxb-hero { --w0: 300px; --h0: 400px; } .labels span:first-child { display: inline; } }
+</style>

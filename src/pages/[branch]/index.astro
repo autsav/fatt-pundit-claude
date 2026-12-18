@@ -43,7 +43,8 @@ import sohoArt from '../../assets/images/rooms/art-soho.jpg';
 
 export const getStaticPaths = (async () => {
   const branches = await getBranches();
-  return branches.map((b) => ({ params: { branch: b.id }, props: { b, branches } }));
+  // Dubai has its own page (src/pages/dubai/index.astro).
+  return branches.filter((b) => b.id !== 'dubai').map((b) => ({ params: { branch: b.id }, props: { b, branches } }));
 }) satisfies GetStaticPaths;
 
 interface Props {
