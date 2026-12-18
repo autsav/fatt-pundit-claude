@@ -260,6 +260,13 @@ const ld = {
   /* The printed menu: paper, an ink edge and a hard shadow. Phones: edge to edge. */
   .menu-list { --pad: clamp(20px, 4vw, 48px); min-width: 0; overflow: clip; }
   .menu-listwrap { position: relative; min-width: 0; }
+  /* Pick 5: the sheet sits tilted back and tips flat as it scrolls in. CSS only; no support or reduced motion = flat. */
+  @keyframes menu-tilt { from { transform: perspective(1000px) rotateX(-20deg) scale(.92); } to { transform: perspective(1000px) rotateX(0) scale(1); } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .menu-list { transform-origin: 50% 0; animation: menu-tilt linear backwards; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    }
+  }
   .menu-sheet { padding: var(--pad); }
   .menu-listwrap :global(.menu-chilli) { display: none !important; top: -56px; right: clamp(0px, 2vw, 24px); width: 100px; height: auto; rotate: 18deg; }
   @media (min-width: 1024px) { .menu-listwrap :global(.menu-chilli) { display: block !important; } }
@@ -372,7 +379,7 @@ const ld = {
   @media print {
     :global(.bar), :global(.preview-flag), :global(footer.foot), :global(.skip), :global(.crumbs), .menu-tools, .menu-empty, :global([data-dock]), .menu-chips, .menu-banner, .menu-ask, .menu-passport-tip, .mi-head :global(.pp-stamp) { display: none !important; }
     :global(.info) { padding: 0 !important; background: none !important; }
-    .menu-list { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+    .menu-list { animation: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; background: none !important; }
     .menu-sheet { padding: 0 !important; }
     .menu-listwrap :global(.menu-chilli) { display: none !important; }
     .menu-block + .menu-block { break-before: page; }

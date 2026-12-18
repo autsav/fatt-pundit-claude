@@ -8,7 +8,8 @@
 import { Image, getImage } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import ParallaxScene from '../ParallaxScene.astro';
-import type { Branch } from '@/lib/site-data';
+import DishDeck from '../DishDeck.astro';
+import { dish, type Branch } from '@/lib/site-data';
 import frameArt from '@/assets/images/brand/frame.png';
 import peaksHigh from '@/assets/images/brand/mountains-b.png';
 import peaksLow from '@/assets/images/brand/mountains-c.png';
@@ -38,6 +39,11 @@ const frame = await getImage({ src: frameArt, width: 720, format: 'webp' });
 const carte = (await getEntry('menus', 'a-la-carte'))?.data;
 const sweet = carte?.sections.findIndex((s) => s.title === 'Desserts') ?? -1;
 if (sweet < 0) throw new Error('Cuisine: no "Desserts" section in the a-la-carte menu (src/data/menus.json)');
+
+const deck = await Promise.all(([['momo-kid-goat', momoKidGoat], ['crackling-spinach', spinach], ['popcorn-cauliflower', cauliflower], ['crunchy-pepper-crab', crab], ['vegetable-hakka-noodles', noodles], ['bombay-chilly-prawns', prawns]] as const).map(async ([id, image]) => {
+  const d = await dish(id);
+  return { name: d.name, image }; // no prices on the home page (home3d-page test)
+}));
 
 // First photo is the still. More client photos: append.
 const words = [
@@ -69,6 +75,7 @@ const words = [
         </li>
       ))}
     </ol>
+    <DishDeck dishes={deck} />
   </div>
 </ParallaxScene>
 

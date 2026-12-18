@@ -20,6 +20,8 @@ import tigersArt from '@/assets/images/brand/token-tigers.png';
 /** `poster`: the video's poster URL (index.astro builds it, so the page can preload it in <head>). */
 interface Props { rooms: Branch[]; dubai: Branch; poster: string }
 const { rooms, dubai, poster } = Astro.props;
+const cookWords = [...rooms, dubai].map((b) => b.shortName);
+const cookSentence = `Hakka from Kolkata, cooked in ${cookWords.slice(0, -1).join(', ')} and ${cookWords[cookWords.length - 1]}`;
 const dishIds = heroVideo.clips.flatMap((c) => ('dishId' in c && c.dishId ? [c.dishId] : []));
 const names = new Map(await Promise.all(dishIds.map(async (id) => [id, (await dish(id)).name] as const)));
 const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
@@ -36,7 +38,11 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
       <div class="hero-title">
         <Image class="hero-tigers" src={tigersArt} alt="" widths={[200, 400]} sizes="(min-width: 720px) 200px, 150px" loading="eager" decoding="async" fetchpriority="low" />
         <span class="hero-rule" aria-hidden="true"></span>
-        <h1 id="hero-title" class="band-mark"><Namemark label="Fatt Pundit" /></h1>
+        <h1 id="hero-title" class="band-mark"><span class="cut"><span class="cut-in"><Namemark label="Fatt Pundit" /></span></span></h1>
+        <p class="hero-cook">
+          <span class="sr-only">{cookSentence}</span>
+          <span aria-hidden="true">Hakka from Kolkata, cooked in <span class="cook-words" data-cook-words>{cookWords.map((w, i) => <span class="cook-w" data-on={i === 0 ? '' : undefined}>{w}</span>)}</span></span>
+        </p>
         <p class="band-what">{heroLine(rooms)}</p>
         <p class="hero-acts">
           <a class="fp-btn fp-btn--primary" href="/book/" data-book="">Book a table</a>
@@ -120,6 +126,21 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
     v.querySelector('source:last-of-type')?.addEventListener('error', () => { btn.hidden = true; });
     label();
   }
+  // Rotating room name in the hero line: one at a time, ~2.5s, paused while the tab is hidden; none under reduced motion.
+  const cook = [...document.querySelectorAll<HTMLElement>('[data-cook-words] .cook-w')];
+  if (cook.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let i = 0;
+    // The cell hugs the shown word (no gap after "cooked in" when the short names are up).
+    const box = cook[0].parentElement!;
+    const fit = () => { box.style.width = `${cook[i].offsetWidth}px`; };
+    fit();
+    let t = 0;
+    // "Pause motion" (footer toggle) holds the word where it is (WCAG 2.2.2).
+    const step = () => { if (document.documentElement.dataset.motion === 'paused') return; cook[i].removeAttribute('data-on'); cook[i].setAttribute('data-out', ''); const o = cook[i]; setTimeout(() => o.removeAttribute('data-out'), 600); i = (i + 1) % cook.length; cook[i].setAttribute('data-on', ''); fit(); };
+    const run = () => { if (!t && !document.hidden) t = window.setInterval(step, 2500); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInterval(t); t = 0; } else run(); });
+    run();
+  }
   // The band's names wrap when they don't fit (width, a scrollbar, a longer open-now line): the one that starts a
   // new line drops its dot. Re-checked whenever the list's size changes.
   const rooms = document.querySelector<HTMLElement>('.band-rooms');
@@ -174,6 +195,22 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
   .band-mark { margin: 0; line-height: 0; color: var(--color-paper-light); filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.55)); }
   .band-mark :global(.namemark) { width: min(90vw, 46rem); height: auto; }
   .band-mark :global(.namemark svg) { width: 100%; height: auto; }
+  /* Cut reveal: the namemark slides up from behind a clip on load (JS pages only; reduced motion shows it still). */
+  .cut { display: block; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .cut-in { display: block; animation: cut-up 0.8s var(--curve-out, cubic-bezier(0.2, 0.7, 0.2, 1)) both; }
+  }
+  @keyframes cut-up { from { transform: translateY(100%); } to { transform: none; } }
+  /* Rotating word: stacked in one cell (widest sets the width), the active one in view, others below the clip. */
+  .hero-cook { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.35; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
+  .cook-words { display: inline-grid; justify-items: start; white-space: nowrap; transition: width 0.5s var(--curve-out, ease-out); vertical-align: bottom; overflow: hidden; color: var(--color-gold); font-style: normal; font-weight: 700; }
+  .cook-w { grid-area: 1 / 1; visibility: hidden; }
+  .cook-w[data-on] { visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .cook-w { visibility: visible; transform: translateY(110%); }
+    :global(html.js) .cook-w[data-on] { transform: none; transition: transform 0.5s var(--curve-out, ease-out); }
+    :global(html.js) .cook-w[data-out] { transform: translateY(-110%); transition: transform 0.5s var(--curve-out, ease-out); }
+  }
   .band-what { margin: 0; max-width: 44rem; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.35; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
   .hero-acts { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
   .hero-ghost { --btn-bg: transparent; --btn-fg: var(--color-paper-light); --btn-border: var(--color-paper-light); --btn-hover-bg: var(--color-paper-light); --btn-hover-fg: var(--color-ink); }

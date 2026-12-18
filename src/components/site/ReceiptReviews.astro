@@ -1,0 +1,45 @@
+---
+// Guest reviews as printed kitchen tickets. Renders nothing until src/data/reviews.json has approved reviews
+// (client input: docs/CLIENT-INPUTS.md #65). Never add placeholder quotes.
+import reviewsJson from '../../data/reviews.json';
+
+type Review = { quote: string; name: string; source: string; date: string; branch?: string; dish?: string };
+const ok = (v: unknown) => typeof v === 'string' && v.trim() !== '';
+const reviews = (reviewsJson as Review[]).filter((r) => ok(r?.quote) && ok(r.name) && ok(r.source) && ok(r.date) && !isNaN(Date.parse(r.date)));
+const when = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+{reviews.length > 0 && (
+  <section class="rr" aria-labelledby="rr-h">
+    <h2 id="rr-h" class="fp-h2">From the ticket rail</h2>
+    <div class="rr-grid">
+      {reviews.map((r) => (
+        <div class="rr-slot">
+          <figure class="rr-ticket">
+            <p class="rr-head">FATT PUNDIT{r.branch ? ` · ${r.branch.toUpperCase()}` : ''}</p>
+            {r.dish && <p class="rr-dish">{r.dish}</p>}
+            <blockquote class="rr-quote">{r.quote}</blockquote>
+            <figcaption class="rr-by">— {r.name}, {r.source}, <time datetime={r.date}>{when(r.date)}</time></figcaption>
+          </figure>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .rr { padding: var(--space-8, 5rem) clamp(1.25rem, 5vw, 5rem); background: var(--color-paper); color: var(--color-ink); display: grid; gap: var(--space-6, 2rem); max-width: 80rem; margin-inline: auto; }
+  .rr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: var(--space-6, 2rem); align-items: start; }
+  .rr-slot { overflow: hidden; padding-bottom: 1px; }
+  .rr-ticket { --tooth: 14px; margin: 0; padding: calc(var(--tooth) + 1.25rem) 1.5rem calc(var(--tooth) + 1.5rem); background: var(--color-paper-light); font-family: ui-monospace, 'Courier New', monospace; font-size: 0.95rem; line-height: 1.5;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--tooth) * 2) 51% repeat-x;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--tooth) * 2) 51% repeat-x; }
+  .rr-head { margin: 0 0 0.75rem; text-align: center; font-weight: 700; letter-spacing: 0.18em; font-size: 0.8rem; }
+  .rr-dish { margin: 0; padding: 0.5rem 0; border-block: 1px dashed currentColor; letter-spacing: 0.06em; }
+  .rr-quote { margin: 1rem 0 0; font-family: var(--font-note); font-style: italic; font-size: 1.15rem; line-height: 1.45; color: var(--color-tiger-deep, var(--color-tiger)); }
+  .rr-by { margin: 1rem 0 0; padding-top: 0.75rem; border-top: 1px dashed currentColor; font-size: 0.8rem; letter-spacing: 0.06em; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rr-ticket { animation: rr-print linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    }
+  }
+  @keyframes rr-print { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+</style>

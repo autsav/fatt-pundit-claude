@@ -1,0 +1,35 @@
+---
+// Headline that fills from faint to solid ink word by word as it scrolls through the viewport, then a tiger-orange
+// marker swipes under `mark`. CSS scroll-driven only (@supports + no reduced motion); otherwise plain solid text.
+// The visible words are aria-hidden; one sr-only copy keeps the headline a single readable string.
+interface Props { text: string; mark?: string; as?: 'h1' | 'h2' | 'h3'; class?: string; id?: string }
+const { text, mark, as: Tag = 'h2', class: cls, id } = Astro.props;
+const at = mark ? text.indexOf(mark) : -1;
+const parts = at < 0 ? [{ t: text, m: false }] : [
+  { t: text.slice(0, at), m: false }, { t: mark!, m: true }, { t: text.slice(at + mark!.length), m: false },
+].filter((p) => p.t);
+let n = 0;
+const total = text.split(/\s+/).filter(Boolean).length;
+const parted = parts.map((p) => ({ m: p.m, words: p.t.split(/(\s+)/).filter(Boolean).map((w) => (/^\s+$/.test(w) ? { w } : { w, i: n++ })) }));
+---
+<Tag class:list={['fill-h', cls]} id={id}>
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true">
+    {parted.map((p) => {
+      const words = p.words.map((x) => (x.i === undefined ? x.w : <span class="fw" style={`--a:${5 + (x.i / total) * 30}%;--b:${15 + (x.i / total) * 30}%`}>{x.w}</span>));
+      return p.m ? <span class="fm">{words}</span> : words;
+    })}
+  </span>
+</Tag>
+<style>
+  .fill-h { text-wrap: balance; }
+  .fm { background: linear-gradient(var(--color-tiger), var(--color-tiger)) 0 88% / 100% 0.42em no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .fw { animation: fh-fill linear both; animation-timeline: view(); animation-range: cover var(--a) cover var(--b); }
+      .fm { background-size: 0 0.42em; animation: fh-swipe linear both; animation-timeline: view(); animation-range: cover 38% cover 50%; }
+    }
+  }
+  @keyframes fh-fill { from { opacity: 0.18; } to { opacity: 1; } }
+  @keyframes fh-swipe { to { background-size: 100% 0.42em; } }
+</style>

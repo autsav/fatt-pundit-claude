@@ -153,18 +153,6 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
   };
   footStatus();
   setInterval(footStatus, 60_000);
-
-  // Wordmark: slides out of its slot in till steps once on screen. No JS / calm / paused: already in place (CSS).
-  const mark = document.querySelector<HTMLElement>('[data-foot-mark]');
-  if (mark && !matchMedia('(prefers-reduced-motion: reduce)').matches && html.dataset.motion !== 'paused') {
-    mark.classList.add('is-armed');
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      mark.classList.add('is-in');
-    }, { threshold: 0.4 });
-    io.observe(mark);
-  }
 </script>
 <style>
   /* A premium, minimal footer (owner brief, 25 Nov 2026): the restaurants' facts first, set in type with room to
@@ -252,20 +240,20 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
   .social svg .x { fill: currentColor; stroke: none; }
   @media (max-width: 640px) { .foot-index ul { gap: 0 18px; } .foot-index a { font-size: 14px; } .social { margin-inline-start: -10px; } }
 
-  /* 3 · Wordmark: a ticket rising out of its slot, ending whole (the namemark is never cropped, guidelines p.16).
-     Default (no JS, calm, paused) is the end state. */
+  /* 3 · Wordmark: the approved namemark (Namemark.astro, never typed) rises from behind the clip as the footer
+     scrolls into view (CSS scroll-driven, no JS). Default (unsupported, calm, paused) is the end state. */
   .mark { overflow: clip; border-top: 1px solid rgb(203 160 82 / 0.3); padding-top: clamp(20px, 3vw, 40px); }
-  /* The approved namemark (Namemark.astro), not typed: 10em wide at 0.7em tall, so 8vw keeps it inside the screen. */
   .mark-word { display: block; width: fit-content; margin-inline: auto; padding-bottom: 0.12em; font-size: clamp(1.75rem, 8vw, 7.5rem); line-height: 0; }
   .mark-word :global(svg) { fill: url(#nm-foil); }
   .foot .mark-word, .foot .mark-word:hover { text-decoration: none; }
   .mark-strip { position: relative; z-index: 1; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-sand); background: var(--color-ink); }
-  .mark.is-armed .mark-word { translate: 0 40%; }
-  .mark.is-armed .mark-strip { opacity: 0; }
-  .mark.is-armed.is-in .mark-word { translate: 0 0; transition: translate var(--dur-story-long, 900ms) steps(10, end); }
-  .mark.is-armed.is-in .mark-strip { opacity: 1; transition: opacity var(--dur-panel) var(--curve-out) var(--dur-story-long, 900ms); }
-  :global(html[data-motion='paused']) .mark.is-armed .mark-word { translate: 0 0; transition: none; }
-  :global(html[data-motion='paused']) .mark.is-armed .mark-strip { opacity: 1; transition: none; }
+  @keyframes mark-rise { from { translate: 0 100%; opacity: 0; } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mark-word { animation: mark-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+      :global(html[data-motion='paused']) .mark-word { animation: none; }
+    }
+  }
 
   /* 4 · Legal */
   .legal { background: #1f1c19; color: rgb(218 199 181 / 0.75); font-size: var(--step-fine); line-height: 1.5; }

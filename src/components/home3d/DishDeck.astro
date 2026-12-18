@@ -1,0 +1,80 @@
+---
+/**
+ * Photo deck: dish photos stacked like plates. "Next plate" deals the top one off and slips it to the back.
+ * No JS: the stack shows, the button is hidden, and an sr-only list names every dish. Reduced motion: instant swap.
+ */
+import { Image } from 'astro:assets';
+interface Props { dishes: { name: string; price?: string | null; image: ImageMetadata }[] }
+const { dishes } = Astro.props;
+---
+<div class="deck" data-deck>
+  <div class="stack">
+    {dishes.map((d, i) => (
+      <figure class="card" data-k={i} style={`--k:${i}`} aria-hidden="true">
+        <Image src={d.image} alt="" widths={[330, 660]} sizes="330px" quality={60} format="webp" loading="lazy" decoding="async" />
+        <figcaption><span>{d.name}</span>{d.price && <span class="price">{d.price}</span>}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <button type="button" class="fp-btn" data-next hidden>Next plate →</button>
+  <p class="sr-only" aria-live="polite" data-live></p>
+  <ul class="sr-only">{dishes.map((d) => <li>{d.name}{d.price && ` · ${d.price}`}</li>)}</ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-deck]').forEach((deck) => {
+    const cards = [...deck.querySelectorAll<HTMLElement>('.card')];
+    const live = deck.querySelector<HTMLElement>('[data-live]')!;
+    const btn = deck.querySelector<HTMLButtonElement>('[data-next]')!;
+    const n = cards.length;
+    let top = 0;
+    let busy = false;
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
+    const paint = () => {
+      cards.forEach((c, i) => {
+        const k = (i - top + n) % n;
+        c.dataset.k = String(k);
+        c.style.setProperty('--k', String(k));
+        c.classList.remove('deal');
+      });
+      live.textContent = cards[top].querySelector('figcaption span')!.textContent;
+    };
+    const go = (dir: 1 | -1) => {
+      if (busy || n < 2) return;
+      if (dir < 0 || reduced()) { top = (top + dir + n) % n; return paint(); }
+      busy = true;
+      cards[top].classList.add('deal');
+      setTimeout(() => { top = (top + 1) % n; paint(); busy = false; }, 400);
+    };
+    btn.addEventListener('click', () => go(1));
+    btn.addEventListener('keydown', (e) => {
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (dir) { e.preventDefault(); go(dir); }
+    });
+    btn.hidden = false;
+    paint();
+    live.textContent = ''; // no announcement on load
+  });
+</script>
+
+<style>
+  .deck { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); margin-top: var(--space-8); }
+  .stack { position: relative; width: min(330px, 78vw); aspect-ratio: 330 / 420; margin-bottom: var(--space-4); }
+  .card {
+    --r: -4deg; position: absolute; inset: 0; margin: 0; padding: 12px 12px 54px; box-sizing: border-box; background: var(--color-paper-light);
+    box-shadow: 0 18px 30px -16px color-mix(in srgb, var(--color-ink) 55%, transparent);
+    z-index: calc(10 - var(--k)); transform: translate(calc(var(--k) * 14px), calc(var(--k) * 8px)) rotate(var(--r));
+    transition: transform 400ms var(--curve-out), opacity 400ms var(--curve-out);
+  }
+  .card[data-k='1'] { --r: 3deg; }
+  .card[data-k='2'] { --r: -2deg; }
+  .card[data-k='3'] { --r: 5deg; }
+  .card[data-k='4'] { --r: -3deg; }
+  .card[data-k='5'] { --r: 2deg; }
+  .card.deal { transform: translate(120%, -12%) rotate(24deg); opacity: 0; }
+  .card :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figcaption { position: absolute; inset-inline: 14px; bottom: 14px; display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 0.95rem; color: var(--color-ink); text-align: left; }
+  .price { color: var(--color-tiger); }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+  :global(html[data-motion='paused']) .card { transition: none; }
+</style>
