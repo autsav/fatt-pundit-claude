@@ -8,6 +8,7 @@
  */
 import { listCta } from '../lib/waitlist';
 import InfoPage from '../layouts/InfoPage.astro';
+import ReceiptReviews from '../components/site/ReceiptReviews.astro';
 import Cutout from '../components/gallery/Cutout.astro';
 import { dishPhoto } from '../lib/dish-photos';
 import { BOOKING_NAMES, fullAddress, getBranches, groupRules, prettyPhone } from '../lib/site-data';
@@ -75,6 +76,7 @@ const no = () => String(++n).padStart(2, '0');
     )}
   </ol>
   <p class="fp-small desk-foot">Booking terms, deposits and lateness: <a class="fp-link" href="/booking-terms/">booking terms</a>.</p>
+  <ReceiptReviews />
 </InfoPage>
 
 <style>

@@ -22,6 +22,7 @@ Priority: **L** = blocks launch · **H** = needed for a Phase 4 slice · **M** =
 | 40 | Confirm online party limits: Soho online up to 7 (8+ set menu, inferred), Covent Garden online up to 4 and call for 5–7 (from its old note) | `branches.json` `groups`; drawer, Index, booking desk | H |
 | 42 | Dish names "Kolkata chilli duck" and "Kolkata chilly chicken": keep (menu names) or change to Calcutta? | Menus, plate wall | M |
 | 43 | The guidelines map art (menu back page) may carry its own printed labels ("Kalkata"): fine as artwork, or supply a version reading Calcutta? | Menu book back page, voyage | N |
+| 65 | 3–6 approved guest reviews for the ticket-rail section: quote, name or initial, source (e.g. Google, OpenTable), date, branch (optional: dish). Section stays hidden until `src/data/reviews.json` has entries | Home (before Book), `/book/` (`ReceiptReviews.astro`) | M |
 
 ### Dubai
 | # | Need | Why / where it's used | Pri |

@@ -12,6 +12,7 @@ import StoryComic from '../components/story/StoryComic.astro';
 import StoryOpening from '../components/story/StoryOpening.astro';
 import ChooseTiger from '../components/story/ChooseTiger.astro';
 import TruthNote from '../components/story/TruthNote.astro';
+import FillHeadline from '../components/story/FillHeadline.astro';
 import TastingStrip from '../components/story/TastingStrip.astro';
 import ChapterCanton from '../components/story/scenes/ChapterCanton.astro';
 import ChapterTangra from '../components/story/scenes/ChapterTangra.astro';
@@ -94,7 +95,7 @@ const scenesFor: Partial<Record<string, typeof ChapterCanton>> = {
     <section id="end" class="sec surface-night story-end" aria-labelledby="end-title">
       <div class="wrap narrow stack center">
         <p class="kicker">The end, or rather the start</p>
-        <h2 id="end-title" class="h2">Come and taste the rest</h2>
+        <FillHeadline id="end-title" class="h2" text="Come and taste the rest" mark="taste the rest" />
         <div class="end-actions">
           {open.map((b) => (
             <a class="fp-btn fp-btn--primary" href={b.booking?.url ?? `/${b.id}/`} data-book={b.id}>Book {b.shortName}</a>

@@ -318,12 +318,12 @@ describe('homepage content', () => {
   });
 });
 
-describe('rooms: gallery wall', () => {
+describe('rooms: image accordion', () => {
   const prints = [...scenes.rooms.matchAll(/<article\b[^>]*\bclass="room-print\b[^"]*"[^>]*>/g)].map((m) => outer(scenes.rooms, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))));
   const flat = css.replace(/\[data-astro-cid-\w+\]/g, '');
   const rulesFor = (sel: string) => [...flat.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => m[1].includes(sel));
 
-  it('hangs exactly three prints, soho, covent-garden, dubai, each with a caption holding name, address, status and booking', () => {
+  it('has exactly three panels, soho, covent-garden, dubai, each with a caption holding name, address, status and booking', () => {
     expect(prints).toHaveLength(3);
     expect(prints.map((s) => s.match(/\bid="room-([\w-]+)"/)?.[1])).toEqual(['soho', 'covent-garden', 'dubai']);
     const list = listCta({ id: 'dubai', shortName: 'Dubai' });
@@ -346,18 +346,34 @@ describe('rooms: gallery wall', () => {
     });
   });
 
-  it('nests no link in a link, and frames every storefront illustration whole, with alt text', () => {
+  it('nests no link in a link, and every panel has a cover image with alt text', () => {
     for (const s of prints) for (const a of s.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) expect(a[1]).not.toMatch(/<a\b/);
     for (const s of prints) expect(s).toMatch(/<img\b(?=[^>]*class="room-art")(?=[^>]*\balt="Illustration of [^"]+")[^>]*>/);
-    expect(rulesFor('.room-art').some((m) => /height:\s*auto/.test(m[2]))).toBe(true);
-    expect(flat).not.toMatch(/\.room-art[^{]*\{[^}]*object-fit:\s*cover/);
   });
 
-  it('never animates the caption', () => {
-    for (const m of rulesFor('.room-caption')) expect(m[2], m[1]).not.toMatch(/(^|;)\s*(opacity|transform|transition|translate|scale|animation)\b/);
+  // Minifier-tolerant: the built CSS may rewrite selectors and media syntax, so these check the declarations, not the exact rule shape.
+  it('widens the hovered or focused panel with flex-grow, opens the first by default, and drops the transition for reduced motion', () => {
+    expect(rulesFor('.room-print').some((m) => /:focus-within/.test(m[1]) && /:hover/.test(m[1]) && /flex-grow:\s*6/.test(m[2]))).toBe(true);
+    expect(rulesFor('.room-print').some((m) => /:has\(/.test(m[1]) && /:first-child/.test(m[1]) && /flex-grow:\s*6/.test(m[2]))).toBe(true);
+    expect(flat).toMatch(/prefers-reduced-motion:\s*reduce[\s\S]*?\.room-print[^{]*\{[^}]*transition:\s*none/);
   });
 
-  it('stacks the prints in one column below 900px', () => {
-    expect(flat).toMatch(/@media[^{]*(max-width:\s*899px|width\s*<=?\s*899px|width\s*<\s*900px)[^{]*\{[^@]*\.room-wall[^{]*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  it('never hides the caption on phones: the accordion rules only apply from 700px', () => {
+    // .room-more may be hidden or transparent only inside a min-width:700px (or width>=700px) block.
+    let base = flat;
+    for (let m; (m = /@media[^{]*(?:min-width:\s*700px|width\s*>=\s*700px)[^{]*\{/.exec(base)); ) {
+      let d = 1, i = m.index + m[0].length;
+      for (; d && i < base.length; i++) d += base[i] === '{' ? 1 : base[i] === '}' ? -1 : 0;
+      base = base.slice(0, m.index) + base.slice(i);
+    }
+    for (const m of [...base.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].filter((m) => /\.room-more\b/.test(m[1]))) {
+      expect(m[2], m[1]).not.toMatch(/(visibility:\s*hidden|display:\s*none|opacity:\s*0\b|max-height:\s*0)/);
+    }
+  });
+
+  it('stacks the panels in a column on phones and in a row from 700px', () => {
+    expect(rulesFor('.room-acc').some((m) => /flex-direction:\s*column/.test(m[2]))).toBe(true);
+    expect(rulesFor('.room-acc').some((m) => /flex-direction:\s*row/.test(m[2]))).toBe(true);
+    expect(flat).toMatch(/700px/);
   });
 });

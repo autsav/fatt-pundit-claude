@@ -12,6 +12,7 @@ import Route from '../components/home3d/scenes/Route.astro';
 import Cuisine from '../components/home3d/scenes/Cuisine.astro';
 import Rooms from '../components/home3d/scenes/Rooms.astro';
 import Book from '../components/home3d/scenes/Book.astro';
+import ReceiptReviews from '../components/site/ReceiptReviews.astro';
 import BookFab from '../components/home3d/BookFab.astro';
 import { getBranches } from '../lib/site-data';
 import { getHomeBeats } from '../lib/home3d/beats';
@@ -62,6 +63,7 @@ const orgLd = {
     <Route />
     <Cuisine rooms={rooms} />
     <Rooms rooms={rooms} dubai={dubai} />
+    <ReceiptReviews />
     <Book rooms={rooms} groupNote={book.groupNote} />
     <BookFab />
   </main>
