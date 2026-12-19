@@ -29,12 +29,14 @@ export const getStaticPaths = (async () => {
         place: b.shortName,
         line: b.status === 'open' ? `${b.address.street}, ${b.address.city ?? 'London'}` : `${b.address.street} · opening soon`,
         mark: (b.mark === 'tiger-chinese' ? 'right' : 'left') as 'left' | 'right',
+        // Dubai's card sits on the hero's dusk still (the same frame as the page's film poster).
+        photo: b.id === 'dubai' ? '/video/dubai/poster-16x9.jpg' : undefined,
       },
     })),
   ];
 }) satisfies GetStaticPaths;
 
-const { gate, place, line, mark, tiger, note = 'Guangdong · Calcutta · London · Dubai' } = Astro.props as { gate: string; place: string; line: string; mark: 'left' | 'right'; note?: string; tiger?: keyof typeof TIGERS };
+const { gate, place, line, mark, tiger, photo, note = 'Guangdong · Calcutta · London · Dubai' } = Astro.props as { gate: string; place: string; line: string; mark: 'left' | 'right'; note?: string; tiger?: keyof typeof TIGERS; photo?: string };
 const stamp = await stampSrc(mark === 'right' ? stampRight : stampLeft, 520);
 ---
 <html lang="en-GB">
@@ -47,7 +49,7 @@ const stamp = await stampSrc(mark === 'right' ? stampRight : stampLeft, 520);
   </head>
   <body>
     <div class="card">
-      <div class="main">
+      <div class:list={['main', photo && 'has-photo']} style={photo ? `background-image:linear-gradient(90deg, rgb(13 11 9 / 0.78), rgb(13 11 9 / 0.3) 55%, rgb(13 11 9 / 0)), url(${photo})` : undefined}>
         <p class="kicker">Boarding pass · Fatt Pundit</p>
         <h1>{place}</h1>
         <p class="line">{line}</p>
@@ -72,6 +74,9 @@ const stamp = await stampSrc(mark === 'right' ? stampRight : stampLeft, 520);
   h1 { margin: 0; font-family: var(--font-typewriter); font-weight: 700; font-size: 92px; line-height: 0.95; letter-spacing: var(--tracking-title); text-transform: uppercase; }
   .line { margin: 0; font-family: var(--font-typewriter); font-size: 30px; }
   .note { margin: 6px 0 0; font-family: var(--font-lora); font-style: italic; font-size: 30px; color: var(--color-gold-deep); }
+  .has-photo { background-size: cover; background-position: 50% 42%; color: var(--color-paper-light); }
+  .has-photo .kicker { color: var(--color-tiger-bright); }
+  .has-photo .note { color: var(--color-gold); }
   .stub { background: var(--color-tiger); color: var(--color-ink-deep); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; position: relative; }
   .gate-label { font-family: var(--font-typewriter); font-weight: 700; font-size: 22px; letter-spacing: var(--tracking-title); text-transform: uppercase; }
   .gate { font-family: var(--font-typewriter); font-weight: 700; font-size: 76px; letter-spacing: var(--tracking-title); line-height: 1; text-align: center; padding: 0 12px; }
