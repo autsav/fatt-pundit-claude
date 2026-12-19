@@ -13,46 +13,43 @@ import DubaiHero from '../../components/branch/dubai/DubaiHero.astro';
 import DubaiStory from '../../components/branch/dubai/DubaiStory.astro';
 import DubaiMeeting from '../../components/branch/dubai/DubaiMeeting.astro';
 import DubaiKitchen from '../../components/branch/dubai/DubaiKitchen.astro';
-import DubaiSoon from '../../components/branch/dubai/DubaiSoon.astro';
+import DubaiCities from '../../components/branch/dubai/DubaiCities.astro';
 import DubaiRoom from '../../components/branch/dubai/DubaiRoom.astro';
 import DubaiFind from '../../components/branch/dubai/DubaiFind.astro';
-import DubaiWok from '../../components/branch/dubai/DubaiWok.astro';
-import { getBranches } from '../../lib/site-data';
+import ChapterRail from '../../components/site/ChapterRail.astro';
+import { fullAddress, getBranches } from '../../lib/site-data';
 import { dishPhoto } from '../../lib/dish-photos';
 
 const branches = await getBranches();
 const b = branches.find((x) => x.id === 'dubai')!;
 const others = branches.filter((o) => o.id !== 'dubai');
-const title = `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
-const description = `${b.page.lines.join(' ')} Join the list for opening news.`;
+// The page goes live when the room opens: branches.json `status: "open"` (plus hours, booking) flips the wording.
+const open = b.status === 'open';
+const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
+const description = `${b.page.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
 <Base title={title} description={description} og={b.id} canonical={b.homeUrl}>
   <a slot="skip" class="skip" href="#find-us">Skip to the address</a>
   <SiteHeader branches={branches} current={b} />
 
   <main id="content" class="dxb">
-    <DubaiHero name={b.shortName} street={b.address.street} tz={b.timezone} />
+    <DubaiHero b={b} />
     <DubaiStory branches={branches} />
+    <DubaiCities />
+    <DubaiKitchen open={open} menu={b.menus.length > 0} />
     <DubaiMeeting />
-    <DubaiKitchen />
-    <DubaiSoon />
     <DubaiRoom />
     <DubaiFind b={b} />
-    <DubaiWok b={b} />
 
-    <NextStep label="Meanwhile" title="Book in London." line="Two rooms are open now, while Dubai gets ready." photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
+    <NextStep label={open ? 'Also in London' : 'Meanwhile'} title="Book in London." line={open ? 'Two more rooms, in Soho and Covent Garden.' : 'Two rooms are open now, while Dubai gets ready.'} photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
       { href: '/book/', label: 'Book in London', primary: true },
       ...others.map((o) => ({ href: `/${o.id}/`, label: `Visit ${o.shortName}` })),
     ]} />
   </main>
 
+  <ChapterRail chapters={[['story', 'Story'], ['kitchen', 'Food'], ['room', 'Room'], ['find-us', 'Find us']]} />
   <SiteFooter branches={branches} />
 </Base>
-
-<script>
-  import { bindWaitlists } from '../../lib/waitlist';
-  bindWaitlists();
-</script>
 
 <style>
   .dxb { overflow-x: clip; }
