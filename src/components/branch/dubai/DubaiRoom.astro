@@ -1,7 +1,7 @@
 ---
-/** The room: ink drawing behind a lattice window whose panes swing open (scroll-driven, CSS only) as it enters view. */
+/** The room: an impression of the room (AI placeholder until real photos) behind a lattice window whose panes swing open (scroll-driven, CSS only) as it enters view. */
 import { Image } from 'astro:assets';
-import art from '../../../assets/images/rooms/art-dubai.jpg';
+import art from '../../../assets/images/rooms/room-dubai.jpg';
 
 // 8x5 panes; --d = distance from the centre (staggers the opening), --s = swing direction (left half -1, right half +1)
 const panes = Array.from({ length: 40 }, (_, k) => {
@@ -13,10 +13,10 @@ const panes = Array.from({ length: 40 }, (_, k) => {
   <div class="wrap">
     <div class="head">
       <h2 id="room-h">The room</h2>
-      <p>A drawing for now; photographs when the doors open.</p>
+      <p>An impression for now; photographs when the doors open.</p>
     </div>
     <div class="window">
-      <Image src={art} alt="Ink drawing of the Dubai room" widths={[640, 1200, 1600]} sizes="(max-width: 1240px) 100vw, 1200px" />
+      <Image src={art} alt="An impression of the Dubai room: dark wood, brass lamps, lattice screens and the wok fire in the kitchen behind" widths={[640, 1200, 1600]} sizes="(max-width: 1240px) 100vw, 1200px" />
       <div class="grid" aria-hidden="true">
         {panes.map((p) => <span class="pane" style={`--d:${p.d};--s:${p.s}`}></span>)}
       </div>
