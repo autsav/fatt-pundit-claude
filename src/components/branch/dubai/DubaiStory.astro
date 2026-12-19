@@ -1,0 +1,43 @@
+---
+/** "Our story": Came / Met / Became, in a menu-style double-ruled frame. Static. */
+import type { Branch } from '../../../lib/site-data';
+
+interface Props { branches: Branch[] }
+const { branches } = Astro.props;
+const rooms = branches
+  .filter((b) => b.status === 'open' && b.page?.opened)
+  .sort((a, b) => Number(a.page!.opened) - Number(b.page!.opened))
+  .map((b) => `${b.shortName} in ${b.page!.opened}`);
+const became = `It became Kolkata’s own, then ours: ${rooms.join(', ')}, and next, Dubai.`;
+const steps = [
+  { k: 'I · CAME', t: 'Hakka cooks from the Chinese province of Canton set up kitchens in Kolkata, and fed the city’s Chinese workers first.' },
+  { k: 'II · MET', t: 'Kolkata asked for heat. Chinese technique met Indian spice: green chilli, garlic and ginger over a hot wok.' },
+  { k: 'III · BECAME', t: became },
+];
+---
+<section id="story" class="story" aria-labelledby="story-title">
+  <div class="frame">
+    <span class="lat tl" aria-hidden="true"></span><span class="lat tr" aria-hidden="true"></span>
+    <span class="lat bl" aria-hidden="true"></span><span class="lat br" aria-hidden="true"></span>
+    <p class="eyebrow">Our story</p>
+    <h2 id="story-title">New yet familiar</h2>
+    <div class="steps">
+      {steps.map((s) => <div class="step"><span class="k">{s.k}</span><p>{s.t}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .story { background: var(--color-paper-light); color: var(--color-ink); padding: clamp(72px, 9vw, 120px) clamp(28px, 5vw, 80px); overflow-x: clip; }
+  .frame { position: relative; max-width: 1200px; margin: 0 auto; border: 1.5px solid var(--color-tiger-deep); outline: 1.5px solid var(--color-tiger-deep); outline-offset: 6px; padding: clamp(40px, 6vw, 72px) clamp(20px, 5vw, 64px); }
+  .lat { position: absolute; width: 20px; height: 20px; background: var(--color-paper-light); border: 1.5px solid var(--color-tiger-deep);
+    background-image: linear-gradient(var(--color-tiger-deep), var(--color-tiger-deep)), linear-gradient(var(--color-tiger-deep), var(--color-tiger-deep));
+    background-size: 1.5px 100%, 100% 1.5px; background-position: center; background-repeat: no-repeat; }
+  .tl { left: -20px; top: -20px; } .tr { right: -20px; top: -20px; } .bl { left: -20px; bottom: -20px; } .br { right: -20px; bottom: -20px; }
+  .eyebrow { margin: 0; text-align: center; font-size: 15px; letter-spacing: 0.5em; text-transform: uppercase; font-weight: 700; color: var(--color-tiger-deep); }
+  h2 { margin: 18px 0 0; text-align: center; font-size: clamp(36px, 6vw, 88px); line-height: 0.95; letter-spacing: 0.12em; overflow-wrap: anywhere; }
+  .steps { margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 32px; }
+  .step { display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid var(--color-tiger-deep); padding-top: 16px; }
+  .k { font-size: 14px; letter-spacing: 0.3em; font-weight: 700; color: var(--color-tiger-deep); }
+  .step p { margin: 0; font-size: 17px; line-height: 1.6; }
+</style>

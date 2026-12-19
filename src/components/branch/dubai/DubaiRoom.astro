@@ -1,0 +1,54 @@
+---
+/** The room: ink drawing behind a lattice window whose panes swing open (scroll-driven, CSS only) as it enters view. */
+import { Image } from 'astro:assets';
+import art from '../../../assets/images/rooms/art-dubai.jpg';
+
+// 8x5 panes; --d = distance from the centre (staggers the opening), --s = swing direction (left half -1, right half +1)
+const panes = Array.from({ length: 40 }, (_, k) => {
+  const col = k % 8, row = Math.floor(k / 8);
+  return { d: Math.abs(col - 3.5) + Math.abs(row - 2), s: col < 4 ? -1 : 1 };
+});
+---
+<section id="room" class="room" aria-labelledby="room-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="room-h">The room</h2>
+      <p>A drawing for now; photographs when the doors open.</p>
+    </div>
+    <div class="window">
+      <Image src={art} alt="Ink drawing of the Dubai room" widths={[640, 1200, 1600]} sizes="(max-width: 1240px) 100vw, 1200px" />
+      <div class="grid" aria-hidden="true">
+        {panes.map((p) => <span class="pane" style={`--d:${p.d};--s:${p.s}`}></span>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .room { background: var(--color-paper-light); color: var(--color-ink); padding: clamp(72px, 9vw, 120px) 0; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; border-top: 2px solid var(--color-tiger-deep); padding-top: 16px; }
+  h2 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 0.95; letter-spacing: 0.04em; text-transform: uppercase; }
+  .head p { margin: 0; max-width: 30em; font-family: var(--font-body); font-size: 15px; line-height: 1.6; color: var(--color-slate-deep); }
+  .window { position: relative; margin-top: 40px; aspect-ratio: 4 / 3; overflow: hidden; background: var(--color-ink); border: 10px solid var(--color-tiger-deep); box-shadow: 8px 8px 0 var(--color-ink); view-timeline: --win block; }
+  @media (min-width: 700px) { .window { aspect-ratio: 16 / 7; } }
+  .window :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .grid { position: absolute; inset: 0; display: none; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); perspective: 1200px; pointer-events: none; }
+  .pane { position: relative; background: var(--color-paper-light); border: 3px solid var(--color-tiger-deep); transform-origin: 0 50%; backface-visibility: hidden; }
+  .pane[style*='--s:1'] { transform-origin: 100% 50%; }
+  .pane::before, .pane::after { content: ''; position: absolute; background: var(--color-tiger-deep); }
+  .pane::before { left: calc(50% - 1.5px); top: 0; bottom: 0; width: 3px; }
+  .pane::after { top: calc(50% - 1.5px); left: 0; right: 0; height: 3px; }
+
+  @keyframes swing { to { transform: rotateY(calc(var(--s) * 96deg)); } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .grid { display: grid; }
+      .pane {
+        animation: swing linear both;
+        animation-timeline: --win;
+        animation-range: entry calc(4% + var(--d) * 4%) entry calc(40% + var(--d) * 4%);
+      }
+      :global(html[data-motion='paused']) .grid { display: none; }
+    }
+  }
+</style>

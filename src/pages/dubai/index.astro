@@ -1,49 +1,28 @@
 ---
 /**
- * Fatt Pundit Dubai, opening soon (design: Claude Design canvas "Dubai · cinematic page", 18 Dec 2026).
- * Arrival (scroll-expansion film), the route ticker, the departures board, what's in the suitcase, the room,
- * find us, the list. Facts from branches.json and dishes.json. fattpundit.ae keeps its holding page
- * (middleware.js) until the owner says go.
+ * Fatt Pundit Dubai, opening soon. Design: Claude Design canvas "Fatt Pundit kit · New yet familiar", board
+ * "Dubai · full page" (19 Dec 2026). The story is the menu's own: Chinese technique met Indian spice, told as
+ * Came · Met · Became (tasks/2026-12-19-came-met-became-kit-design.md); no travel props or wording.
+ * Facts from branches.json and dishes.json. fattpundit.ae keeps its holding page (middleware.js) until the owner says go.
  */
-import type { ImageMetadata } from 'astro';
-import { getImage, Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/site/SiteHeader.astro';
 import SiteFooter from '../../components/site/SiteFooter.astro';
 import NextStep from '../../components/site/NextStep.astro';
 import DubaiHero from '../../components/branch/dubai/DubaiHero.astro';
-import { appleMapsUrl, directionsUrl, dish, getBranches } from '../../lib/site-data';
+import DubaiStory from '../../components/branch/dubai/DubaiStory.astro';
+import DubaiMeeting from '../../components/branch/dubai/DubaiMeeting.astro';
+import DubaiKitchen from '../../components/branch/dubai/DubaiKitchen.astro';
+import DubaiSoon from '../../components/branch/dubai/DubaiSoon.astro';
+import DubaiRoom from '../../components/branch/dubai/DubaiRoom.astro';
+import DubaiFind from '../../components/branch/dubai/DubaiFind.astro';
+import DubaiWok from '../../components/branch/dubai/DubaiWok.astro';
+import { getBranches } from '../../lib/site-data';
 import { dishPhoto } from '../../lib/dish-photos';
-import { LIST_ENDPOINT, listCta } from '../../lib/waitlist';
-import poster from '../../assets/images/dubai-page/poster.jpg';
-import texture from '../../assets/images/dubai-page/dune-texture.jpg';
-import art from '../../assets/images/rooms/art-dubai.jpg';
 
 const branches = await getBranches();
 const b = branches.find((x) => x.id === 'dubai')!;
 const others = branches.filter((o) => o.id !== 'dubai');
-const cta = listCta(b);
-
-// In the suitcase: London dishes, regraded photographs (tasks/2026-12-17-dubai-redesign-kit/generated/food).
-const food = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/dubai-page/food/*.jpg', { eager: true });
-const SUITCASE = [
-  ['crunchy-pepper-crab', 'Crunchy pepper crab in a brass bowl, under hard side light'],
-  ['momo-kid-goat', 'Kid goat momo with two dipping sauces, steam rising'],
-  ['lamb-chops-black-bean-dust', 'Lamb chops on a skewer inside the tandoor'],
-  ['kolkata-chilly-chicken', 'Kolkata chilly chicken in a wooden bowl, steam rising'],
-  ['crackling-spinach', 'Crackling spinach with pomegranate and yoghurt'],
-  ['hakka-chilly-paneer-lettuce-cups', 'Hakka chilly paneer in lettuce cups'],
-] as const;
-const dishes = await Promise.all(SUITCASE.map(async ([id, alt]) => ({ id, alt, name: (await dish(id)).name, src: food[`/src/assets/images/dubai-page/food/${id}.jpg`].default })));
-const tex = await getImage({ src: texture, width: 1600, format: 'webp', quality: 60 });
-
-const BOARD = [
-  ['From', 'London'],
-  ['To', `${b.shortName} · ${b.address.locality ?? b.address.city}`],
-  ['Gate', b.address.street],
-  ['Status', 'Boarding soon'],
-];
-const TICKER = ['London → Dubai', ...dishes.slice(0, 4).map((d) => d.name), 'Boarding soon'];
 const title = `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
 const description = `${b.page.lines.join(' ')} Join the list for opening news.`;
 ---
@@ -53,104 +32,13 @@ const description = `${b.page.lines.join(' ')} Join the list for opening news.`;
 
   <main id="content" class="dxb">
     <DubaiHero name={b.shortName} street={b.address.street} tz={b.timezone} />
-
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-run">
-        {[0, 1].map(() => <span>{TICKER.map((t) => <>{t} <b>✕</b> </>)}</span>)}
-      </div>
-    </div>
-
-    <section class="story surface-paper" aria-labelledby="story-title">
-      <div class="wrap story-in">
-        <Image class="poster" src={poster} widths={[480, 960]} sizes="(min-width: 900px) 460px, 100vw" alt="Travel poster: the Fatt Pundit tiger with a suitcase, bound for Dubai" />
-        <div class="story-copy">
-          <p class="kicker">Departures</p>
-          <h2 id="story-title" class="sr-only">London to Dubai</h2>
-          <dl class="board">
-            {BOARD.map(([k, v], i) => <div class="flap" style={`--i: ${i}`}><dt>{k}</dt><dd>{v}</dd></div>)}
-          </dl>
-          <p class="note">Hakka, by way of Kolkata and London.</p>
-          <p class="body">Indo-Chinese cooking from the Hakka families of Kolkata, the food that made a queue on Berwick Street, is packing for {b.address.street}.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="suitcase surface-paper" aria-labelledby="suitcase-title">
-      <div class="wrap">
-        <header class="head">
-          <h2 id="suitcase-title">In the suitcase</h2>
-          <p class="note">From the London menus. Dubai’s own, when we land.</p>
-        </header>
-        <ul class="bento">
-          {dishes.map((d, i) => (
-            <li class={i === 0 ? 'tile big' : 'tile'}>
-              <Image src={d.src} widths={[480, 800, 1200]} sizes={i === 0 ? '(min-width: 1100px) 840px, 100vw' : '(min-width: 1100px) 420px, 100vw'} alt={d.alt} loading="lazy" />
-              <span class="cap">{d.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    <section class="room" aria-labelledby="room-title" style={`--tex: url(${tex.src})`}>
-      <div class="wrap">
-        <header class="head">
-          <h2 id="room-title">The room</h2>
-          <p class="note">Move across it to bring the colour up.</p>
-        </header>
-        <figure class="spot-fig" data-spot>
-          <Image class="grey" src={art} widths={[800, 1600]} sizes="(min-width: 1360px) 1280px, 100vw" alt="" loading="lazy" />
-          <Image class="lit" src={art} widths={[800, 1600]} sizes="(min-width: 1360px) 1280px, 100vw" alt="Artwork made for Fatt Pundit Dubai" loading="lazy" />
-          <figcaption>{b.address.street}.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section id="find-us" class="find surface-paper" aria-labelledby="find-title">
-      <div class="wrap find-grid">
-        <div>
-          <h2 id="find-title" class="kicker">Find us</h2>
-          <p class="addr">{b.address.street}</p>
-          <p class="body">{[b.address.locality, b.address.city].filter(Boolean).join(', ')}</p>
-          <p class="links">
-            <a class="fp-link fp-link--strong" href={directionsUrl(b)} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
-            <a class="fp-link fp-link--strong" href={appleMapsUrl(b)} target="_blank" rel="noopener">Apple Maps<span class="sr-only"> (opens in a new tab)</span></a>
-          </p>
-        </div>
-        {b.page.stations.length > 0 && <div>
-          <h3 class="kicker">Getting here</h3>
-          <p class="body">Metro: {b.page.stations.join(', ')}</p>
-        </div>}
-        <div>
-          <h3 class="kicker">Hours</h3>
-          <p class="soon">Coming soon</p>
-          <p class="body">Announced with the opening date.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="waitlist" class="close" aria-labelledby="close-title">
-      <div class="close-in">
-        <h2 id="close-title" class="note close-h">Boarding soon.</h2>
-        {LIST_ENDPOINT ? (
-          <>
-            <p class="body">Leave your email and we’ll send the opening date, once.</p>
-            <form class="fp-form close-form" data-waitlist data-list="dubai" action={LIST_ENDPOINT} method="post" novalidate>
-              <input type="hidden" name="list" value="Dubai opening" />
-              <label for="dxb-email" class="sr-only">Email address</label>
-              <input id="dxb-email" class="fp-input" name="email" type="email" required placeholder="you@example.com" autocomplete="email" aria-describedby="dxb-msg" />
-              <button class="fp-btn fp-btn--primary" type="submit">Tell me the date</button>
-              <p id="dxb-msg" data-wl-msg hidden></p>
-            </form>
-          </>
-        ) : (
-          <>
-            <p class="body">The date is announced on Instagram first.</p>
-            <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.label}<span class="sr-only">{cta.sr}</span></a>
-          </>
-        )}
-      </div>
-    </section>
+    <DubaiStory branches={branches} />
+    <DubaiMeeting />
+    <DubaiKitchen />
+    <DubaiSoon />
+    <DubaiRoom />
+    <DubaiFind b={b} />
+    <DubaiWok b={b} />
 
     <NextStep label="Meanwhile" title="Book in London." line="Two rooms are open now, while Dubai gets ready." photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
       { href: '/book/', label: 'Book in London', primary: true },
@@ -164,76 +52,8 @@ const description = `${b.page.lines.join(' ')} Join the list for opening news.`;
 <script>
   import { bindWaitlists } from '../../lib/waitlist';
   bindWaitlists();
-  // The room: a pointer lights the artwork in colour around it (touch and keyboard see it lit already).
-  const fig = document.querySelector<HTMLElement>('[data-spot]');
-  if (fig && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    fig.classList.add('is-spot');
-    fig.addEventListener('pointermove', (e) => {
-      const r = fig.getBoundingClientRect();
-      fig.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
-      fig.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
-    });
-  }
 </script>
 
 <style>
   .dxb { overflow-x: clip; }
-  .dxb :global(p) { margin: 0; }
-  .note { font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(19px, 2vw, 26px); line-height: 1.35; }
-  .body { font-size: 17px; line-height: 1.65; max-width: 52ch; }
-  .kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-tiger-deep); }
-  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-top: 1px solid rgb(44 41 37 / 0.25); padding-top: 16px; margin-bottom: 22px; }
-  .head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(36px, 4vw, 60px); line-height: 1; }
-
-  .ticker { background: var(--color-ink); color: var(--color-paper-light); border-block: 3px double var(--color-gold); overflow: hidden; padding: 16px 0; }
-  .ticker-run { display: flex; width: max-content; animation: dxb-marq 30s linear infinite; font-size: clamp(15px, 1.5vw, 21px); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; }
-  .ticker-run > span { padding-right: 48px; }
-  .ticker b { color: var(--color-tiger); padding: 0 0.4em; }
-  @keyframes dxb-marq { to { transform: translateX(-50%); } }
-
-  .story { padding: clamp(72px, 10vw, 120px) 0; }
-  .story-in { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 6vw, 96px); }
-  .poster { flex: 1 1 300px; max-width: 460px; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: 0 30px 50px -30px rgb(44 41 37 / 0.6); }
-  .story-copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 22px; }
-  .board { margin: 0; display: flex; flex-direction: column; gap: 6px; perspective: 800px; font-size: clamp(15px, 1.5vw, 19px); }
-  .flap { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--color-ink); color: var(--color-paper-light); border-bottom: 2px solid var(--color-night); transform-origin: 50% 0; animation: dxb-flap 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 0.15s) both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
-  .flap dt { color: var(--color-gold); letter-spacing: 0.18em; text-transform: uppercase; }
-  .flap dd { margin: 0; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-align: right; }
-  @keyframes dxb-flap { from { transform: rotateX(-92deg); opacity: 0; } }
-
-  .suitcase { padding: 0 0 clamp(72px, 10vw, 120px); }
-  .bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); grid-auto-rows: 260px; gap: 14px; }
-  .tile { position: relative; overflow: hidden; background: var(--color-ink); color: var(--color-paper-light); }
-  .tile :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .tile:hover :global(img) { transform: scale(1.06); }
-  .cap { position: absolute; inset: auto 0 0; padding: 48px 18px 14px; background: linear-gradient(transparent, rgb(13 11 9 / 0.85)); font-weight: 700; font-size: 17px; line-height: 1.2; letter-spacing: 0.04em; }
-  @media (min-width: 760px) { .big { grid-column: span 2; grid-row: span 2; } }
-
-  .room { padding: clamp(72px, 10vw, 120px) 0; color: var(--color-ink); background: linear-gradient(rgb(246 239 228 / 0.86), rgb(246 239 228 / 0.86)), var(--tex) 50% 50% / cover; }
-  .spot-fig { margin: 0; position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-ink); box-shadow: 0 30px 50px -30px rgb(44 41 37 / 0.6); }
-  .spot-fig :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .spot-fig :global(.grey) { display: none; }
-  .is-spot { cursor: crosshair; }
-  .is-spot :global(.grey) { display: block; filter: grayscale(1) sepia(0.35) brightness(0.9); opacity: 0.7; }
-  .is-spot :global(.lit) { -webkit-mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 45%), #000 55%, transparent 100%); mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 45%), #000 55%, transparent 100%); }
-  .spot-fig figcaption { position: absolute; inset: auto 0 18px; text-align: center; font-family: var(--font-note); font-style: italic; font-size: 18px; color: var(--color-paper-light); text-shadow: 0 1px 8px rgb(13 11 9 / 0.9); }
-
-  .find { padding: clamp(72px, 10vw, 120px) 0; }
-  .find-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 40px; }
-  .find-grid > div { display: flex; flex-direction: column; gap: 14px; }
-  .addr { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: 1.15; }
-  .links { display: flex; flex-wrap: wrap; gap: 20px; }
-  .soon { align-self: flex-start; padding: 12px 16px; background: var(--color-ink); color: var(--color-gold); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
-
-  .close { padding: clamp(72px, 10vw, 120px) 20px; background: var(--color-night); color: var(--color-paper-light); text-align: center; }
-  .close-in { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-  .close .close-h { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: clamp(28px, 3vw, 42px); }
-  .close .body { color: var(--color-sand); }
-  .close-form { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
-  .close-form .fp-input { flex: 1 1 260px; max-width: 380px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ticker-run, .flap { animation: none; }
-    .tile :global(img) { transition: none; }
-  }
 </style>

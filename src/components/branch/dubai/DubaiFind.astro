@@ -1,0 +1,77 @@
+---
+/** Dubai "Find us": a dune map that draws itself, then address, metro, hours and the two map links. */
+import { appleMapsUrl, directionsUrl, type Branch } from '../../../lib/site-data';
+
+interface Props { b: Branch }
+const { b } = Astro.props;
+const { street, locality, city } = b.address;
+const stations = b.page.stations;
+// "Mall of the Emirates (Red Line)" → "Red Line" for the map pin; the full name stays in the facts below.
+const line = stations[0]?.match(/\(([^)]+)\)/)?.[1] ?? stations[0] ?? 'Metro';
+const dune = 'M0 270 C 120 230, 220 250, 300 222 S 480 260, 600 214 S 820 250, 960 226 S 1120 258, 1200 240';
+---
+<section class="dxb-find" id="find-us" aria-labelledby="dxb-find-h">
+  <div class="wrap">
+    <h2 id="dxb-find-h">Find us</h2>
+    <div class="map" role="img" aria-label={`Map sketch: ${locality}, ${street}, and the ${line} metro`}>
+      <svg viewBox="0 0 1200 380" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+        <circle class="sun" cx="1110" cy="130" r="54" fill="var(--color-gold)" />
+        <path d={`${dune} L1200 380 L0 380 Z`} fill="var(--color-ink-deep)" />
+        <path class="line" d={dune} pathLength="1" fill="none" stroke="var(--color-gold)" stroke-width="4" />
+      </svg>
+      <div class="pin p1" aria-hidden="true"><span class="tag">{locality}</span><i></i><b></b></div>
+      <div class="pin p2" aria-hidden="true"><span class="tag">{street.replace(', ', ' · ')}</span><i></i><b></b></div>
+      <div class="pin p3" aria-hidden="true"><span class="tag">Metro · {line}</span><i></i><b></b></div>
+    </div>
+    <div class="facts">
+      <div><h3>Address</h3><p>{street}<br />{locality}, {city}</p></div>
+      <div><h3>Metro</h3><p>{stations.join(', ')}</p></div>
+      <div><h3>Hours</h3><p>Coming soon</p></div>
+      <div class="links">
+        <a class="fp-btn fp-btn--primary" href={directionsUrl(b)} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="fp-btn fp-btn--primary" href={appleMapsUrl(b)} target="_blank" rel="noopener">Apple Maps<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dxb-find { background: var(--color-ink); color: var(--color-sand); padding: clamp(72px, 9vw, 120px) 0; }
+  h2 { margin: 0; border-top: 2px solid var(--color-gold); padding-top: 16px; font: 700 clamp(36px, 5vw, 72px) / .95 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--color-paper-light); }
+  .map { position: relative; margin-top: 40px; background: var(--color-slate-deep); overflow: hidden; box-shadow: 8px 8px 0 var(--color-night); }
+  svg { display: block; width: 100%; height: auto; }
+  .line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .pin { position: absolute; translate: -50% -100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tag { padding: 6px 10px; background: var(--color-paper); color: var(--color-ink); font: 700 clamp(10px, 1vw, 12px) var(--font-body); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; box-shadow: 3px 3px 0 var(--color-ink); }
+  .pin i { width: 2px; height: 24px; background: var(--color-paper); }
+  .pin b { width: 10px; height: 10px; border-radius: 50%; background: var(--color-tiger); }
+  .p1 { left: 18%; top: 62%; }
+  .p2 { left: 50%; top: 52%; }
+  .p3 { left: 80%; top: 70%; }
+  @media (max-width: 699px) {
+    .map { aspect-ratio: 4 / 3; }
+    svg { position: absolute; inset: 0; height: 100%; }
+    .p1 { left: 24%; top: 68%; }
+    .p2 { left: 46%; top: 46%; }
+    .p3 { left: 74%; top: 82%; }
+    .p2 .tag { white-space: normal; text-align: center; max-width: 150px; }
+  }
+  .facts { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  h3 { margin: 0 0 8px; font: 700 13px var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--color-gold); }
+  .facts p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--color-paper-light); }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-motion='paused']) .line { animation: dxb-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+      html:not([data-motion='paused']) .sun { animation: dxb-sink linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+      html:not([data-motion='paused']) .pin { animation: dxb-pin linear both; animation-timeline: view(); }
+      html:not([data-motion='paused']) .p1 { animation-range: entry 30% cover 40%; }
+      html:not([data-motion='paused']) .p2 { animation-range: entry 40% cover 50%; }
+      html:not([data-motion='paused']) .p3 { animation-range: entry 50% cover 60%; }
+    }
+  }
+  @keyframes dxb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes dxb-sink { from { transform: translateY(-24px); } to { transform: translateY(24px); } }
+  @keyframes dxb-pin { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+</style>

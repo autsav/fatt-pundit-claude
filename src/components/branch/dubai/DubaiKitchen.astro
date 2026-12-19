@@ -1,0 +1,58 @@
+---
+/** "From our kitchens": six London favourites, no prices (Dubai's menu is not written yet). */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { dish } from '../../../lib/site-data';
+
+const food = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/dubai-page/food/*.jpg', { eager: true });
+const IDS = ['kolkata-chilly-chicken', 'momo-kid-goat', 'crunchy-pepper-crab', 'lamb-chops-black-bean-dust', 'crackling-spinach', 'hakka-chilly-paneer-lettuce-cups'];
+const cards = await Promise.all(IDS.map(async (id) => {
+  const d = await dish(id);
+  return { id, name: d.name, description: d.description, src: food[`/src/assets/images/dubai-page/food/${id}.jpg`].default };
+}));
+---
+<section class="kit" aria-labelledby="dxb-kitchens">
+  <div class="wrap">
+    <header class="head">
+      <h2 id="dxb-kitchens">From our kitchens</h2>
+      <p class="note">Dubai's menu is still being written. These are London favourites; the dishes and prices for the Hangout come with the opening date.</p>
+    </header>
+    <ul class="grid">
+      {cards.map((c) => (
+        <li>
+          <article class="card">
+            <Image src={c.src} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 400px, (min-width: 700px) 45vw, 100vw" alt={c.name} loading="lazy" />
+            <div class="text">
+              <h3>{c.name}</h3>
+              {c.description && <p>{c.description}</p>}
+              {c.id === 'momo-kid-goat' && (
+                <details class="fn">
+                  <summary><span aria-hidden="true">1</span><span class="sr-only">Footnote</span></summary>
+                  <p>Momos came to Kolkata separately, from Tibetan and Nepali kitchens, and joined the Indo-Chinese table.</p>
+                </details>
+              )}
+            </div>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .kit { background: var(--color-sand); color: var(--color-ink); padding: clamp(56px, 9vw, 120px) 0; }
+  .head { display: flex; flex-direction: column; gap: 14px; max-width: 62ch; margin-bottom: clamp(28px, 5vw, 56px); }
+  h2 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 0.95; text-transform: uppercase; letter-spacing: 0.04em; }
+  .note { margin: 0; font-family: var(--font-body); font-size: clamp(15px, 1.4vw, 18px); line-height: 1.6; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(20px, 3vw, 32px); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .card { height: 100%; display: flex; flex-direction: column; background: var(--color-paper-light); box-shadow: 6px 6px 0 var(--color-ink); }
+  .card :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .text { flex: 1; padding: 18px 20px 22px; border-top: 4px solid var(--color-tiger-deep); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  h3 { margin: 0; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 22px); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
+  .text p { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+  .fn { width: 100%; }
+  .fn summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; cursor: pointer; background: var(--color-paper); color: var(--color-tiger-deep); border: 2px solid var(--color-tiger-deep); box-shadow: 3px 3px 0 var(--color-tiger-deep); font: 700 18px/1 var(--font-body); }
+  .fn summary::-webkit-details-marker { display: none; }
+  .fn summary:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  .fn p { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--color-tiger-deep); color: var(--color-tiger-deep); font-size: 14px; }
+</style>

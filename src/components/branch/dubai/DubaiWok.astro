@@ -1,0 +1,62 @@
+---
+/**
+ * "Light the wok" waitlist. The flame is hidden while cold; bindWaitlists() replaces the form with
+ * p.fp-status on success, which the :has() rule below reads. No endpoint → the wok stays cold.
+ */
+import { LIST_ENDPOINT, listCta } from '../../../lib/waitlist';
+import type { Branch } from '../../../lib/site-data';
+
+interface Props { b: Branch }
+const { b } = Astro.props;
+const cta = listCta(b);
+---
+<section id="waitlist" class="wok" aria-labelledby="wok-title">
+  <div class="wrap in">
+    <div class="stove">
+      <svg viewBox="0 0 240 220" aria-hidden="true" focusable="false">
+        <g class="flame">
+          <path d="M120 20 C160 70 170 110 120 132 C70 110 80 70 120 20Z" fill="var(--color-tiger)" />
+          <path d="M120 62 C140 88 142 110 120 126 C98 110 100 88 120 62Z" fill="var(--color-gold)" />
+        </g>
+        <path d="M30 120H210L186 168H54Z" fill="var(--color-ink)" stroke="var(--color-gold)" stroke-width="3" />
+        <rect x="70" y="176" width="100" height="36" fill="var(--color-slate-deep)" stroke="var(--color-tiger-deep)" stroke-width="2" />
+      </svg>
+    </div>
+    <div class="side">
+      <h2 id="wok-title">Light the wok</h2>
+      <p class="note">The wok is cold. Not for long.</p>
+      {LIST_ENDPOINT ? (
+        <form class="fp-form" data-waitlist data-list="dubai" action={LIST_ENDPOINT} method="post" novalidate>
+          <input type="hidden" name="list" value="Dubai opening" />
+          <label for="dxb-email" class="sr-only">Email address</label>
+          <input id="dxb-email" class="fp-input" name="email" type="email" required placeholder="you@example.com" autocomplete="email" aria-describedby="dxb-msg" />
+          <button class="fp-btn fp-btn--primary" type="submit">Tell me the date</button>
+          <p id="dxb-msg" data-wl-msg hidden></p>
+        </form>
+      ) : (
+        <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.label}<span class="sr-only">{cta.sr}</span></a>
+      )}
+      {LIST_ENDPOINT && <p class="small">One email when the date is set.</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .wok { background: var(--color-ink-deep); color: var(--color-paper); padding: clamp(4.5rem, 9vw, 7.5rem) 0; }
+  .in { display: flex; flex-wrap: wrap; gap: 3.5rem; align-items: center; }
+  .stove { flex: 0 1 20rem; min-width: 15rem; display: grid; place-items: center; padding: 2rem 1rem; background: var(--color-night); box-shadow: 8px 8px 0 var(--color-ink); }
+  .stove svg { width: 15rem; max-width: 100%; height: auto; overflow: visible; }
+  .side { flex: 1 1 22rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+  h2 { margin: 0; font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4rem); line-height: .95; text-transform: uppercase; color: var(--color-paper-light); }
+  .note { margin: 0; font-family: var(--font-note); font-style: italic; font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.3; color: var(--color-paper-light); }
+  .small { margin: 0; font-size: .85rem; color: var(--color-sand); }
+  .side :global(.fp-form) { width: 100%; max-width: 30rem; }
+  .flame { opacity: 0; transform-origin: 120px 130px; }
+  .wok:has(.fp-status) .flame { opacity: 1; }
+  .wok:has(.fp-status) .small { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wok:has(.fp-status) .flame { animation: flick .45s ease-in-out infinite alternate; }
+    :global(html[data-motion='paused']) .wok .flame { animation: none; }
+  }
+  @keyframes flick { from { transform: scale(1, .94) } to { transform: scale(1.05, 1.04) } }
+</style>
