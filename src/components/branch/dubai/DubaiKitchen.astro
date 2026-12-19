@@ -1,17 +1,28 @@
 ---
-/** "From our kitchens": six London favourites, no prices (Dubai's menu is not written yet). */
+/**
+ * "From our kitchens" as a tiffin stack (Majlis Kit #24): three steel tiers, each opens a course of two
+ * dishes with large photos. Radio inputs + :has(), no script; without :has() every course simply shows.
+ * London favourites, no prices, until Dubai's menu is written. No heat scale: dishes.json has no heat data.
+ */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { dish } from '../../../lib/site-data';
+import { dish, tagName } from '../../../lib/site-data';
 
 interface Props { open: boolean; menu: boolean }
 const { open, menu } = Astro.props;
 const food = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/dubai-page/food/*.jpg', { eager: true });
-const IDS = ['kolkata-chilly-chicken', 'momo-kid-goat', 'crunchy-pepper-crab', 'lamb-chops-black-bean-dust', 'crackling-spinach', 'hakka-chilly-paneer-lettuce-cups'];
-const cards = await Promise.all(IDS.map(async (id) => {
-  const d = await dish(id);
-  return { id, name: d.name, description: d.description, src: food[`/src/assets/images/dubai-page/food/${id}.jpg`].default };
-}));
+const TIERS: [label: string, ids: string[]][] = [
+  ['To start', ['momo-kid-goat', 'crackling-spinach']],
+  ['From the wok', ['hakka-chilly-paneer-lettuce-cups', 'crunchy-pepper-crab']],
+  ['Over the flame', ['lamb-chops-black-bean-dust', 'kolkata-chilly-chicken']],
+];
+const tiers = await Promise.all(TIERS.map(async ([label, ids]) => ({
+  label,
+  cards: await Promise.all(ids.map(async (id) => {
+    const d = await dish(id);
+    return { id, name: d.name, description: d.description, tags: d.tags, src: food[`/src/assets/images/dubai-page/food/${id}.jpg`].default };
+  })),
+})));
 ---
 <section id="kitchen" class="kit" aria-labelledby="dxb-kitchens">
   <div class="wrap">
@@ -21,25 +32,45 @@ const cards = await Promise.all(IDS.map(async (id) => {
         ? <p class="note">A few favourites from the wok.{menu && <> <a href="/dubai/menu/">See the full Dubai menu</a>.</>}</p>
         : <p class="note">Dubai's menu is still being written. These are London favourites; the dishes and prices for the Hangout come with the opening date.</p>}
     </header>
-    <ul class="grid">
-      {cards.map((c) => (
-        <li>
-          <article class="card">
-            <Image src={c.src} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 400px, (min-width: 700px) 45vw, 100vw" alt={c.name} loading="lazy" />
-            <div class="text">
-              <h3>{c.name}</h3>
-              {c.description && <p>{c.description}</p>}
-              {c.id === 'momo-kid-goat' && (
-                <details class="fn">
-                  <summary><span aria-hidden="true">1</span><span class="sr-only">Footnote</span></summary>
-                  <p>Momos came to Kolkata separately, from Tibetan and Nepali kitchens, and joined the Indo-Chinese table.</p>
-                </details>
-              )}
-            </div>
-          </article>
-        </li>
-      ))}
-    </ul>
+    <div class="stack">
+      <fieldset class="tiffin">
+        <legend class="sr-only">Open a tier of the tiffin</legend>
+        <span class="handle" aria-hidden="true"></span>
+        {tiers.map((t, i) => (
+          <label class="tier">
+            <input class="sr-only" type="radio" name="dxb-tier" value={i} checked={i === 0} />
+            <span class="tin"><span class="no" aria-hidden="true">{i + 1}</span>{t.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="courses">
+        {tiers.map((t, i) => (
+          <div class="course" data-tier={i}>
+            <h3 class="course-h">{t.label}</h3>
+            <ul class="grid">
+              {t.cards.map((c) => (
+                <li>
+                  <article class="card">
+                    <Image src={c.src} widths={[480, 800, 1200]} sizes="(min-width: 1100px) 420px, (min-width: 700px) 45vw, 100vw" alt={c.name} loading="lazy" />
+                    <div class="text">
+                      <h4>{c.name}</h4>
+                      {c.description && <p>{c.description}</p>}
+                      {c.tags.length > 0 && <p class="tags">{c.tags.map(tagName).join(' · ')}</p>}
+                      {c.id === 'momo-kid-goat' && (
+                        <details class="fn">
+                          <summary><span aria-hidden="true">1</span><span class="sr-only">Footnote</span></summary>
+                          <p>Momos came to Kolkata separately, from Tibetan and Nepali kitchens, and joined the Indo-Chinese table.</p>
+                        </details>
+                      )}
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
   </div>
 </section>
 
@@ -48,12 +79,44 @@ const cards = await Promise.all(IDS.map(async (id) => {
   .head { display: flex; flex-direction: column; gap: 14px; max-width: 62ch; margin-bottom: clamp(28px, 5vw, 56px); }
   h2 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 0.95; text-transform: uppercase; letter-spacing: 0.04em; }
   .note { margin: 0; font-family: var(--font-body); font-size: clamp(15px, 1.4vw, 18px); line-height: 1.6; }
-  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(20px, 3vw, 32px); grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .stack { display: grid; gap: clamp(24px, 4vw, 56px); align-items: start; }
+  @media (min-width: 900px) { .stack { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); } .tiffin { position: sticky; top: 96px; } }
+
+  /* The tiffin: a handle and three tins. The chosen tin slides out and turns tiger (the end padding is its room).
+     Hidden where :has() is missing: the tins could not switch anything there. */
+  .tiffin { margin: 0; padding: 0 17px 0 0; border: 0; min-width: 0; display: none; flex-direction: column; gap: 6px; }
+  .handle { align-self: center; width: 46%; height: 26px; border: 4px solid var(--color-slate-deep); border-bottom: 0; border-radius: 999px 999px 0 0; }
+  .tier { display: block; cursor: pointer; }
+  .tin { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 18px; border-radius: 6px; border: 2px solid var(--color-slate-deep);
+    background: linear-gradient(var(--color-slate-bright), var(--color-paper) 45%, var(--color-slate-bright)); color: var(--color-ink-deep);
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(16px, 1.6vw, 19px); text-transform: uppercase; letter-spacing: 0.08em; }
+  .no { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid currentColor; font-size: 15px; }
+  .tier input:checked + .tin { background: var(--color-tiger-deep); border-color: var(--color-ink-deep); color: var(--color-paper-light); box-shadow: 5px 5px 0 var(--color-ink); }
+  .tier input:focus-visible + .tin { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tin { transition: translate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .tier input:checked + .tin { translate: 12px 0; }
+  }
+
+  /* One course at a time where :has() works; otherwise all three show under their headings. */
+  .course-h { margin: 0 0 16px; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(20px, 2vw, 26px); color: var(--color-tiger-deep); }
+  .course + .course { margin-top: 40px; }
+  @supports selector(:has(*)) {
+    .tiffin { display: flex; }
+    .course { display: none; margin-top: 0; }
+    .stack:has(input[value='0']:checked) .course[data-tier='0'],
+    .stack:has(input[value='1']:checked) .course[data-tier='1'],
+    .stack:has(input[value='2']:checked) .course[data-tier='2'] { display: block; }
+    .course + .course { margin-top: 0; }
+  }
+
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(20px, 3vw, 32px); grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
   .card { height: 100%; display: flex; flex-direction: column; background: var(--color-paper-light); box-shadow: 6px 6px 0 var(--color-ink); }
   .card :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   .text { flex: 1; padding: 18px 20px 22px; border-top: 4px solid var(--color-tiger-deep); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  h3 { margin: 0; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 22px); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
+  h4 { margin: 0; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 22px); line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
   .text p { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+  .text .tags { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-slate-deep); }
   .fn { width: 100%; }
   .fn summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; cursor: pointer; background: var(--color-paper); color: var(--color-tiger-deep); border: 2px solid var(--color-tiger-deep); box-shadow: 3px 3px 0 var(--color-tiger-deep); font: 700 18px/1 var(--font-body); }
   .fn summary::-webkit-details-marker { display: none; }
