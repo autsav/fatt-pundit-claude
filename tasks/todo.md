@@ -19,6 +19,33 @@ Client question numbers (#n) refer to docs/CLIENT-INPUTS.md.
 - [ ] Wording: Phase 6 (#45), home changes (#52), #54, Phase 8 branch restructure sign-off (#55)
 - [ ] Story: approve characters + panel script (#49), then commission the illustrator (docs/STORY-BRIEF.md)
 
+## Dubai page (plan: tasks/2026-12-19-dubai-component-library-design.md)
+Goes live when the restaurant opens. Hero is locked as approved (19 Dec 2026).
+
+### Phase 1: restructure
+- [x] Two-Cities Split, new section order, ChapterRail, Opening soon + Wok removed, open-state wording. PR #64, verify green, dubai e2e 2/2
+- [x] ~~Two clocks in the hero~~ dropped: hero stays as is
+
+### Phase 2: food leads
+- [x] Kitchen as a tiffin stack (three tiers, two dishes each). PR #64
+- [x] Steam on dish-photo hover (desktop, motion allowed only)
+- [x] ~~Spice scale~~ dropped 19 Dec 2026 (no heat data; client call)
+- [ ] BLOCKED: real Dubai menu + AED prices → replace the six London dishes
+
+### Phase 3: a real room
+- [x] 1080p hero film + posters, AI room impression behind the lattice. PR #64
+- [x] Find-us map sky follows Dubai time; dusk share card. PR #64
+- [x] Directions as a ticket in Find us (address, metro, hours, map links)
+- [ ] BLOCKED: real room + dish photos replace the AI placeholders (src/assets/images/rooms/room-dubai.jpg, public/video/dubai/)
+
+### Phase 4: opening
+- [x] ~~Countdown, boarding-pass waitlist, arrival stamp~~ dropped: no pre-opening page, hero locked
+- [ ] BLOCKED: booking URL, hours, phone in src/data/branches.json, then status "open" (flips hero CTA, hours, title, menu link); replace "Opening soon." in page.lines
+- [ ] After go-live data: re-run scripts/make-og.mjs for the Dubai card ("opening soon" line)
+
+### Later
+- [ ] Arabic / bilingual sections: need copy + a native checker
+
 ## Engineering
 - [x] Perf + hydration fixes (premium-3D review, 25 Nov 2026). 25 Nov 2026: `npm run verify` green; hydration errors gone (fresh tab, full home scroll, 0 console errors)
   - [x] Budget: the breaches came from a stale snapshot (audit/data/perf-budget-phase3-before.txt). Current prod build, `PAGES=/ perf:budget` x3: perf 89, TBT 0 ms, 1076 KB, CLS 0.009, jank 0.2 %, all budgets met. Weight is 24 KB under the 1100 KB cap: any 3D work must lazy-load
