@@ -27,7 +27,8 @@ const dune = 'M0 270 C 120 230, 220 250, 300 222 S 480 260, 600 214 S 820 250, 9
       <div class="pin p2" aria-hidden="true"><span class="tag">{street.replace(', ', ' · ')}</span><i></i><b></b></div>
       <div class="pin p3" aria-hidden="true"><span class="tag">Metro · {line}</span><i></i><b></b></div>
     </div>
-    <div class="facts">
+    <div class="facts surface-paper">
+      <p class="stubline" aria-hidden="true"><span>Directions · Fatt Pundit {b.shortName}</span><span>Keep this ticket</span></p>
       <div><h3>Address</h3><p>{street}<br />{locality}, {city}</p></div>
       <div><h3>Metro</h3><p>{stations.join(', ')}</p></div>
       <div><h3>Hours</h3><p>{hours.length ? hours.map((h, i) => <>{i > 0 && <br />}{h.days} {h.text}</>) : 'Coming soon'}</p></div>
@@ -65,9 +66,12 @@ const dune = 'M0 270 C 120 230, 220 250, 300 222 S 480 260, 600 214 S 820 250, 9
     .p3 { left: 74%; top: 82%; }
     .p2 .tag { white-space: normal; text-align: center; max-width: 150px; }
   }
-  .facts { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
-  h3 { margin: 0 0 8px; font: 700 13px var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--color-gold); }
-  .facts p { margin: 0; font-size: 17px; line-height: 1.6; color: var(--color-paper-light); }
+  /* The facts as a paper ticket (Majlis Kit #38, without claiming a valet service we have not confirmed). */
+  .facts { margin-top: 40px; padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px 32px; border: 2px dashed var(--color-slate-deep); box-shadow: 8px 8px 0 var(--color-night); }
+  @media (min-width: 900px) { .facts { rotate: -0.6deg; } }
+  .stubline { grid-column: 1 / -1; margin: 0; padding-bottom: 14px; border-bottom: 2px dashed var(--color-slate-deep); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font: 700 13px var(--font-body); letter-spacing: .2em; text-transform: uppercase; color: var(--color-tiger-deep); }
+  h3 { margin: 0 0 8px; font: 700 13px var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: var(--color-tiger-deep); }
+  .facts p:not(.stubline) { margin: 0; font-size: 17px; line-height: 1.6; color: var(--color-ink); }
   .links { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 
   @supports (animation-timeline: view()) {
