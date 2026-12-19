@@ -4,6 +4,8 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import { dish } from '../../../lib/site-data';
 
+interface Props { open: boolean; menu: boolean }
+const { open, menu } = Astro.props;
 const food = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/dubai-page/food/*.jpg', { eager: true });
 const IDS = ['kolkata-chilly-chicken', 'momo-kid-goat', 'crunchy-pepper-crab', 'lamb-chops-black-bean-dust', 'crackling-spinach', 'hakka-chilly-paneer-lettuce-cups'];
 const cards = await Promise.all(IDS.map(async (id) => {
@@ -11,11 +13,13 @@ const cards = await Promise.all(IDS.map(async (id) => {
   return { id, name: d.name, description: d.description, src: food[`/src/assets/images/dubai-page/food/${id}.jpg`].default };
 }));
 ---
-<section class="kit" aria-labelledby="dxb-kitchens">
+<section id="kitchen" class="kit" aria-labelledby="dxb-kitchens">
   <div class="wrap">
     <header class="head">
       <h2 id="dxb-kitchens">From our kitchens</h2>
-      <p class="note">Dubai's menu is still being written. These are London favourites; the dishes and prices for the Hangout come with the opening date.</p>
+      {open
+        ? <p class="note">A few favourites from the wok.{menu && <> <a href="/dubai/menu/">See the full Dubai menu</a>.</>}</p>
+        : <p class="note">Dubai's menu is still being written. These are London favourites; the dishes and prices for the Hangout come with the opening date.</p>}
     </header>
     <ul class="grid">
       {cards.map((c) => (

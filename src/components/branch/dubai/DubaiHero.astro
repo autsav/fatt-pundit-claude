@@ -7,8 +7,19 @@
 import { getImage } from 'astro:assets';
 import bg from '../../../assets/images/dubai-page/bg-dunes.jpg';
 
-interface Props { name: string; street: string; tz: string }
-const { name, street, tz } = Astro.props;
+import { listCta } from '../../../lib/waitlist';
+import type { Branch } from '../../../lib/site-data';
+
+interface Props { b: Branch }
+const { b } = Astro.props;
+const { shortName: name, timezone: tz } = b;
+const street = b.address.street;
+const open = b.status === 'open';
+// Open with a booking link: "Book a table". Otherwise the honest list button (AUDIT B-06).
+const list = listCta(b);
+const cta = open && b.booking
+  ? { href: b.booking.url, label: 'Book a table', sr: ' (opens in a new tab)', attrs: { target: '_blank', rel: 'noopener', 'data-book': b.id } }
+  : { href: list.href, label: list.label, sr: list.sr, attrs: list.attrs };
 const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 72 });
 ---
 <section class="dxb-hero" data-dxb-hero aria-labelledby="dxb-title">
@@ -32,10 +43,10 @@ const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 72
         <div class="row">
           <div class="lines">
             <p class="note">Chinese technique, Indian spice. Kolkata’s own.</p>
-            <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong> · </span>Opening soon</p>
+            <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong>{!open && ' · '}</span>{!open && 'Opening soon'}</p>
           </div>
           <div class="actions">
-            <a class="fp-btn fp-btn--primary" href="#waitlist">Get the opening date</a>
+            <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.label}<span class="sr-only">{cta.sr}</span></a>
             <a class="btn-line" href="#find-us">Find us</a>
           </div>
         </div>

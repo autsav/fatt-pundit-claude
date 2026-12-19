@@ -1,9 +1,10 @@
 ---
 /** Dubai "Find us": a dune map that draws itself, then address, metro, hours and the two map links. */
-import { appleMapsUrl, directionsUrl, type Branch } from '../../../lib/site-data';
+import { appleMapsUrl, directionsUrl, hoursLines, type Branch } from '../../../lib/site-data';
 
 interface Props { b: Branch }
 const { b } = Astro.props;
+const hours = b.status === 'open' && b.hours ? hoursLines(b.hours) : [];
 const { street, locality, city } = b.address;
 const stations = b.page.stations;
 // "Mall of the Emirates (Red Line)" → "Red Line" for the map pin; the full name stays in the facts below.
@@ -26,7 +27,7 @@ const dune = 'M0 270 C 120 230, 220 250, 300 222 S 480 260, 600 214 S 820 250, 9
     <div class="facts">
       <div><h3>Address</h3><p>{street}<br />{locality}, {city}</p></div>
       <div><h3>Metro</h3><p>{stations.join(', ')}</p></div>
-      <div><h3>Hours</h3><p>Coming soon</p></div>
+      <div><h3>Hours</h3><p>{hours.length ? hours.map((h, i) => <>{i > 0 && <br />}{h.days} {h.text}</>) : 'Coming soon'}</p></div>
       <div class="links">
         <a class="fp-btn fp-btn--primary" href={directionsUrl(b)} target="_blank" rel="noopener">Google Maps<span class="sr-only"> (opens in a new tab)</span></a>
         <a class="fp-btn fp-btn--primary" href={appleMapsUrl(b)} target="_blank" rel="noopener">Apple Maps<span class="sr-only"> (opens in a new tab)</span></a>

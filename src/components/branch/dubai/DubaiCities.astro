@@ -1,0 +1,51 @@
+---
+/**
+ * "Two cities" (Majlis Kit #45): Soho hands over to Dubai. On wide screens with scroll timelines,
+ * a pinned pane shows Dubai under Soho and the gold seam slides left as you scroll, until Dubai
+ * fills the screen. Pure CSS: no script, scrolling is never captured.
+ * Fallback / phone / reduced motion: the two halves stack, both fully visible, no motion.
+ */
+---
+<section class="cities" aria-labelledby="cities-h">
+  <h2 id="cities-h" class="sr-only">From Soho to Dubai</h2>
+  <div class="pane">
+    <div class="city soho">
+      <p class="where">Soho · London</p>
+      <p class="word">Familiar</p>
+      <p class="line">Where the recipes grew up.</p>
+    </div>
+    <div class="city dubai">
+      <p class="where">Dubai</p>
+      <p class="word">New</p>
+      <p class="line">Same wok. A warmer address.</p>
+    </div>
+    <span class="seam" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .pane { display: flex; flex-direction: column; }
+  .city { display: flex; flex-direction: column; gap: 10px; padding: clamp(56px, 9vw, 120px) clamp(28px, 6vw, 96px); }
+  .soho { background: var(--color-slate-deep); color: var(--color-paper); }
+  .dubai { background: var(--color-sand); color: var(--color-ink-deep); text-align: end; align-items: flex-end; }
+  .where { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; }
+  .soho .where { color: var(--color-sand); }
+  .dubai .where { color: var(--color-tiger-deep); }
+  .word { margin: 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; line-height: 0.95; font-size: clamp(48px, 9vw, 128px); overflow-wrap: anywhere; }
+  .line { margin: 0; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(19px, 2vw, 26px); line-height: 1.4; }
+  .seam { display: none; }
+
+  /* The handover: a tall section, a pinned pane, Soho clipped back from the right, the seam riding its edge. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+      .cities { height: 220svh; view-timeline-name: --cities; view-timeline-axis: block; }
+      .pane { position: sticky; top: 0; height: 100svh; display: grid; overflow: hidden; container-type: inline-size; }
+      .city { grid-area: 1 / 1; justify-content: center; }
+      .soho { position: relative; z-index: 1; animation: cities-clip linear both; animation-timeline: --cities; animation-range: contain 0% contain 100%; }
+      .seam { display: block; grid-area: 1 / 1; justify-self: start; z-index: 2; width: 4px; margin-left: -2px; background: var(--color-gold);
+        animation: cities-seam linear both; animation-timeline: --cities; animation-range: contain 0% contain 100%; }
+    }
+  }
+  @keyframes cities-clip { from { clip-path: inset(0 12% 0 0); } to { clip-path: inset(0 100% 0 0); } }
+  @keyframes cities-seam { from { transform: translateX(88cqw); } to { transform: translateX(0); } }
+</style>
