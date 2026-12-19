@@ -122,7 +122,7 @@ const menuArt = { stampGold: await stampSrc(stampGoldArt, 220) };
 // Phase 8: sample lines never show, in the preview either; the board appears once the sheet has real lines.
 const specials = open ? (await loadSpecials()).filter((r) => !r.demo && (r.branch === b.id || r.branch === 'all')) : [];
 const others = branches.filter((o) => o.id !== b.id);
-const words = open ? [b.shortName] : [b.shortName, 'The Hangout', 'Boarding soon'];
+const words = open ? [b.shortName] : [b.shortName, 'The Hangout', 'Opening soon'];
 const pillOf = (o: Branch) => ({ shortName: o.shortName, timezone: o.timezone, hours: o.hours, status: o.status });
 const pill = { shortName: b.shortName, timezone: b.timezone, hours: b.hours, status: b.status };
 const hours = b.hours ? hoursLines(b.hours) : [];

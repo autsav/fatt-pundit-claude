@@ -1,17 +1,15 @@
 ---
 /**
- * Dubai arrival: a small card of the dusk film grows to full screen as you scroll while "Next stop / Dubai"
+ * Dubai arrival: a small card of the dusk film grows to full screen as you scroll while "New yet / familiar"
  * slide apart, then the name, the local time and the two actions land (tasks/2026-12-18-dubai-scroll-hero-plan.md).
  * No JS, or reduced motion: the landed state, no scroll track. Scrolling is never captured.
  */
 import { getImage } from 'astro:assets';
 import bg from '../../../assets/images/dubai-page/bg-dunes.jpg';
-import { listCta } from '../../../lib/waitlist';
 
 interface Props { name: string; street: string; tz: string }
 const { name, street, tz } = Astro.props;
 const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 72 });
-const cta = listCta({ id: 'dubai', shortName: name });
 ---
 <section class="dxb-hero" data-dxb-hero aria-labelledby="dxb-title">
   <div class="stage">
@@ -25,19 +23,19 @@ const cta = listCta({ id: 'dubai', shortName: name });
       </video>
       <div class="shade" aria-hidden="true"></div>
     </div>
-    <div class="split" aria-hidden="true"><span class="l">Next stop</span><span class="r">{name}</span></div>
-    <div class="labels" aria-hidden="true"><span>The Hangout · MoE</span><span>Scroll to land ↓</span></div>
+    <div class="split" aria-hidden="true"><span class="l">New yet</span><span class="r">familiar</span></div>
+    <div class="labels" aria-hidden="true"><span>{street}</span><span>Scroll ↓</span></div>
     <div class="landed">
       <div class="wrap landed-in">
         <p class="eyebrow">{street}</p>
         <h1 id="dxb-title" class="name"><span class="sr-only">Fatt Pundit </span>{name}</h1>
         <div class="row">
           <div class="lines">
-            <p class="note">Next stop: {name}.</p>
+            <p class="note">Chinese technique, Indian spice. Kolkata’s own.</p>
             <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong> · </span>Opening soon</p>
           </div>
           <div class="actions">
-            <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.short}<span class="sr-only">{cta.sr}</span></a>
+            <a class="fp-btn fp-btn--primary" href="#waitlist">Get the opening date</a>
             <a class="btn-line" href="#find-us">Find us</a>
           </div>
         </div>
