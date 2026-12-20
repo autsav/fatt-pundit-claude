@@ -20,7 +20,7 @@ export default function OpenNowPill({ branches, nameless = false }: { branches: 
       setLines(
         branches.map((b) => {
           const drop = (t: string) => (nameless ? t.replace(`${b.shortName} is `, '').replace(`${b.shortName} `, '').replace(/^./, (c) => c.toUpperCase()) : t);
-          if (b.status === 'opening-soon' || !b.hours) return { text: drop(`${b.shortName} is opening soon`), open: false };
+          if (b.status === 'opening-soon' || !b.hours) return { text: drop(`${b.shortName} is coming soon`), open: false };
           const s = openStatus(b.hours, b.timezone);
           return { text: drop(statusLine(b.shortName, s)), open: s.open };
         }),

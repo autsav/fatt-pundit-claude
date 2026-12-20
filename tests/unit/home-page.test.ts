@@ -87,7 +87,7 @@ describe('homepage content', () => {
     expect(band.match(/data-open-now\b/g)).toHaveLength(rooms.length);
     for (const b of rooms) expect(band, b.id).toContain(`href="#room-${b.id}"`);
     expect(band).toContain('href="/dubai/"');
-    expect(text(band)).toContain('Opening soon');
+    expect(text(band)).toContain('Coming soon');
   });
 
   it('keeps the header targets (#hero, #rooms)', () => {
@@ -161,7 +161,7 @@ describe('rooms: three doors', () => {
         expect(t, b.id).toContain(`Book ${b.shortName}`);
       } else {
         expect(t).toContain(list.label);
-        expect(t).toContain('Opening soon');
+        expect(t).toContain('Coming soon');
         expect(unescape(s)).toContain(list.href);
       }
     });

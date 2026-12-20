@@ -57,7 +57,7 @@ const no = () => String(++n).padStart(2, '0');
         <span class="fp-ledger-no desk-no" aria-hidden="true">{no()}</span>
         <div class="desk-main">
           <h2 class="desk-name">{b.shortName}</h2>
-          <p class="desk-status"><span class="fp-badge fp-badge--soon">Opening soon</span></p>
+          <p class="desk-status"><span class="fp-badge fp-badge--soon">Coming soon</span></p>
           <p class="desk-addr">{b.address.street}</p>
         </div>
         <div class="desk-acts"><a class="fp-btn" href={listCta(b).href} {...listCta(b).attrs}>{listCta(b).short}<span class="sr-only"> for {b.shortName}{listCta(b).sr}</span></a></div>

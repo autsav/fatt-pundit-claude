@@ -1,0 +1,65 @@
+---
+/**
+ * "Three screens, one window": one set of eight lines redraws itself from a Guangdong window lattice to a
+ * Kolkata jali to a mashrabiya as the section scrolls past (CSS `d` on a scroll timeline, no script).
+ * Fallback / reduced motion / Pause motion: the window holds the mashrabiya; the three small screens below
+ * always show all three, so nothing is lost. The three paths share one structure, which is what lets them morph.
+ */
+const A = 'M0 12L36 12M36 12L36 48M12 0L12 36M12 36L48 36M24 12L24 24M24 24L36 24M12 24L0 24M24 36L24 48';
+const B = 'M24 0L48 24M48 24L24 48M24 48L0 24M0 24L24 0M24 12L36 24M36 24L24 36M24 36L12 24M12 24L24 12';
+const C = 'M10 10L38 10M38 10L38 38M38 38L10 38M10 38L10 10M24 4L44 24M44 24L24 44M24 44L4 24M4 24L24 4';
+const screens = [
+  { place: 'Guangdong', name: 'Window lattice', d: A },
+  { place: 'Kolkata', name: 'Jali', d: B },
+  { place: 'Dubai', name: 'Mashrabiya', d: C },
+];
+---
+<section id="lattice" class="lat" aria-labelledby="lat-h" style={`--a:path('${A}');--b:path('${B}');--c:path('${C}')`}>
+  <div class="wrap col">
+    <h2 id="lat-h">Three screens, one window.</h2>
+    <p class="lede">A Guangdong window lattice, a Kolkata jali, a Gulf mashrabiya: one set of lines, redrawn.</p>
+    <div class="win" role="img" aria-label="A backlit carved screen behind an arched window">
+      <svg aria-hidden="true">
+        <defs><pattern id="lat-big" width="48" height="48" patternUnits="userSpaceOnUse"><path class="morph" d={C} /></pattern></defs>
+        <rect width="100%" height="100%" fill="url(#lat-big)" />
+      </svg>
+    </div>
+    <ul class="keys">
+        {screens.map((s, k) => (
+          <li>
+            <svg viewBox="0 0 96 96" aria-hidden="true">
+              <defs><pattern id={`lat-s${k}`} width="48" height="48" patternUnits="userSpaceOnUse"><path d={s.d} /></pattern></defs>
+              <rect width="96" height="96" fill={`url(#lat-s${k})`} />
+            </svg>
+            <span><b>{s.place}</b>{s.name}</span>
+          </li>
+        ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .lat { background: var(--color-ink-deep); color: var(--color-paper); padding: clamp(72px, 9vw, 120px) 0; view-timeline: --lat block; }
+  .col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  h2 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 1; }
+  .lede { margin: 20px 0 0; max-width: 34em; font-family: var(--font-note); font-style: italic; font-size: 19px; line-height: 1.5; color: var(--color-sand); }
+  .keys { list-style: none; margin: clamp(48px, 6vw, 72px) 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px clamp(28px, 5vw, 64px); text-align: left; }
+  .keys li { display: flex; align-items: center; gap: 12px; }
+  .keys svg { flex: none; width: 44px; height: 44px; background: var(--color-gold); }
+  .keys span { font-size: 15px; line-height: 1.4; color: var(--color-sand); }
+  .keys b { display: block; font-size: 16px; color: var(--color-paper); }
+  path { fill: none; stroke: var(--color-ink-deep); stroke-width: 5; stroke-linecap: square; }
+  .win { position: relative; width: min(100%, 600px, 78svh); margin: clamp(40px, 6vw, 72px) auto 0; aspect-ratio: 5 / 6; box-shadow: 0 0 120px color-mix(in srgb, var(--color-tiger) 35%, transparent); overflow: hidden; border-radius: 999px 999px 0 0; outline: 1px solid var(--color-gold); outline-offset: 12px;
+    background: radial-gradient(circle at 50% 38%, var(--color-paper-light) 0%, var(--color-gold) 30%, var(--color-tiger) 62%, var(--color-tiger-deep) 100%); }
+  .win svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  @keyframes lat-morph { 0%, 18% { d: var(--a); } 44%, 58% { d: var(--b); } 84%, 100% { d: var(--c); } }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not([data-motion='paused'])) .morph {
+        animation-name: lat-morph; animation-timing-function: linear; animation-fill-mode: both;
+        animation-timeline: --lat; animation-range: cover 15% cover 75%;
+      }
+    }
+  }
+</style>

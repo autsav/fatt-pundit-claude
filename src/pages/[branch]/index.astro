@@ -122,7 +122,7 @@ const menuArt = { stampGold: await stampSrc(stampGoldArt, 220) };
 // Phase 8: sample lines never show, in the preview either; the board appears once the sheet has real lines.
 const specials = open ? (await loadSpecials()).filter((r) => !r.demo && (r.branch === b.id || r.branch === 'all')) : [];
 const others = branches.filter((o) => o.id !== b.id);
-const words = open ? [b.shortName] : [b.shortName, 'The Hangout', 'Opening soon'];
+const words = open ? [b.shortName] : [b.shortName, 'The Hangout', 'Coming soon'];
 const pillOf = (o: Branch) => ({ shortName: o.shortName, timezone: o.timezone, hours: o.hours, status: o.status });
 const pill = { shortName: b.shortName, timezone: b.timezone, hours: b.hours, status: b.status };
 const hours = b.hours ? hoursLines(b.hours) : [];
@@ -171,7 +171,7 @@ const ld = {
     ? { openingHoursSpecification: Object.entries(b.hours).flatMap(([d, spans]) => spans.map(([opens, closes]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: DAY_NAMES[d], opens, closes }))) }
     : {}),
 };
-const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
+const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Coming soon at ${b.address.street}`;
 const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
 <Base title={title} description={description} og={b.id} canonical={b.homeUrl}>
@@ -208,7 +208,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
             <a class="fp-link fp-link--strong arrival-menus" href={`/${b.id}/menu/`}>See the menus</a>
           </div>
         )}
-        <!-- Opening soon: the list sits in the hero, the one thing a guest can do yet (Phase 7 §4.3). -->
+        <!-- Coming soon: the list sits in the hero, the one thing a guest can do yet (Phase 7 §4.3). -->
         {!open && (
           <div id="waitlist" class="hero-list" role="group" aria-labelledby="wl-title">
             <h2 id="wl-title" class="hero-list-h">Be first through the door</h2>
@@ -389,7 +389,7 @@ const description = `${p.lines.join(' ')} ${open ? `Book a table at ${fullAddres
             <div class="other-grid">
               {others.map((o, i) => (
                 <a class={`fp-postcard surface-paper other fp-frame ${i % 2 ? 'fp-tilt-r' : 'fp-tilt-l'}`} href={`/${o.id}/`} style={`view-transition-name: branch-${o.id}`}>
-                  <span class="fp-small">{o.status === 'open' ? o.address.city : 'Opening soon'}</span>
+                  <span class="fp-small">{o.status === 'open' ? o.address.city : 'Coming soon'}</span>
                   <span class="other-name">{o.shortName}</span>
                   <span class="fp-body">{o.address.street}</span>
                   <span class="other-pill"><OpenNowPill client:visible branches={[pillOf(o)]} nameless /></span>

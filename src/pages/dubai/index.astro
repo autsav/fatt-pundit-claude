@@ -8,46 +8,43 @@
 import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/site/SiteHeader.astro';
 import SiteFooter from '../../components/site/SiteFooter.astro';
-import NextStep from '../../components/site/NextStep.astro';
 import DubaiHero from '../../components/branch/dubai/DubaiHero.astro';
 import DubaiStory from '../../components/branch/dubai/DubaiStory.astro';
-import DubaiMeeting from '../../components/branch/dubai/DubaiMeeting.astro';
 import DubaiKitchen from '../../components/branch/dubai/DubaiKitchen.astro';
 import DubaiCities from '../../components/branch/dubai/DubaiCities.astro';
 import DubaiRoom from '../../components/branch/dubai/DubaiRoom.astro';
-import DubaiFind from '../../components/branch/dubai/DubaiFind.astro';
+import DubaiLattice from '../../components/branch/dubai/DubaiLattice.astro';
+import DubaiRoute from '../../components/branch/dubai/DubaiRoute.astro';
+import DubaiHorizon from '../../components/branch/dubai/DubaiHorizon.astro';
 import ChapterRail from '../../components/site/ChapterRail.astro';
 import { fullAddress, getBranches } from '../../lib/site-data';
-import { dishPhoto } from '../../lib/dish-photos';
 
 const branches = await getBranches();
 const b = branches.find((x) => x.id === 'dubai')!;
 const others = branches.filter((o) => o.id !== 'dubai');
 // The page goes live when the room opens: branches.json `status: "open"` (plus hours, booking) flips the wording.
 const open = b.status === 'open';
-const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Opening soon at ${b.address.street}`;
-const description = `${b.page.lines.join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
+const title = open ? `Fatt Pundit ${b.shortName} · Indo-Chinese Hakka restaurant · ${b.address.street}` : `Fatt Pundit ${b.shortName} · Coming soon`;
+// The street line stays out of the description until the address is confirmed (CLIENT-INPUTS #61).
+const description = `${b.page.lines.filter((l) => open || !l.includes(b.address.street)).join(' ')} ${open ? `Book a table at ${fullAddress(b)}.` : 'Join the list for opening news.'}`;
 ---
 <Base title={title} description={description} og={b.id} canonical={b.homeUrl}>
-  <a slot="skip" class="skip" href="#find-us">Skip to the address</a>
+  <a slot="skip" class="skip" href="#horizon">Skip to opening news</a>
   <SiteHeader branches={branches} current={b} />
 
   <main id="content" class="dxb">
     <DubaiHero b={b} />
     <DubaiStory branches={branches} />
+    <DubaiLattice />
     <DubaiCities />
     <DubaiKitchen open={open} menu={b.menus.length > 0} />
-    <DubaiMeeting />
     <DubaiRoom />
-    <DubaiFind b={b} />
-
-    <NextStep label={open ? 'Also in London' : 'Meanwhile'} title="Book in London." line={open ? 'Two more rooms, in Soho and Covent Garden.' : 'Two rooms are open now, while Dubai gets ready.'} photo={dishPhoto('crispy-okra-salt-n-pepper')} actions={[
-      { href: '/book/', label: 'Book in London', primary: true },
-      ...others.map((o) => ({ href: `/${o.id}/`, label: `Visit ${o.shortName}` })),
-    ]} />
+    {/* Find us (address, metro, hours) returns when the address is confirmed and the room opens: DubaiFind.astro. */}
+    <DubaiRoute />
+    <DubaiHorizon b={b} others={others} />
   </main>
 
-  <ChapterRail chapters={[['story', 'Story'], ['kitchen', 'Food'], ['room', 'Room'], ['find-us', 'Find us']]} />
+  <ChapterRail chapters={[['story', 'Story'], ['kitchen', 'Food'], ['room', 'Room'], ['route', 'Route']]} />
   <SiteFooter branches={branches} />
 </Base>
 

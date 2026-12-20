@@ -41,7 +41,7 @@ const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preT
         <h3><a href={`/${b.id}/`}>{b.shortName}.</a></h3>
         {b.id === dubai.id ? (
           <>
-            <p class="fp-badge fp-badge--soon">Opening soon</p>
+            <p class="fp-badge fp-badge--soon">Coming soon</p>
             <a class="fp-btn fp-btn--sm" href={list.href} {...list.attrs}>{list.label}{list.sr && <span class="sr-only">{list.sr}</span>}</a>
           </>
         ) : (

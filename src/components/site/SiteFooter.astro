@@ -1,23 +1,18 @@
 ---
-import { directionsUrl, hoursLines, prettyPhone, type Branch } from '@/lib/site-data';
-import { listCta } from '@/lib/waitlist';
+import { Image } from 'astro:assets';
+import type { Branch } from '@/lib/site-data';
+import stamp from '@/assets/images/brand/stamp-orange.png';
 import Goodbye from './Goodbye.astro';
-import Namemark from './Namemark.astro';
 
 interface Props {
   branches: Branch[];
   home?: boolean;
 }
 const { branches, home = false } = Astro.props;
-// Newsletter: shows once the client's email tool is set (its form POST URL,
-// e.g. Mailchimp/Klaviyo embed action) in PUBLIC_NEWSLETTER_ACTION.
-const newsletter = import.meta.env.PUBLIC_NEWSLETTER_ACTION as string | undefined;
 // Gift vouchers: only when a voucher link exists in branches.json (no link that leads elsewhere).
 const vouchers = branches.find((b) => b.vouchersUrl)?.vouchersUrl;
 const path = Astro.url.pathname;
 const cur = (href: string) => (path === href ? 'page' : undefined);
-const year = Math.min(...branches.map((b) => Number(b.page?.opened)).filter(Boolean));
-const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 ---
 <footer class="foot" id="footer">
   {home && <div class="wrap goodbye">
@@ -33,96 +28,31 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
     </div>
   </div>}
 
-  <!-- 1 · The rooms: what a guest needs to get there, in text (premium footers lead with the places, not buttons;
-       Book stays in the phone dock). Address, today's status, phone and the three actions are always on show;
-       the week's hours and the email sit behind one disclosure. -->
-  <section class="wrap rooms" id="footer-menus" aria-labelledby="foot-rooms-h">
-    <h2 id="foot-rooms-h" class="sr-only">Our restaurants</h2>
-    <div class="rooms-grid">
-      {branches.map((b) => {
-        const live = b.status === 'open';
-        const addr = `${b.address.street}${b.address.postcode ? `, ${b.address.postcode}` : ''}`;
-        return (
-          <article class="room">
-            <h3 class="room-head">
-              <a class="room-name" href={`/${b.id}/`} aria-current={cur(`/${b.id}/`)}>{b.shortName}</a>
-            </h3>
-            {live && b.hours
-              ? <p class="status" data-foot-hours={JSON.stringify(b.hours)} data-tz={b.timezone}><span class="dot" aria-hidden="true"></span><span data-status>Hours below</span></p>
-              : <p class="status"><span class="dot dot--soon" aria-hidden="true"></span>Opening soon</p>}
-            <address>{addr}</address>
-            {live && b.phone && <a class="room-tel num" href={tel(b.phone)}>{prettyPhone(b.phone)}<span class="sr-only"> (call {b.shortName})</span></a>}
-            <ul class="room-acts" role="list">
-              {live && b.booking
-                ? <li><a class="act act--book" href={b.booking.url} data-book={b.id} rel="noopener">Book<span class="sr-only"> at {b.shortName}</span></a></li>
-                : <li><a class="act act--book" href={listCta(b).href} {...listCta(b).attrs} data-focus-list>{listCta(b).short}<span class="sr-only">{listCta(b).sr}</span></a></li>}
-              {live && <li><a class="act" href={`/${b.id}/menu/`} aria-current={cur(`/${b.id}/menu/`)}>Menus<span class="sr-only"> at {b.shortName}</span></a></li>}
-              <li><a class="act" href={directionsUrl(b)} target="_blank" rel="noopener">Directions<span class="sr-only"> to {b.shortName} (opens in a new tab)</span></a></li>
-            </ul>
-            {live && b.hours && (
-              <details class="hours">
-                <summary>All hours<span class="sr-only"> at {b.shortName}</span></summary>
-                <dl>{hoursLines(b.hours).map((l) => <><dt>{l.days}</dt><dd>{l.text}</dd></>)}</dl>
-                {b.email && <a class="room-mail" href={`mailto:${b.email}`}>{b.email}</a>}
-              </details>
-            )}
-          </article>
-        );
-      })}
-    </div>
-  </section>
-
-  <!-- 2 · One quiet row: the rest of the house on the left, the tiger's socials on the right. -->
-  <div class="wrap house">
+  <!-- One slim row (design canvas, 20 Dec 2026): the stamp, the house links, where we are. Opening hours, booking and
+       directions live on each room's page; an unopened room shows no street until its address is confirmed. -->
+  <div class="slim">
+    <a class="stamp" href="/" aria-label="Fatt Pundit, home"><Image src={stamp} alt="" height={192} width={Math.round((192 * stamp.width) / stamp.height)} /></a>
     <nav class="foot-index" id="site-index" aria-label="Site index">
-      <ul role="list">
-        <li><a href="/book/" aria-current={cur('/book/')}>Book a table</a></li>
-        <li><a href="/groups/" aria-current={cur('/groups/')}>Groups and big tables</a></li>
+      <ul role="list" id="footer-menus">
         <li><a href="/our-story/" aria-current={cur('/our-story/')}>Our story</a></li>
+        <li><a href="/soho/menu/" data-menus-open aria-haspopup="dialog">Menu</a></li>
+        <li><a href="/#rooms">Locations</a></li>
+        <li><a href="/allergens/" aria-current={cur('/allergens/')}>Allergens</a></li>
+        <li><a href="/privacy/" aria-current={cur('/privacy/')}>Privacy</a></li>
+        <li><a href="/accessibility/" aria-current={cur('/accessibility/')}>Accessibility</a></li>
         {vouchers && <li><a href={vouchers} target="_blank" rel="noopener">Gift vouchers<span class="sr-only"> (opens in a new tab)</span></a></li>}
       </ul>
     </nav>
-    {newsletter && (
-      <form class="news" action={newsletter} method="post" target="_blank">
-        <label for="news-email">News, now and then</label>
-        <div class="news-row"><input id="news-email" class="fp-input" type="email" name="EMAIL" autocomplete="email" required placeholder="you@example.com" /><button class="fp-btn fp-btn--primary fp-btn--sm" type="submit">Sign up</button></div>
-      </form>
-    )}
-    <ul class="social" role="list" aria-label="Follow the tiger">
-      <li><a href="https://www.instagram.com/fattpundit/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.2 6.8v.01" /></svg><span class="sr-only">Instagram (opens in a new tab)</span></a></li>
-      <li><a href="https://www.facebook.com/fattpundit/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 21v-8h3l.5-3.5h-3.5V7.3c0-1 .4-1.8 1.9-1.8H18V2.4c-.4 0-1.6-.2-2.9-.2-2.7 0-4.6 1.7-4.6 4.7v2.6H7.5V13h3v8" /></svg><span class="sr-only">Facebook (opens in a new tab)</span></a></li>
-      <li><a href="https://x.com/FattPundit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="x" d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.6l5.24 6.93ZM17.6 20.64h2.04L6.49 3.24H4.3Z" /></svg><span class="sr-only">X (opens in a new tab)</span></a></li>
-    </ul>
-  </div>
-
-  <!-- 4 · Wordmark -->
-  <div class="mark" data-foot-mark>
-    <a class="mark-word" href="/" aria-label="Fatt Pundit, home"><Namemark /></a>
-    <!-- Gold foil for the namemark (guidelines p.38–41: foil on the bill holder and apron). Path space is y-flipped: 136 = top. -->
-    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs><linearGradient id="nm-foil" gradientUnits="userSpaceOnUse" x1="0" y1="136" x2="0" y2="0"><stop offset="0" stop-color="#f3d89a" /><stop offset="0.55" stop-color="var(--color-gold)" /><stop offset="1" stop-color="#8a6a2e" /></linearGradient></defs></svg>
-    <p class="mark-strip">{branches.map((b) => b.shortName).join(' · ')}{Number.isFinite(year) && ` · Est. ${year}`}</p>
-  </div>
-
-  <!-- 5 · Legal -->
-  <div class="legal">
-    <div class="wrap legal-in">
+    <div class="where">
+      <p>{branches.filter((b) => b.status === 'open').map((b, k) => <>{k > 0 && ' · '}<a href={`/${b.id}/`} aria-current={cur(`/${b.id}/`)}>{b.address.street}, {b.shortName}</a></>)}</p>
+      {branches.filter((b) => b.status !== 'open').map((b) => <p class="soon"><a href={`/${b.id}/`} aria-current={cur(`/${b.id}/`)}>{b.shortName}, coming soon</a></p>)}
       <p>© {new Date().getFullYear()} Fatt Pundit</p>
-      <div class="legal-row">
-        <nav aria-label="Legal">
-          <a href="/privacy/" aria-current={cur('/privacy/')}>Privacy</a>
-          <a href="/booking-terms/" aria-current={cur('/booking-terms/')}>Booking terms</a>
-          <a href="/allergens/" aria-current={cur('/allergens/')}>Allergens</a>
-          <a href="/accessibility/" aria-current={cur('/accessibility/')}>Accessibility</a>
-        </nav>
-        <button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false">Pause motion</button>
-        <a class="totop" href="#">Back to top <span aria-hidden="true">↑</span></a>
-      </div>
-      <p class="fine">We make every effort to avoid cross-contamination, but cannot guarantee dishes and drinks are allergen-free. Please tell us about any dietary requirements when you book.{import.meta.env.PUBLIC_LAUNCH !== 'true' && ' Website demo: prices and photos to be confirmed.'}</p>
     </div>
   </div>
+  <!-- Pause motion (WCAG 2.2.2) stays on every page but out of sight: it appears when reached by keyboard. -->
+  <button type="button" class="motion-toggle" data-motion-toggle aria-pressed="false">Pause motion</button>
 </footer>
 <script>
-  import { openStatus, statusLine } from '@/lib/hours';
   // Pause motion (WCAG 2.2.2): stops the rain, the loop videos and the pulsing dots. Remembered on this device.
   const html = document.documentElement;
   const btn = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
@@ -139,33 +69,8 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
     window.dispatchEvent(new Event('fp:motion'));
   });
   show();
-
-  // Live status per room, in its own time zone ("Open until 10.30pm"). Far below the fold, so no layout shift.
-  // Repainted every minute, so a tab left open doesn't say "Open until 10.30pm" after closing.
-  const footStatus = () => {
-    for (const el of document.querySelectorAll<HTMLElement>('[data-foot-hours]')) {
-      try {
-        const s = openStatus(JSON.parse(el.dataset.footHours!), el.dataset.tz!);
-        el.querySelector('[data-status]')!.textContent = statusLine('', s);
-        el.dataset.state = s.open ? 'open' : 'closed';
-      } catch {}
-    }
-  };
-  footStatus();
-  setInterval(footStatus, 60_000);
-
-  // Wordmark: slides out of its slot in till steps once on screen. No JS / calm / paused: already in place (CSS).
-  const mark = document.querySelector<HTMLElement>('[data-foot-mark]');
-  if (mark && !matchMedia('(prefers-reduced-motion: reduce)').matches && html.dataset.motion !== 'paused') {
-    mark.classList.add('is-armed');
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      mark.classList.add('is-in');
-    }, { threshold: 0.4 });
-    io.observe(mark);
-  }
 </script>
+
 <style>
   /* A premium, minimal footer (owner brief, 25 Nov 2026): the restaurants' facts first, set in type with room to
      breathe; text links, not a stack of buttons; one row for the rest; the gold wordmark signs off. */
@@ -199,84 +104,20 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
     .goodbye-h { margin-inline: auto; }
   }
 
-  /* 1 · The rooms */
-  .rooms { padding-block: clamp(40px, 5vw, 72px); border-top: 1px solid rgb(203 160 82 / 0.3); }
-  .goodbye + .rooms { border-top-color: rgb(203 160 82 / 0.3); }
-  .foot > .rooms:first-child { border-top: 0; padding-top: 0; }
-  .rooms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 0; }
-  @media (min-width: 901px) {
-    .room { padding-inline: clamp(24px, 3vw, 44px); }
-    .room:first-child { padding-left: 0; }
-    .room + .room { border-left: 1px solid rgb(203 160 82 / 0.45); }
-  }
-  .room { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums; }
-  .room-head { font: inherit; }
-  .room-name { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-gold); }
-  .foot .room-name { color: var(--color-paper); }
-  .status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--color-gold); margin-bottom: 6px; }
-  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--color-gold); }
-  .status[data-state='closed'] .dot { background: var(--color-tiger-bright); }
-  .dot--soon { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-gold); }
-  address { font-style: normal; }
-  .room-tel { display: inline-flex; align-items: center; min-height: 44px; letter-spacing: var(--tracking-copy); }
-  .room-acts { display: flex; flex-wrap: wrap; gap: 0 22px; }
-  .foot .act { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; text-decoration: underline; text-decoration-color: rgb(218 199 181 / 0.35); text-underline-offset: 5px; }
-  .foot .act--book { text-decoration-color: var(--color-tiger-bright); text-decoration-thickness: 2px; font-weight: 700; }
-  .hours > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 14px; color: rgb(218 199 181 / 0.8); list-style: none; }
-  .hours > summary::-webkit-details-marker { display: none; }
-  .hours > summary::after { content: '+'; color: var(--color-gold); transition: rotate var(--dur-fast) var(--curve-out); }
-  .hours[open] > summary::after { rotate: 45deg; }
-  .hours dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; font-size: 14px; padding-bottom: 6px; }
-  .hours dt { color: rgb(218 199 181 / 0.8); } .hours dd { margin: 0; }
-  .room-mail { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; overflow-wrap: anywhere; }
-  @media (max-width: 900px) and (min-width: 641px) { .rooms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) {
-    .rooms-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .room { gap: 2px; padding-block: 16px; border-top: 1px solid rgb(203 160 82 / 0.2); }
-    .room:first-child { border-top: 0; padding-top: 0; }
-    .room-name { min-height: 40px; }
-    .status { margin-bottom: 4px; }
-  }
-
-  /* 2 · The house row */
-  .house { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; padding-block: 12px; border-top: 1px solid rgb(203 160 82 / 0.3); }
-  .foot-index ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
-  .foot-index a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
-  .news { display: grid; gap: 6px; flex: 1 1 320px; max-width: 420px; }
-  .news label { font-size: 14px; }
-  .news-row { display: flex; gap: 8px; }
-  .news input { flex: 1; min-width: 0; }
-  .social { display: flex; gap: 4px; margin-inline-start: auto; }
-  .social a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
-  .social svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .social svg .x { fill: currentColor; stroke: none; }
-  @media (max-width: 640px) { .foot-index ul { gap: 0 18px; } .foot-index a { font-size: 14px; } .social { margin-inline-start: -10px; } }
-
-  /* 3 · Wordmark: a ticket rising out of its slot, ending whole (the namemark is never cropped, guidelines p.16).
-     Default (no JS, calm, paused) is the end state. */
-  .mark { overflow: clip; border-top: 1px solid rgb(203 160 82 / 0.3); padding-top: clamp(20px, 3vw, 40px); }
-  /* The approved namemark (Namemark.astro), not typed: 10em wide at 0.7em tall, so 8vw keeps it inside the screen. */
-  .mark-word { display: block; width: fit-content; margin-inline: auto; padding-bottom: 0.12em; font-size: clamp(1.75rem, 8vw, 7.5rem); line-height: 0; }
-  .mark-word :global(svg) { fill: url(#nm-foil); }
-  .foot .mark-word, .foot .mark-word:hover { text-decoration: none; }
-  .mark-strip { position: relative; z-index: 1; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: var(--tracking-title); text-transform: uppercase; color: var(--color-sand); background: var(--color-ink); }
-  .mark.is-armed .mark-word { translate: 0 40%; }
-  .mark.is-armed .mark-strip { opacity: 0; }
-  .mark.is-armed.is-in .mark-word { translate: 0 0; transition: translate var(--dur-story-long, 900ms) steps(10, end); }
-  .mark.is-armed.is-in .mark-strip { opacity: 1; transition: opacity var(--dur-panel) var(--curve-out) var(--dur-story-long, 900ms); }
-  :global(html[data-motion='paused']) .mark.is-armed .mark-word { translate: 0 0; transition: none; }
-  :global(html[data-motion='paused']) .mark.is-armed .mark-strip { opacity: 1; transition: none; }
-
-  /* 4 · Legal */
-  .legal { background: #1f1c19; color: rgb(218 199 181 / 0.75); font-size: var(--step-fine); line-height: 1.5; }
-  .legal-in { display: grid; gap: 6px; padding-block: 12px 16px; }
-  .legal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-  .legal nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
-  .legal a { display: inline-flex; align-items: center; min-height: 44px; }
-  .totop { margin-left: auto; }
-  .motion-toggle { min-height: 44px; padding: 0 14px; border: 1px solid rgb(203 160 82 / 0.5); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: var(--step-fine); cursor: pointer; }
-  .motion-toggle[aria-pressed='true'] { background: rgb(203 160 82 / 0.18); color: var(--color-gold); }
-  .motion-toggle:hover { color: var(--color-gold); }
-  .fine { font-size: var(--step-fine); max-width: 80ch; padding-top: 4px; }
-  @media (max-width: 640px) { .totop { margin-left: 0; } }
+  /* One minimal row (design canvas, 20 Dec 2026): stamp, six links, where we are. */
+  .foot { padding-top: 0; background-color: var(--color-ink-deep); background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-tiger-deep) 55%, var(--color-ink-deep)) 0, transparent 150px); }
+  .goodbye { padding-top: clamp(64px, 7vw, 112px); }
+  .goodbye + .slim { border-top: 1px solid rgb(203 160 82 / 0.3); }
+  .slim { display: flex; flex-wrap: wrap; align-items: center; gap: 28px clamp(24px, 2.5vw, 36px); max-width: 1440px; margin: 0 auto; padding: clamp(96px, 9vw, 140px) clamp(20px, 4.5vw, 64px) clamp(72px, 7vw, 104px); }
+  .stamp { flex: none; display: block; }
+  .stamp :global(img) { display: block; height: 96px; width: auto; }
+  .foot-index { flex: 1 1 320px; min-width: 0; }
+  .foot-index ul { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.1vw, 32px); }
+  .foot-index a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; letter-spacing: 0.16em; white-space: nowrap; text-transform: uppercase; color: var(--color-paper); }
+  .where { display: grid; gap: 8px; text-align: right; font-size: 14px; line-height: 1.5; letter-spacing: 0.02em; }
+  .foot .soon a { color: var(--color-gold); }
+  .foot { position: relative; }
+  .motion-toggle { position: absolute; right: clamp(20px, 4.5vw, 64px); bottom: 20px; padding: 10px 16px; border: 1px solid var(--color-gold); background: var(--color-ink-deep); color: var(--color-paper); font: inherit; font-size: 14px; cursor: pointer; opacity: 0; }
+  .motion-toggle:focus-visible, .motion-toggle[aria-pressed='true'] { opacity: 1; }
+  @media (max-width: 1000px) { .where { flex-basis: 100%; text-align: left; } }
 </style>

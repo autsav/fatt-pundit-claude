@@ -91,7 +91,7 @@ const afterHero = onBranchHome && current?.status === 'open' ? { 'data-after-her
         <a class="index-main" href={`/${b.id}/`} aria-current={b.id === current?.id && onBranchHome ? 'page' : undefined}>
           <span class="index-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <span class="index-name">{b.shortName}</span>
-          <span class="index-note">{b.status === 'open' ? b.address.street : 'Opening soon'}</span>
+          <span class="index-note">{b.status === 'open' ? b.address.street : 'Coming soon'}</span>
         </a>
         <span class="index-acts">
           {b.status === 'open' && b.booking ? (

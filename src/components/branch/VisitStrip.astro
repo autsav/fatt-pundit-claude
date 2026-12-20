@@ -19,7 +19,7 @@ const { branch: b, stations } = Astro.props;
         <dt data-vs-day>Today</dt>
         {b.hours
           ? <dd data-vs-today data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}><a class="fp-link fp-link--quiet" href="#visit">See today's hours</a></dd>
-          : <dd><span class="fp-badge fp-badge--soon">Opening soon</span></dd>}
+          : <dd><span class="fp-badge fp-badge--soon">Coming soon</span></dd>}
       </div>
       <div>
         <dt>Address</dt>

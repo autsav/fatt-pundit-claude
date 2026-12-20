@@ -62,7 +62,7 @@ const list = listCta(dubai);
             <h3 class="room-name"><a href={`/${b.id}/`}>{b.shortName}</a></h3>
             {soon ? (
               <>
-                <p class="fp-badge fp-badge--soon">Opening soon</p>
+                <p class="fp-badge fp-badge--soon">Coming soon</p>
                 <a class="fp-btn" href={list.href} {...list.attrs}>{list.label}{list.sr && <span class="sr-only">{list.sr}</span>}</a>
               </>
             ) : (

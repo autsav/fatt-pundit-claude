@@ -13,8 +13,9 @@ import type { Branch } from '../../../lib/site-data';
 interface Props { b: Branch }
 const { b } = Astro.props;
 const { shortName: name, timezone: tz } = b;
-const street = b.address.street;
 const open = b.status === 'open';
+// The address is unconfirmed (CLIENT-INPUTS #61): it shows only once the room is open.
+const street = open ? b.address.street : 'Fatt Pundit';
 // Open with a booking link: "Book a table". Otherwise the honest list button (AUDIT B-06).
 const list = listCta(b);
 const cta = open && b.booking
@@ -43,11 +44,11 @@ const bgImg = await getImage({ src: bg, width: 1920, format: 'webp', quality: 72
         <div class="row">
           <div class="lines">
             <p class="note">Chinese technique, Indian spice. Kolkata’s own.</p>
-            <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong>{!open && ' · '}</span>{!open && 'Opening soon'}</p>
+            <p class="clock"><span data-dxb-when hidden>In {name} it’s <strong data-dxb-clock data-tz={tz}></strong>{!open && ' · '}</span>{!open && 'Coming soon'}</p>
           </div>
           <div class="actions">
             <a class="fp-btn fp-btn--primary" href={cta.href} {...cta.attrs}>{cta.label}<span class="sr-only">{cta.sr}</span></a>
-            <a class="btn-line" href="#find-us">Find us</a>
+            <a class="btn-line" href="#route">The route</a>
           </div>
         </div>
       </div>

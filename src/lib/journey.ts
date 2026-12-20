@@ -80,7 +80,7 @@ export function journey(p: number, legs: LL[][]): JourneyState {
     const first = i === 0 ? GATHER.guangdong : GATHER.calcutta;
     const gathered: Item[] =
       i === 0 || i === 1 ? [...(i === 1 ? GUANGDONG_ITEMS : []), ...first.filter(([, t]) => f >= t).map(([it]) => it)] : ALL_ITEMS;
-    const year = ['Setting sail', f < 0.5 ? '1770s' : 'Early 1900s', f < 0.5 ? '2019' : '2021', 'Opening soon'][i];
+    const year = ['Setting sail', f < 0.5 ? '1770s' : 'Early 1900s', f < 0.5 ? '2019' : '2021', 'Coming soon'][i];
     const scene = ['packing', f < 0.5 ? 'spice' : 'wok', f < 0.5 ? 'soho' : 'covent-garden', 'dubai'][i];
     return {
       ...base, phase: 'hold', stop: id, f, camera: { lon, lat, z: 1 }, year, gathered, scene,

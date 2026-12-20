@@ -22,7 +22,7 @@ export default function BranchArrival({ words, branch, pill = true, address }: P
   // Plain words from the same hours helper the pill uses; before hydration the line is just the address.
   const [state, setState] = useState('');
   useEffect(() => {
-    const tick = () => setState(branch.status === 'opening-soon' || !branch.hours ? 'Opening soon' : openStatus(branch.hours, branch.timezone).open ? 'Open now' : 'Closed now');
+    const tick = () => setState(branch.status === 'opening-soon' || !branch.hours ? 'Coming soon' : openStatus(branch.hours, branch.timezone).open ? 'Open now' : 'Closed now');
     tick();
     const t = window.setInterval(tick, 60_000);
     return () => window.clearInterval(t);

@@ -499,7 +499,7 @@ export default function MenuBook({
 
         {place?.soon ? (
           <div className="menu-soon mt-8 w-full max-w-[560px]">
-            <p className="m-0 font-label text-[13px] font-bold uppercase tracking-title text-tiger-deep">Opening soon</p>
+            <p className="m-0 font-label text-[13px] font-bold uppercase tracking-title text-tiger-deep">Coming soon</p>
             <h3 className="m-0 mt-2 font-note text-[clamp(26px,3vw,34px)] font-medium normal-case italic leading-tight tracking-normal">{place.name}, {place.street}</h3>
             <p className="m-0 mt-3 text-[16px] leading-snug">The menu is being written. These are coming with us:</p>
             <ul className="m-0 mt-3 list-none p-0">

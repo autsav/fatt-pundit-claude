@@ -1,0 +1,96 @@
+---
+/**
+ * "On the horizon": the page's close. "Dubai." shimmers through heat haze once, when it first comes into
+ * view, then stays sharp (SVG turbulence; a few lines of script start it). Two actions as liquid-gold buttons:
+ * the honest list button (Instagram until the list exists) and London.
+ * No script / reduced motion / Pause motion: the title is simply sharp.
+ */
+import { listCta } from '../../../lib/waitlist';
+import type { Branch } from '../../../lib/site-data';
+
+interface Props { b: Branch; others: Branch[] }
+const { b, others } = Astro.props;
+const cta = listCta(b);
+---
+<section id="horizon" class="hz" aria-labelledby="hz-h">
+  <svg width="0" height="0" aria-hidden="true"><defs>
+    <filter id="dxb-haze" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.05" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G">
+        <animate id="dxb-mir" attributeName="scale" values="26;12;0" keyTimes="0;0.55;1" dur="2.8s" begin="indefinite" fill="freeze" />
+      </feDisplacementMap>
+    </filter>
+  </defs></svg>
+  <div class="sky">
+  <div class="sun" aria-hidden="true"></div>
+  <p class="eyebrow">On the horizon</p>
+  <div class="title">
+    <h2 id="hz-h" data-dxb-mirage>{b.shortName}.</h2>
+    <p class="mirror" aria-hidden="true">{b.shortName}.</p>
+  </div>
+  <svg class="dunes" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+    <path class="d1" d="M0 40C240 0 420 60 640 34S1100 4 1440 44V360H0Z" />
+    <path class="d2" d="M0 120C200 70 380 130 600 104S1000 60 1440 120V360H0Z" />
+    <path class="d3" d="M0 200C260 150 520 220 760 190S1200 150 1440 210V360H0Z" />
+    <path class="d4" d="M0 240C300 210 600 260 900 236S1260 220 1440 246V360H0Z" />
+  </svg>
+  </div>
+  <div class="base"><div class="wrap acts-row">
+    <div class="words">
+      <p class="soon">Coming soon.</p>
+      <p class="line">Two rooms are open now, while Dubai gets ready.</p>
+    </div>
+    <div class="actions">
+      <a class="gold" href={cta.href} {...cta.attrs}><span>{cta.label}<span class="sr-only">{cta.sr}</span></span></a>
+      <a class="gold" href="/book/"><span>Book in London</span></a>
+      {others.map((o) => <a class="fp-link" href={`/${o.id}/`}>Visit {o.shortName}</a>)}
+    </div>
+  </div></div>
+</section>
+
+<script>
+  const anim = document.getElementById('dxb-mir') as unknown as SVGAnimationElement | null;
+  const title = document.querySelector('[data-dxb-mirage]');
+  // Read the setting when the title arrives, so Pause motion pressed further up the page still counts.
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'paused';
+  if (anim && title) {
+    new IntersectionObserver((entries, io) => {
+      if (entries[0].isIntersecting) { if (!calm()) anim.beginElement(); io.disconnect(); }
+    }, { threshold: 0.6 }).observe(title);
+  }
+</script>
+
+<style>
+  .hz { display: flex; flex-direction: column; min-height: min(900px, 100svh); color: var(--color-paper); }
+  .sky { position: relative; flex: 1 1 auto; min-height: 520px; overflow: hidden;
+    background: linear-gradient(180deg, var(--color-ink-deep) 0%, var(--color-tiger-deep) 16%, var(--color-tiger) 36%, var(--color-gold) 58%, color-mix(in srgb, var(--color-gold) 40%, var(--color-paper)) 68%); }
+  .sun { position: absolute; left: 50%; top: 22%; width: min(320px, 60vw); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+    background: radial-gradient(circle, var(--color-paper-light) 0%, var(--color-gold) 48%, transparent 72%); }
+  .eyebrow { position: relative; margin: clamp(56px, 8vw, 96px) 0 0; padding-inline: clamp(16px, 4vw, 40px); font-size: 15px; letter-spacing: 0.3em; text-transform: uppercase; }
+  .title { position: relative; margin-top: clamp(24px, 6vw, 72px); }
+  .mirror { position: absolute; left: 0; right: 0; top: 100%; margin: -0.16em 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(96px, 17vw, 232px); line-height: 1; letter-spacing: -0.02em; color: var(--color-ink-deep); opacity: 0.2; transform: scaleY(-1); -webkit-mask-image: linear-gradient(to bottom, transparent 15%, #000); mask-image: linear-gradient(to bottom, transparent 15%, #000); pointer-events: none; }
+  h2 { position: relative; margin: 0; text-align: center; font-family: var(--font-display); font-weight: 400; font-size: clamp(96px, 17vw, 232px); line-height: 1; letter-spacing: -0.02em; text-transform: none; color: var(--color-ink-deep); filter: url(#dxb-haze); }
+  .dunes { position: absolute; left: 0; bottom: -1px; width: 100%; height: 34%; }
+  .d1 { fill: color-mix(in srgb, var(--color-gold) 55%, var(--color-sand)); opacity: 0.8; }
+  .d2 { fill: color-mix(in srgb, var(--color-gold) 70%, var(--color-tiger-deep)); }
+  .d3 { fill: color-mix(in srgb, var(--color-tiger-deep) 80%, var(--color-gold)); }
+  .d4 { fill: color-mix(in srgb, var(--color-tiger-deep) 40%, var(--color-ink-deep)); }
+  .base { background: linear-gradient(180deg, color-mix(in srgb, var(--color-tiger-deep) 40%, var(--color-ink-deep)), var(--color-ink-deep)); }
+  .words { display: grid; gap: 6px; }
+  .soon { margin: 0; font-family: var(--font-note); font-style: italic; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1; color: color-mix(in srgb, var(--color-gold) 45%, var(--color-paper)); }
+  .acts-row { padding-block: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+  .line { margin: 0; font-family: var(--font-note); font-style: italic; font-size: clamp(17px, 1.6vw, 20px); color: var(--color-sand); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .fp-link { color: var(--color-paper); }
+
+  /* Liquid gold: the fill rises from the bottom edge on hover and focus. */
+  .gold { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 26px; text-align: center;
+    border: 1.5px solid var(--color-gold); color: var(--color-gold); font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transition: color 0.35s 0.1s; }
+  .gold::before { content: ''; position: absolute; inset: -40% -10% 0; z-index: -1; border-radius: 48% 52% 0 0 / 22% 16% 0 0; translate: 0 102%; transition: translate 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    background: linear-gradient(180deg, var(--color-paper-light), var(--color-gold) 60%); }
+  .gold:hover, .gold:focus-visible { color: var(--color-ink-deep); }
+  .gold:hover::before, .gold:focus-visible::before { translate: 0 0; }
+  .gold:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .gold, .gold::before { transition: none; } }
+  :global(html[data-motion='paused']) .gold, :global(html[data-motion='paused']) .gold::before { transition: none; }
+</style>

@@ -1,0 +1,115 @@
+---
+/**
+ * "The route": the four places, each in its own script, then a paper map. On wide screens with scroll
+ * timelines the map unfolds from four panels, the westbound route draws, and the onward leg to Dubai fades in.
+ * Phones get one portrait map. Fallback / reduced motion / Pause motion: the map lies open, route drawn.
+ * Labels are drawn once, above the folds. No address and no date: Dubai is only "next".
+ */
+const ZH = "'Songti TC', 'PingFang TC', 'Microsoft JhengHei', serif";
+const BN = "'Kohinoor Bangla', 'Bangla MN', 'Nirmala UI', serif";
+const AR = "'Geeza Pro', 'Segoe UI', 'Noto Naskh Arabic', serif";
+const places = [
+  { name: 'Guangdong', own: '廣東', lang: 'zh-Hant', font: ZH },
+  { name: 'Kolkata', own: 'কলকাতা', lang: 'bn', font: BN },
+  { name: 'London', own: '', lang: 'en', font: '' },
+  { name: 'Dubai', own: 'دبي', lang: 'ar', font: AR },
+];
+const folds = [{ o: 150, r: -70 }, { o: 50, r: 70 }, { o: -50, r: -70 }, { o: -150, r: 70 }];
+---
+<section id="route" class="route" aria-labelledby="route-h">
+  <div class="wrap">
+    <h2 id="route-h">The route</h2>
+    <ol class="places">
+      {places.map((p) => <li>{p.name}{p.own && <span lang={p.lang} style={`font-family:${p.font}`}> {p.own}</span>}</li>)}
+    </ol>
+
+    <div class="map wide" role="img" aria-label="Schematic map: the route runs west from Guangdong to Kolkata to London; a dashed line points onward to Dubai, next.">
+      {folds.map((f, k) => (
+        <svg class="fold" style={`--o:${f.o};--r:${f.r}`} viewBox={`${k * 280} 0 280 520`} aria-hidden="true">
+          <rect class="paper" width="1120" height="520" />
+          <path class="graticule" d="M0 104H1120M0 208H1120M0 312H1120M0 416H1120M187 0V520M373 0V520M747 0V520M933 0V520" />
+          <rect class="rule" x="16" y="16" width="1088" height="488" />
+          <g class="rule" transform="translate(1030 92)"><circle r="30" /><path d="M0 -42L6 0L0 42L-6 0Z" /><path d="M-42 0L0 -6L42 0L0 6Z" /></g>
+        </svg>
+      ))}
+      <svg class="marks" viewBox="0 0 1120 520" aria-hidden="true">
+        <path class="leg" pathLength="1" d="M1000 330C950 250 860 250 790 300C600 160 340 110 150 170" />
+        <path class="next" d="M150 170C290 330 460 370 600 340" />
+        <circle class="stop" cx="1000" cy="330" r="8" /><circle class="stop" cx="790" cy="300" r="8" /><circle class="stop" cx="150" cy="170" r="8" />
+        <circle class="pulse" cx="600" cy="340" r="9" /><circle class="here" cx="600" cy="340" r="9" />
+        <text x="1030" y="160" text-anchor="middle" class="small">N</text>
+        <text x="1000" y="374" text-anchor="middle">Guangdong <tspan style={`font-family:${ZH}`} class="own">廣東</tspan></text>
+        <text x="790" y="342" text-anchor="middle">Kolkata</text><text x="790" y="370" text-anchor="middle" style={`font-family:${BN}`} class="own">কলকাতা</text>
+        <text x="64" y="134">London</text><text x="64" y="208" class="small">Soho &amp; Covent Garden</text>
+        <text x="600" y="396" text-anchor="middle">Dubai <tspan style={`font-family:${AR}`} class="own">دبي</tspan></text>
+        <text x="600" y="422" text-anchor="middle" class="small">Next</text>
+        <text x="48" y="478" class="small">Schematic, not to scale</text>
+      </svg>
+    </div>
+
+    <div class="map tall" role="img" aria-label="Schematic map: the route runs west from Guangdong to Kolkata to London; a dashed line points onward to Dubai, next.">
+      <svg viewBox="0 0 342 400" aria-hidden="true">
+        <rect class="paper" width="342" height="400" />
+        <path class="graticule" d="M0 100H342M0 200H342M0 300H342M114 0V400M228 0V400" />
+        <rect class="rule" x="8" y="8" width="326" height="384" />
+        <path class="leg" pathLength="1" d="M296 262C280 230 250 220 228 226C190 110 110 70 56 80" />
+        <path class="next" d="M56 80C60 170 100 220 140 236" />
+        <circle class="stop" cx="296" cy="262" r="6" /><circle class="stop" cx="228" cy="226" r="6" /><circle class="stop" cx="56" cy="80" r="6" />
+        <circle class="pulse" cx="140" cy="236" r="7" /><circle class="here" cx="140" cy="236" r="7" />
+        <text x="22" y="40">London</text><text x="22" y="58" class="small">Soho &amp; Covent Garden</text>
+        <text x="140" y="268" text-anchor="middle">Dubai <tspan style={`font-family:${AR}`} class="own">دبي</tspan></text>
+        <text x="140" y="288" text-anchor="middle" class="small">Next</text>
+        <text x="244" y="198">Kolkata</text><text x="244" y="176" style={`font-family:${BN}`} class="own">কলকাতা</text>
+        <text x="326" y="302" text-anchor="end">Guangdong <tspan style={`font-family:${ZH}`} class="own">廣東</tspan></text>
+        <text x="22" y="378" class="small">Schematic, not to scale</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route { background: var(--color-ink-deep); color: var(--color-paper); padding: clamp(72px, 9vw, 120px) 0; overflow-x: clip; }
+  h2 { margin: 0; font-family: var(--font-display); font-size: clamp(36px, 5vw, 72px); line-height: 0.95; letter-spacing: 0.04em; text-transform: uppercase; }
+  .places { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; font-size: clamp(20px, 2.4vw, 30px); line-height: 1.3; }
+  .places li:not(:last-child)::after { content: '→'; margin: 0 0.6em; color: var(--color-gold); }
+  .places span { color: var(--color-gold); }
+  .places li:last-child { color: var(--color-gold); }
+
+  .map { position: relative; margin-top: 48px; }
+  .map svg { display: block; }
+  .wide { display: none; aspect-ratio: 1120 / 520; perspective: 2000px; }
+  .tall svg { width: 100%; height: auto; box-shadow: 0 14px 30px rgb(0 0 0 / 0.45); }
+  @media (min-width: 700px) { .wide { display: flex; } .tall { display: none; } }
+  .fold { flex: 1 1 0; min-width: 0; height: 100%; box-shadow: 0 24px 50px rgb(0 0 0 / 0.45); }
+  .marks { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .paper { fill: var(--color-paper); }
+  .graticule { fill: none; stroke: var(--color-tiger-deep); stroke-opacity: 0.14; }
+  .rule { fill: none; stroke: var(--color-tiger-deep); stroke-width: 1.5; }
+  .leg { fill: none; stroke: var(--color-tiger-deep); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+  .next { fill: none; stroke: var(--color-gold-deep); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 8 8; }
+  .stop { fill: var(--color-tiger-deep); }
+  .here { fill: var(--color-gold); stroke: var(--color-tiger-deep); stroke-width: 2; }
+  .pulse { fill: none; stroke: var(--color-gold-deep); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  text { font-family: var(--font-display); font-size: 22px; fill: var(--color-ink); }
+  .tall text { font-size: 16px; }
+  .small { font-size: 16px; fill: var(--color-slate-deep); }
+  .tall .small { font-size: 14px; }
+  .own { fill: var(--color-tiger-deep); }
+
+  @keyframes dxb-unfold { from { transform: translateX(calc(var(--o) * 1%)) rotateY(calc(var(--r) * 1deg)); filter: brightness(0.6); } }
+  @keyframes dxb-leg { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes dxb-show { from { opacity: 0; } }
+  @keyframes dxb-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3); opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion='paused'])) .pulse { animation: dxb-pulse 2.6s ease-out infinite; }
+    @supports (animation-timeline: view()) {
+      :global(html:not([data-motion='paused'])) .wide { view-timeline: --map block; }
+      :global(html:not([data-motion='paused'])) .wide :is(.fold, .marks, .leg, .next) { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --map; }
+      :global(html:not([data-motion='paused'])) .wide .fold { animation-name: dxb-unfold; animation-range: entry 10% cover 35%; }
+      :global(html:not([data-motion='paused'])) .wide .marks { animation-name: dxb-show; animation-range: cover 35% cover 40%; }
+      :global(html:not([data-motion='paused'])) .wide .leg { animation-name: dxb-leg; animation-range: cover 38% cover 54%; }
+      :global(html:not([data-motion='paused'])) .wide .next { animation-name: dxb-show; animation-range: cover 54% cover 60%; }
+    }
+  }
+</style>

@@ -83,7 +83,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
         ))}
         <li class="band-room">
           <a class="band-name" href={`/${dubai.id}/`}>{dubai.shortName}</a>
-          <p class="band-status band-soon">Opening soon</p>
+          <p class="band-status band-soon">Coming soon</p>
         </li>
       </ul>
     </div>
@@ -213,7 +213,7 @@ const videoLabel = heroVideoLabel(heroVideo, (id) => names.get(id)!);
      ink caps, small tiger-orange dots between (a fill, never text), today's status in ink. */
   .hero-band { background: var(--fp-bg); color: var(--fp-fg); border-top: 1px solid var(--color-ink); }
   .band-status { color: var(--fp-fg); }
-  /* The rooms as big words, each with its open-now (or "Opening soon") under it; a dot between them on wide screens. */
+  /* The rooms as big words, each with its open-now (or "Coming soon") under it; a dot between them on wide screens. */
   .band-rooms { max-width: 1400px; margin-block: 0; padding-block: var(--space-6); list-style: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-5) clamp(24px, 4vw, 64px); }
   .band-room { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
   .band-room p { margin: 0; }
