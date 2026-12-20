@@ -1,0 +1,203 @@
+---
+/**
+ * The hero, a scroll film (structure after 21st.dev's "Stone House Scroll Hero", rebuilt in our kit): the page holds
+ * still for six screens while scroll plays six short food films forward, one line of the story per film; a numbered
+ * index on the right edge and a gold progress line. Under it, the rooms band (today's hours, #today).
+ * Wide screens with a mouse scrub the films with the scroll (cuts with a keyframe every 8 frames, public/video/home/scrub);
+ * phones play each film through while its line is up (lighter cuts, public/video/home). A film loads one beat ahead.
+ * Still version (reduced motion, Pause motion, Save-Data, no JavaScript): one screen, the first film's opening frame,
+ * the name and the two actions; the story lines are told again by the chapters below, so nothing is lost.
+ * Films are decorative (aria-hidden): the plate caption names the dish in text.
+ */
+import Namemark from '../site/Namemark.astro';
+import type { Branch } from '@/lib/site-data';
+import type { Film } from '@/lib/home-films';
+import { STORY_LEDE } from '@/data/story';
+
+interface Props { rooms: Branch[]; dubai: Branch; films: Film[] }
+const { rooms, dubai, films } = Astro.props;
+const where = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(rooms.map((r) => r.shortName));
+// Facts as the site already states them (src/data/story.ts truth notes; the name as the restaurant explains it).
+const beats = [
+  { tag: 'The name', title: 'Two tigers, one name.', sub: 'Fatt, a common Chinese surname. Pundit, a learned man, a scholar.' },
+  { tag: 'The voyage', title: 'Canton, then Calcutta.', sub: 'Chinese settlers reached Bengal in the 1770s.' },
+  { tag: 'Tangra', title: 'The wok meets the spice.', sub: 'In Tangra, Calcutta’s Hakka Chinatown.' },
+  { tag: 'The kitchen', title: 'Cooked in London tonight.', sub: `At ${where}.` },
+  { tag: 'Your table', title: 'Pull up a chair.', sub: '' },
+];
+const no = (n: number) => String(n).padStart(2, '0');
+---
+<section class="film" id="hero" data-film-track aria-labelledby="hero-title">
+  {/* The page's one h1, always in the accessibility tree: the film's own namemark hides with its caption. */}
+  <h1 id="hero-title" class="sr-only">Fatt Pundit</h1>
+  <div class="home-tile home-photo surface-night home-stage stage" data-fab-hide>
+    {films.map((f, i) => (
+      <video class:list={['home-fill', { on: i === 0 }]} muted playsinline preload="none" poster={i === 0 ? f.poster : undefined} data-poster={f.poster} data-film={f.id} data-dish={f.name} aria-hidden="true" disablepictureinpicture></video>
+    ))}
+    <ol class="idx" aria-hidden="true">
+      <li class="on">00 Fatt Pundit</li>
+      {beats.map((b, i) => <li>{no(i + 1)} {b.tag}</li>)}
+    </ol>
+    <div class="caps">
+      <div class="cap on">
+        <p class="count">A story in six films<span class="count-scroll"> · Scroll</span></p>
+        <p class="hero-name"><Namemark /></p>
+        <p class="hero-sub">{STORY_LEDE}</p>
+        <p class="home-links hero-acts">
+          <a class="fp-btn fp-btn--primary" href="/book/" data-book="">Book a table</a>
+          <a class="fp-btn" href="#footer-menus" data-menus-open aria-haspopup="dialog">Menus</a>
+        </p>
+      </div>
+      {beats.map((b, i) => (
+        <div class="cap">
+          <p class="count">{no(i + 1)} / {b.tag}</p>
+          <h2>{b.title}</h2>
+          {b.sub && <p class="hero-sub">{b.sub}</p>}
+          {i === beats.length - 1 && (
+            <p class="home-links hero-acts">
+              <a class="fp-btn fp-btn--primary" href="/book/" data-book="">Book a table</a>
+              <a class="fp-link fp-link--strong" href="/our-story/">Read the story ›</a>
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+    <p class="home-plate"><b data-film-no>Film 01</b><span data-film-name>{films[0].name}</span></p>
+    <i class="bar-line" aria-hidden="true"></i>
+  </div>
+  <script is:inline>
+    // Before the first paint: size the film under the floating header, and take the tall scroll track only when
+    // motion is allowed (reduced motion, Pause motion or Save-Data keep the one-screen still).
+    (function () {
+      var d = document.documentElement, bar = document.querySelector('.bar');
+      if (bar) {
+        d.style.setProperty('--home-bar', bar.offsetHeight + 'px');
+        d.style.setProperty('--home-top', bar.getBoundingClientRect().top + scrollY + 'px');
+      }
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && d.dataset.motion !== 'paused' && !(navigator.connection && navigator.connection.saveData)) d.dataset.film = '';
+    })();
+  </script>
+</section>
+<ul class="home-band surface-night" id="today" aria-label="Our rooms" data-fab-hide>
+  {rooms.map((b) => (
+    <li>
+      <a class="band-name" href={`#room-${b.id}`}><b>{b.shortName}</b><span class="sr-only">: address and hours</span></a>
+      {b.hours && <p class="fp-badge band-status" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>Today’s hours below</p>}
+    </li>
+  ))}
+  <li>
+    <a class="band-name" href={`/${dubai.id}/`}><b>{dubai.shortName}</b></a>
+    <p class="fp-badge fp-badge--soon band-status">Opening soon</p>
+  </li>
+</ul>
+
+<script>
+  const film = document.querySelector<HTMLElement>('[data-film-track]');
+  const bar = document.querySelector<HTMLElement>('.bar');
+  if (film) {
+    const html = document.documentElement;
+    const stage = film.querySelector<HTMLElement>('.stage')!;
+    const sets = ['video', '.cap', '.idx li'].map((q) => [...film.querySelectorAll<HTMLElement>(q)]);
+    const vids = sets[0] as HTMLVideoElement[];
+    const filmNo = film.querySelector('[data-film-no]')!, filmName = film.querySelector('[data-film-name]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const allowed = () => !reduce.matches && html.dataset.motion !== 'paused' && !saveData;
+    // Scrubbing needs fast seeking and a wide frame: phones and touch screens play each film through instead.
+    const scrub = matchMedia('(min-width: 900px) and (pointer: fine)').matches;
+    const load = (v?: HTMLVideoElement) => {
+      if (!v || v.src) return;
+      v.poster = v.dataset.poster!;
+      v.loop = !scrub;
+      v.preload = 'auto';
+      v.src = `/video/home/${scrub ? 'scrub/' : ''}${v.dataset.film}.mp4`;
+    };
+    let was = -1, raf = 0;
+    const queue = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    function frame() {
+      raf = 0;
+      const r = film!.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const on = allowed() && span > 10;
+      const f = on ? Math.min(0.9999, Math.max(0, -r.top / span)) * vids.length : 0;
+      const i = Math.floor(f), v = vids[i];
+      if (i !== was) {
+        sets.forEach((s) => s.forEach((el, n) => el.classList.toggle('on', n === i)));
+        filmNo.textContent = `Film ${String(i + 1).padStart(2, '0')}`;
+        filmName.textContent = v.dataset.dish!;
+        was = i;
+      }
+      if (on) { load(v); load(vids[i + 1]); }
+      stage.style.setProperty('--p', String(f / vids.length));
+      // The header's glass deepens (and its small namemark returns) once the story has begun or the film has gone.
+      html.toggleAttribute('data-bar-solid', i > 0 || r.bottom <= (bar?.offsetHeight ?? 0) + 1);
+      const seen = r.bottom > 0 && r.top < innerHeight;
+      if (!scrub) vids.forEach((x, n) => { if (on && seen && n === i) x.play().catch(() => {}); else x.pause(); });
+      else if (on && seen && v.duration) {
+        // Eased scrub: each frame closes 30% of the gap to where the scroll points, until it is there.
+        const d = (f - i) * (v.duration - 0.05) - v.currentTime;
+        // While a seek is in flight nothing is queued: its 'seeked' event takes the next step.
+        if (Math.abs(d) > 0.02 && !v.seeking) { v.currentTime += d * 0.3; queue(); }
+      }
+    }
+    addEventListener('scroll', queue, { passive: true });
+    vids.forEach((v) => { v.addEventListener('loadeddata', queue); v.addEventListener('seeked', queue); });
+    // The header's height and the preview notice above it can change with the window; motion can be paused or allowed.
+    const fit = () => {
+      if (bar) {
+        html.style.setProperty('--home-bar', `${bar.offsetHeight}px`);
+        html.style.setProperty('--home-top', `${bar.getBoundingClientRect().top + scrollY}px`);
+      }
+      queue();
+    };
+    const motion = () => { html.toggleAttribute('data-film', allowed()); queue(); };
+    addEventListener('resize', fit);
+    addEventListener('fp:motion', motion);
+    reduce.addEventListener('change', motion);
+    fit();
+  }
+</script>
+
+<style>
+  /* Still version: one screen below the header. */
+  .stage { min-height: max(28rem, calc(100svh - var(--home-top, 4.5rem))); align-content: end; justify-items: start; text-align: left; padding: calc(var(--home-bar, 4.5rem) + var(--space-5)) clamp(24px, 6vw, 96px) clamp(3.5rem, 8vw, 6rem); }
+  /* Film version: six screens of scroll, the stage held in the window. */
+  :global(html[data-film]) .film { height: 600svh; }
+  :global(html[data-film]) .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  /* Scrim: light at the top for the header, heavy at the foot under the words; from 900px a shade on the right edge
+     under the index. */
+  .stage::before { background: linear-gradient(rgb(13 11 9 / 0.3), transparent 30%, rgb(13 11 9 / 0.5) 55%, rgb(13 11 9 / 0.94)); }
+  @media (min-width: 900px) { .stage::before { background: linear-gradient(to left, rgb(13 11 9 / 0.6), transparent 26%), linear-gradient(rgb(13 11 9 / 0.3), transparent 30%, rgb(13 11 9 / 0.5) 55%, rgb(13 11 9 / 0.94)); } }
+  .stage video { opacity: 0; transition: opacity 0.7s; background: var(--color-ink-deep); }
+  .stage video.on { opacity: 1; }
+
+  .caps { display: grid; width: min(100%, 780px); }
+  .cap { grid-area: 1 / 1; align-self: end; }
+  .cap:not(:first-child) { display: none; }
+  :global(html[data-film]) .cap { display: block; opacity: 0; visibility: hidden; translate: 0 18px; transition: opacity 0.45s, translate 0.45s, visibility 0.45s; }
+  :global(html[data-film]) .cap.on { opacity: 1; visibility: visible; translate: 0; }
+  .cap h2 { font-size: clamp(2.5rem, 1.2rem + 5.4vw, 6rem); text-shadow: 0 2px 24px rgb(13 11 9 / 0.7); }
+  .count { margin: 0 0 var(--space-4); font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--color-gold); }
+  :global(html:not([data-film])) .count-scroll { display: none; }
+  .hero-name { margin: 0; line-height: 0; filter: drop-shadow(0 2px 12px rgb(0 0 0 / 0.55)); }
+  .hero-name :global(.namemark) { width: min(100%, 780px); height: auto; }
+  .hero-name :global(.namemark svg) { width: 100%; height: auto; }
+  .hero-sub { margin: var(--space-4) 0 0; max-width: 27em; font-family: var(--font-note); font-style: italic; font-weight: 500; font-size: clamp(1.125rem, 1rem + 0.8vw, 1.625rem); line-height: 1.3; text-shadow: 0 1px 12px rgb(13 11 9 / 0.9); }
+  .hero-acts { justify-content: flex-start; align-items: center; }
+
+  .idx { position: absolute; right: clamp(20px, 4vw, 64px); top: 50%; translate: 0 -50%; list-style: none; margin: 0; padding: 0; display: none; gap: var(--space-3); font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; text-align: right; text-shadow: 0 1px 8px rgb(13 11 9 / 0.9); }
+  .idx li { display: flex; gap: var(--space-3); justify-content: flex-end; align-items: center; opacity: 0.7; transition: opacity 0.3s, color 0.3s; }
+  .idx li::after { content: ''; width: 18px; height: 1px; background: currentColor; transition: width 0.3s; }
+  .idx li.on { opacity: 1; color: var(--color-gold); }
+  .idx li.on::after { width: 44px; height: 2px; }
+  @media (min-width: 900px) { :global(html[data-film]) .idx { display: grid; } }
+
+  .bar-line { position: absolute; z-index: 2; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--color-gold); transform-origin: 0 50%; scale: var(--p, 0) 1; }
+  .stage :global(.home-plate) { left: auto; right: 10px; border-right: 0; border-left: 1px solid var(--color-gold); }
+  @media (max-width: 640px) { .stage :global(.home-plate) { bottom: auto; top: calc(var(--home-bar, 4.5rem) + 12px); border-top: 0; border-bottom: 1px solid var(--color-gold); } }
+  @media (prefers-reduced-motion: reduce) { .stage video, .cap, .idx li, .idx li::after { transition: none !important; } }
+
+  .band-name { color: inherit; text-decoration: none; }
+  .band-name:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+  .band-status { margin: 0; font-size: var(--step-tag); }
+</style>

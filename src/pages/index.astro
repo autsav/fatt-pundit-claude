@@ -1,33 +1,23 @@
 ---
-// Homepage: six full-screen scroll-driven scenes (tasks/2026-12-05-3d-homepage-design.md, REVISION 2, "Page,
-// revised"): layered brand art at different depths, no three.js. The HTML is the whole page; the parallax runtime
-// (src/components/home3d/parallax-runtime.ts) loads when the browser is idle and only moves what is already there.
-import { getImage } from 'astro:assets';
+// Homepage: the story in tiles (tasks/2026-12-19-premium-redesign, mock i-motion). A scroll film of six dishes opens
+// it, then six chapters as big picture tiles: the name, the voyage, Tangra, the kitchen, landfall (the rooms), your
+// table. The HTML is the whole page; films and scroll motion only move what is already there.
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
-import Hero from '../components/home3d/scenes/Hero.astro';
-import Stamps from '../components/home3d/scenes/Stamps.astro';
-import Route from '../components/home3d/scenes/Route.astro';
-import Cuisine from '../components/home3d/scenes/Cuisine.astro';
-import Rooms from '../components/home3d/scenes/Rooms.astro';
-import Book from '../components/home3d/scenes/Book.astro';
+import FilmHero from '../components/home/FilmHero.astro';
+import Chapters from '../components/home/Chapters.astro';
+import Landfall from '../components/home/Landfall.astro';
 import BookFab from '../components/home3d/BookFab.astro';
 import { getBranches } from '../lib/site-data';
 import { getHomeBeats } from '../lib/home3d/beats';
-import { chapters, type Panel } from '../data/story';
-// The hero video's poster (its opening frame): the LCP image, so preloaded with high priority.
-import posterArt from '../assets/images/home3d/hero-poster.jpg';
-import '../styles/home3d.css';
+import { film } from '../lib/home-films';
+import '../styles/home-tiles.css';
 
 const branches = await getBranches();
 const { rooms, dubai, book } = await getHomeBeats();
-const panel = (id: string): Panel => {
-  const p = chapters.flatMap((c) => c.panels).find((x) => x.id === id);
-  if (!p) throw new Error(`story panel ${id} missing from src/data/story.ts`);
-  return p;
-};
-const poster = await getImage({ src: posterArt, width: 1600, format: 'webp', quality: 70 });
+// The hero's six films, in story order; the first one's opening frame is the LCP image, so preloaded with high priority.
+const films = await Promise.all(['01-spinach', '02-sesame', '03-honey-duck', '07-crab', '09-lamb', '11-table'].map(film));
 // Search engines: the group, with each restaurant as its own entity.
 const orgLd = {
   '@context': 'https://schema.org',
@@ -47,22 +37,14 @@ const orgLd = {
   og="home"
 >
   <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
-  <link slot="head" rel="preload" as="image" href={poster.src} fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" href={films[0].poster} fetchpriority="high" />
   <a slot="skip" class="skip" href="#today">Skip to today's hours and booking</a>
   <SiteHeader branches={branches} home />
 
-  <main id="content" class="surface-home">
-    <script is:inline>
-      // Pins and parallax (html[data-px]) only when motion is allowed: set before the scenes paint, so the tall
-      // pinned tracks never arrive late. parallax-runtime.ts keeps it in step afterwards.
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') document.documentElement.dataset.px = '';
-    </script>
-    <Hero rooms={rooms} dubai={dubai} poster={poster.src} />
-    <Stamps />
-    <Route />
-    <Cuisine rooms={rooms} />
-    <Rooms rooms={rooms} dubai={dubai} />
-    <Book rooms={rooms} groupNote={book.groupNote} />
+  <main id="content" class="home-tiles">
+    <FilmHero rooms={rooms} dubai={dubai} films={films} />
+    <Chapters room={rooms[0]} />
+    <Landfall rooms={rooms} dubai={dubai} groupNote={book.groupNote} />
     <BookFab />
   </main>
 
@@ -84,27 +66,4 @@ const orgLd = {
   };
   paint();
   setInterval(paint, 60_000);
-
-  // The parallax runtime (GSAP ScrollTrigger) waits for an idle moment: never in the way of the first paint.
-  // Under reduced motion or Pause motion it isn't fetched at all, until motion is allowed (then it keeps in step itself).
-  // If it can't load (offline, blocked), the pins go too: no tall, still tracks to scroll through.
-  const go = () =>
-    import('@/components/home3d/parallax-runtime')
-      .then((m) => m.initParallax())
-      .catch(() => { delete document.documentElement.dataset.px; });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const allowed = () => !reduce.matches && document.documentElement.dataset.motion !== 'paused';
-  const later = () => {
-    if (!allowed()) return;
-    reduce.removeEventListener('change', later);
-    removeEventListener('fp:motion', later);
-    go();
-  };
-  if (allowed()) {
-    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 });
-    else setTimeout(go, 300);
-  } else {
-    reduce.addEventListener('change', later);
-    addEventListener('fp:motion', later);
-  }
 </script>

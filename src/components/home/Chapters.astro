@@ -1,0 +1,176 @@
+---
+/**
+ * Chapters I to IV of the homepage story, as big tiles: the name (the two stamps and their luggage tags, laid out
+ * like things on a desk), the voyage and Tangra (paper-cut plates), the kitchen (food films: one big tile, a strip
+ * of five where one film is open at a time, then drinks and desserts as doors into the menu).
+ * Brand rule (guidelines p.15-16): the negative stamps sit unrotated on solid black mounts, never on imagery.
+ * Facts: the name as the restaurant explains it; the years from the truth notes in src/data/story.ts.
+ * Film strip (structure after 21st.dev's image accordion): each panel is a button; hover, focus or press opens it and
+ * only the open film plays, and only while the strip is on screen and motion is allowed (else its still shows).
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import LoopVideo from '../site/LoopVideo.astro';
+import type { Branch } from '@/lib/site-data';
+import { film } from '@/lib/home-films';
+import fatt from '@/assets/images/brand/logo-stamp-negative-fatt.png';
+import pundit from '@/assets/images/brand/logo-stamp-negative-pundit.png';
+import ship from '@/assets/images/brand/ship.png';
+import compass from '@/assets/images/brand/compass.png';
+import harbour from '@/assets/images/story/layers/opening-master.webp';
+import wokStreet from '@/assets/images/story/layers/wok-street-night.webp';
+
+interface Props { room: Branch }
+const { room } = Astro.props;
+const [venison, guava, brownie, ...strip] = await Promise.all(['04-venison', '07-guava-sour', '10-brownie', '06-rabbit', '05-monkfish', '08-prawns', '01-momo', '03-noodles'].map(film));
+// The Desserts section's id is menu.astro's `${menuId}-s${n}`; find n from the menu data so a reorder cannot break the link.
+const carte = (await getEntry('menus', 'a-la-carte'))?.data;
+const sweet = carte?.sections.findIndex((s) => s.title === 'Desserts') ?? -1;
+if (sweet < 0) throw new Error('Home: no "Desserts" section in the a-la-carte menu (src/data/menus.json)');
+const menu = `/${room.id}/menu/`;
+const years = [
+  ['1770s', 'Chinese settlers reach Bengal'],
+  ['1800s', 'Chinatown grows at Tiretta Bazar'],
+  ['Early 1900s', 'Hakka families settle in Tangra'],
+  ['1924', 'Nanking, Calcutta’s first Chinese restaurant'],
+];
+const no = (n: number) => String(n).padStart(2, '0');
+---
+<section class="home-tile surface-paper-light name" id="name" aria-labelledby="name-title">
+  <Image class="bit bit--ship home-settle" src={ship} alt="" widths={[180]} sizes="90px" loading="lazy" />
+  <Image class="bit bit--compass home-settle" src={compass} alt="" widths={[128]} sizes="64px" loading="lazy" />
+  <p class="home-mark"><i></i><span>Chapter I · The name</span></p>
+  <h2 id="name-title">One name, two worlds.</h2>
+  <p class="home-sub">Fatt, a common Chinese surname. Pundit, a learned man, a scholar.</p>
+  <div class="names">
+    <figure>
+      <span class="mount home-settle"><Image src={fatt} alt="Fatt’s stamp: a tiger in a Chinese crown" widths={[300, 520]} sizes="(min-width: 900px) 220px, 34vw" loading="lazy" /></span>
+      <p class="tag tag--orange home-settle" aria-hidden="true"><b>No. 1 · Canton</b><span>Passenger luggage · To Calcutta</span></p>
+    </figure>
+    <figure>
+      <span class="mount home-settle"><Image src={pundit} alt="Pundit’s stamp: a tiger in a turban" widths={[300, 520]} sizes="(min-width: 900px) 220px, 34vw" loading="lazy" /></span>
+      <p class="tag home-settle" aria-hidden="true"><b>No. 2 · Calcutta</b><span>Howrah Jn. · 3rd class</span></p>
+    </figure>
+  </div>
+</section>
+
+<section class="home-tile home-photo" aria-labelledby="voyage-title">
+  <Image class="home-fill" src={harbour} alt="Paper-cut harbour with junks under a gold sun" widths={[800, 1280, 1920]} sizes="100vw" loading="lazy" />
+  <p class="home-mark"><i></i><span>Chapter II · The voyage</span></p>
+  <h2 id="voyage-title">From Canton to Calcutta.</h2>
+  <p class="home-links"><a class="fp-link fp-link--strong" href="/our-story/#canton">The real history ›</a></p>
+  <p class="home-plate"><b>Plate 02</b>The harbour, Guangdong</p>
+</section>
+<ul class="home-band surface-night years" style="--cols:4" aria-label="The years">
+  {years.map(([when, what]) => <li><b>{when}</b><span>{what}</span></li>)}
+</ul>
+
+<section class="home-tile home-photo" aria-labelledby="tangra-title">
+  <Image class="home-fill" src={wokStreet} alt="Paper-cut Tangra street at night, lanterns over a wok fire" widths={[800, 1280, 1920]} sizes="100vw" loading="lazy" />
+  <p class="home-mark"><i></i><span>Chapter III · Tangra</span></p>
+  <h2 id="tangra-title">Where the wok met the spice.</h2>
+  <p class="home-links"><a class="fp-link fp-link--strong" href="/our-story/">Read the tale of Fatt &amp; Pundit ›</a></p>
+  <p class="home-plate"><b>Plate 03</b>Tangra, Calcutta</p>
+</section>
+
+<section class="home-tile home-photo" id="kitchen" aria-labelledby="kitchen-title">
+  <LoopVideo class="home-fill" src={venison.src} poster={venison.poster} />
+  <p class="home-mark"><i></i><span>Chapter IV · The kitchen</span></p>
+  <h2 id="kitchen-title">What the voyage cooked.</h2>
+  <p class="home-links">
+    <a class="fp-link fp-link--strong" href={`${menu}#a-la-carte`}>Food<span class="sr-only">: à la carte menu</span> ›</a>
+    <a class="fp-link fp-link--strong" href={`${menu}#drinks`}>Drinks<span class="sr-only"> menu</span> ›</a>
+    <a class="fp-link fp-link--strong" href={`${menu}#a-la-carte-s${sweet}`}>Desserts ›</a>
+  </p>
+  <p class="home-plate"><b>Film 07</b>{venison.name}</p>
+</section>
+<div class="strip" role="group" aria-label="More films from the kitchen" data-strip>
+  {strip.map((f, i) => (
+    <button type="button" class:list={['panel', { open: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'}>
+      <video muted loop playsinline preload="none" poster={f.poster} src={f.src} aria-hidden="true" disablepictureinpicture></video>
+      <span class="home-plate"><b>Film {no(8 + i)}</b>{f.name}</span>
+    </button>
+  ))}
+</div>
+<div class="home-pair">
+  <section class="home-tile home-photo" aria-labelledby="drinks-title">
+    <LoopVideo class="home-fill" src={guava.src} poster={guava.poster} />
+    <h2 id="drinks-title">Drinks.</h2>
+    <p class="home-links"><a class="fp-link fp-link--strong" href={`${menu}#drinks`}>Drinks menu ›</a></p>
+    <p class="home-plate"><b>Film 13</b>{guava.name}</p>
+  </section>
+  <section class="home-tile home-photo" aria-labelledby="desserts-title">
+    <LoopVideo class="home-fill" src={brownie.src} poster={brownie.poster} />
+    <h2 id="desserts-title">Desserts.</h2>
+    <p class="home-links"><a class="fp-link fp-link--strong" href={`${menu}#a-la-carte-s${sweet}`}>Dessert menu ›</a></p>
+    <p class="home-plate"><b>Film 14</b>{brownie.name}</p>
+  </section>
+</div>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  if (strip) {
+    const panels = [...strip.querySelectorAll<HTMLButtonElement>('.panel')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let seen = false;
+    const sync = () => panels.forEach((p) => {
+      const v = p.querySelector('video')!;
+      if (seen && !reduce.matches && !saveData && document.documentElement.dataset.motion !== 'paused' && p.classList.contains('open')) v.play().catch(() => {});
+      else v.pause();
+    });
+    const open = (p: HTMLButtonElement) => { panels.forEach((q) => { q.classList.toggle('open', q === p); q.setAttribute('aria-pressed', String(q === p)); }); sync(); };
+    panels.forEach((p) => (['pointerenter', 'focus', 'click'] as const).forEach((e) => p.addEventListener(e, () => open(p))));
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(strip);
+    addEventListener('fp:motion', sync);
+    reduce.addEventListener('change', sync);
+  }
+</script>
+
+<style>
+  /* I · the stamps on black mounts with their luggage tags; from 900px they lie around the headline like things on a desk. */
+  .names { display: flex; justify-content: center; align-items: end; gap: clamp(1rem, 6vw, 5rem); margin-top: auto; padding-block: var(--space-6) clamp(2.5rem, 6vw, 4.5rem); align-self: end; }
+  .names figure { margin: 0; display: grid; gap: var(--space-4); justify-items: center; }
+  .mount { display: block; padding: clamp(8px, 1.2vw, 14px); background: #000; box-shadow: var(--lift-3); }
+  .mount :global(img) { display: block; width: clamp(120px, 20vw, 250px); height: auto; }
+  .tag { position: relative; display: grid; gap: 2px; margin: 0; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-6); border: 1.5px solid var(--color-ink); background: var(--color-sand); color: var(--color-ink); font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-align: left; box-shadow: var(--lift-1); }
+  .tag::before { content: ''; position: absolute; left: 9px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: 1.5px solid var(--color-ink); border-radius: 50%; }
+  .tag b { font-size: var(--step-label); letter-spacing: 0.2em; }
+  .tag--orange { background: var(--color-tiger); }
+  .name :global(.bit) { display: none; }
+  @media (min-width: 900px) {
+    .name { min-height: 700px; align-content: center; padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+    .names, .names figure { display: contents; }
+    .mount, .tag, .name :global(.bit) { position: absolute; z-index: 1; }
+    .name h2 { max-width: 9em; }
+    .mount :global(img) { width: clamp(120px, 14vw, 200px); }
+    .names figure:first-child .mount { left: 5%; top: 10%; }
+    .names figure:last-child .mount { right: 5%; bottom: 9%; }
+    .tag--orange { left: 6%; bottom: 12%; rotate: 5deg; }
+    .tag:not(.tag--orange) { right: 7%; top: 14%; rotate: -6deg; }
+    .name :global(.bit) { display: block; height: auto; }
+    .name :global(.bit--ship) { left: 27%; bottom: 9%; width: 90px; filter: brightness(0.35); rotate: -4deg; }
+    .name :global(.bit--compass) { right: 28%; top: 9%; width: 64px; rotate: 12deg; }
+  }
+  .years :global(b) { color: var(--color-gold); font-size: var(--step-h4); letter-spacing: 0.06em; }
+  @media (max-width: 699px) { .years { grid-template-columns: 1fr 1fr; } }
+
+  /* IV · the film strip: one film open, the rest wait as slivers (a stack of bars on phones). */
+  .strip { display: flex; gap: 12px; padding-inline: 12px; height: min(78svh, 640px); }
+  .panel { position: relative; flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--color-ink-deep); color: inherit; font: inherit; cursor: pointer; transition: flex 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), height 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .panel.open { flex: 6; }
+  .panel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .panel::after { content: ''; position: absolute; inset: 8px; border: 1px solid rgb(203 160 82 / 0.75); pointer-events: none; }
+  .panel:focus-visible { outline: var(--ring-width) solid var(--color-tiger); outline-offset: 2px; }
+  .panel :global(.home-plate) { left: 8px; bottom: 8px; white-space: nowrap; }
+  .panel:not(.open) :global(.home-plate) { writing-mode: vertical-rl; rotate: 180deg; border: 0; border-bottom: 1px solid var(--color-gold); border-left: 1px solid var(--color-gold); padding: var(--space-4) 6px; }
+  .panel:not(.open) :global(.home-plate b) { margin: 0 0 var(--space-2); }
+  @media (max-width: 799px) {
+    .strip { flex-direction: column; height: auto; }
+    .panel { flex: none; height: 64px; }
+    .panel.open { flex: none; height: 320px; }
+    .panel:not(.open) :global(.home-plate) { writing-mode: horizontal-tb; rotate: 0deg; padding: 6px var(--space-4); }
+    .panel:not(.open) :global(.home-plate b) { margin: 0 var(--space-2) 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel { transition: none; } }
+</style>

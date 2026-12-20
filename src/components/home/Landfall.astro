@@ -1,0 +1,117 @@
+---
+/**
+ * Chapters V and VI of the homepage story: landfall (the rooms as three tall doors, each shopfront engraving filling
+ * its panel with name, address, today's status and Book on an ink fade; then a wide film of the Covent Garden booths)
+ * and your table (the booking ticket, with Fatt and Pundit already at the table).
+ * Each door is an <article>; the name links to the room's page and Book is its own link, so no link holds another.
+ * Status uses [data-open-now], filled by the painter in index.astro.
+ */
+import { Image } from 'astro:assets';
+import LoopVideo from '../site/LoopVideo.astro';
+import { fullAddress, preTheatreText, type Branch } from '@/lib/site-data';
+import { listCta } from '@/lib/waitlist';
+import { roomsIntro } from '@/lib/home3d/beats';
+import { film } from '@/lib/home-films';
+import sohoArt from '@/assets/images/rooms/art-soho.jpg';
+import cgArt from '@/assets/images/rooms/art-covent-garden.jpg';
+import dubaiArt from '@/assets/images/rooms/art-dubai.jpg';
+import tigersArt from '@/assets/images/brand/token-tigers.png';
+import friends from '@/assets/images/story/layers/friends-table.webp';
+
+interface Props { rooms: Branch[]; dubai: Branch; groupNote: string }
+const { rooms, dubai, groupNote } = Astro.props;
+const art: Record<string, { src: ImageMetadata; alt: string }> = {
+  soho: { src: sohoArt, alt: 'Illustration of the Fatt Pundit shopfront at 77 Berwick Street, Soho, on a rainy evening' },
+  'covent-garden': { src: cgArt, alt: 'Illustration of the red Fatt Pundit shopfront at 6 Maiden Lane, Covent Garden' },
+  dubai: { src: dubaiArt, alt: 'Illustration of a Fatt Pundit shopfront with the Dubai skyline behind' },
+};
+const list = listCta(dubai);
+const booths = await film('cg-booths-glow');
+const preTheatre = rooms.flatMap((b) => (b.menus.includes('pre-theatre') && preTheatreText(b) ? [{ b, when: preTheatreText(b) }] : []));
+---
+<section id="rooms" aria-labelledby="rooms-title">
+  <div class="home-head surface-day">
+    <p class="home-mark"><i></i><span>Chapter V · Landfall</span></p>
+    <h2 id="rooms-title">{roomsIntro(rooms, dubai)}</h2>
+  </div>
+  <div class="doors" data-fab-hide>
+    {[...rooms, dubai].map((b) => (
+      <article class="home-door home-photo surface-night" id={`room-${b.id}`}>
+        <Image class="home-fill" src={art[b.id].src} alt={art[b.id].alt} widths={[480, 800, 1200]} sizes="(min-width: 800px) 33vw, 100vw" loading="lazy" />
+        <h3><a href={`/${b.id}/`}>{b.shortName}.</a></h3>
+        {b.id === dubai.id ? (
+          <>
+            <p class="fp-badge fp-badge--soon">Opening soon</p>
+            <a class="fp-btn fp-btn--sm" href={list.href} {...list.attrs}>{list.label}{list.sr && <span class="sr-only">{list.sr}</span>}</a>
+          </>
+        ) : (
+          <>
+            <p>{fullAddress(b)}</p>
+            {b.hours && <p class="fp-badge" data-open-now data-hours={JSON.stringify(b.hours)} data-tz={b.timezone}>Today’s hours</p>}
+            {b.booking && <a class="fp-btn fp-btn--primary fp-btn--sm" href={b.booking.url} data-book={b.id} rel="noopener">Book {b.shortName}</a>}
+          </>
+        )}
+      </article>
+    ))}
+  </div>
+</section>
+<section class="home-tile home-photo wide" aria-labelledby="inside-title">
+  <LoopVideo class="home-fill" src={booths.src} poster={booths.poster} />
+  <h2 id="inside-title">Inside Covent Garden.</h2>
+  <p class="home-plate"><b>Film 15</b>{booths.name}</p>
+</section>
+
+<section class="home-tile surface-deep last" id="book" aria-labelledby="book-title-home">
+  <div class="words">
+    <p class="home-mark"><i></i><span>Chapter VI · Your table</span></p>
+    <div class="home-ticket surface-paper-light">
+      <div data-fab-hide>
+        <h2 id="book-title-home">Your table</h2>
+        <a class="fp-btn fp-btn--primary" href="/book/" data-book="">Book a table</a>
+        <p>{groupNote}. <a class="fp-link" href="/groups/">Plan a group</a></p>
+        {preTheatre.map(({ b, when }) => (
+          <p><a class="fp-link" href={`/${b.id}/menu/#pre-theatre`}>Pre-theatre at {b.shortName}</a>, seated {when}</p>
+        ))}
+      </div>
+      <div class="stub" aria-hidden="true">
+        <Image src={tigersArt} alt="" widths={[120, 240]} sizes="96px" loading="lazy" />
+        Admit · one table
+      </div>
+    </div>
+  </div>
+  <Image class="home-tigers" src={friends} alt="Fatt and Pundit, two tigers, sharing noodles at a small table" widths={[560, 1120]} sizes="(min-width: 1000px) 560px, 100vw" loading="lazy" />
+</section>
+
+<style>
+  .home-head { padding: clamp(2.5rem, 6vw, 4.5rem) var(--space-5) var(--space-6); text-align: center; background: var(--fp-bg); color: var(--fp-fg); }
+  .doors { display: grid; gap: 12px; padding-inline: 12px; }
+  @media (min-width: 800px) { .doors { grid-template-columns: repeat(3, 1fr); } }
+  .home-door { position: relative; display: grid; align-content: end; justify-items: start; gap: var(--space-2); min-height: min(86svh, 700px); padding: var(--space-5); overflow: hidden; background: var(--color-ink-deep); color: var(--color-paper-light); }
+  .home-door > :global(*) { position: relative; z-index: 2; }
+  .home-door::before { background: linear-gradient(transparent 40%, rgb(13 11 9 / 0.94) 80%); }
+  .home-door h3 { margin: 0; font-family: var(--font-display); font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem); line-height: 1; }
+  .home-door h3 a { color: inherit; text-decoration: none; }
+  .home-door h3 a:is(:hover, :focus-visible) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  .home-door p { margin: 0; font-size: var(--step-small); }
+  .home-door :global(.fp-btn) { margin-top: var(--space-3); }
+
+  .wide { min-height: min(70svh, 600px); align-content: end; justify-items: start; text-align: left; padding: var(--space-7) clamp(24px, 6vw, 80px) clamp(3.5rem, 7vw, 5rem); }
+  .wide::before { background: linear-gradient(transparent 40%, rgb(13 11 9 / 0.85)); }
+
+  /* VI · the ticket on black, the two tigers beside it. */
+  .last { grid-template-columns: 1fr; gap: var(--space-7); min-height: 0; padding-block: clamp(3rem, 7vw, 5.5rem) 0; background: #000; }
+  .words { display: grid; justify-items: center; }
+  .home-ticket { display: grid; width: min(100%, 620px); background: var(--fp-bg); color: var(--fp-fg); text-align: left; box-shadow: 8px 8px 0 rgb(203 160 82 / 0.6); }
+  .home-ticket > div { padding: clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: var(--space-3); align-content: center; justify-items: start; }
+  .home-ticket h2 { font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); letter-spacing: 0.06em; text-transform: uppercase; }
+  .home-ticket p { margin: 0; font-size: var(--step-small); }
+  .stub { justify-items: center !important; text-align: center; border-top: 2px dotted var(--color-ink); font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+  .stub :global(img) { width: 96px; height: auto; }
+  @media (min-width: 560px) { .home-ticket { grid-template-columns: 1fr 170px; } .stub { border-top: 0; border-left: 2px dotted var(--color-ink); } }
+  .last :global(.home-tigers) { width: min(100%, 560px); height: auto; align-self: end; }
+  @media (min-width: 1000px) {
+    .last { grid-template-columns: 1fr 1fr; align-items: center; padding-inline: 6vw; }
+    .words, .words :global(.home-mark) { justify-items: start; }
+    .last :global(.home-tigers) { justify-self: center; }
+  }
+</style>

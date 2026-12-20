@@ -1,0 +1,75 @@
+/*
+ * Homepage, "story in tiles" (tasks/2026-12-19-premium-redesign, mock i-motion): the story is the tile order. Every
+ * picture is big and wears the same dress (gold keyline, plate caption, paper grain), so film, paper-cut, photo and
+ * engraving read as one set. Shared by src/components/home/*; loaded only by the homepage.
+ * Motion: films play in view (LoopVideo); pictures and words use native scroll-driven CSS (no script), only when the
+ * browser supports it, motion is allowed and Pause motion is off. The still layout is the end state.
+ */
+/* Room at the end of the page for the floating Book button (BookFab.astro); unlayered so it beats site.css's phone
+   dock padding. Ink, so the gap reads as the footer's own. Focus and in-page jumps stop clear of the button too. */
+body:has(.book-fab) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
+html:has(.book-fab) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); background-color: var(--color-ink); }
+
+.home-tiles { display: grid; gap: 12px; padding-bottom: 12px; background: var(--color-paper-light); }
+.home-pair { display: grid; gap: 12px; padding-inline: 12px; }
+@media (min-width: 800px) { .home-pair { grid-template-columns: 1fr 1fr; } }
+
+.home-tile { position: relative; display: grid; align-content: start; justify-items: center; overflow: hidden; min-height: min(94svh, 840px); padding: clamp(2rem, 5vw, 3.5rem) var(--space-5) 0; text-align: center; background: var(--fp-bg); color: var(--fp-fg); }
+.home-pair .home-tile { min-height: min(80svh, 660px); }
+.home-tile > * { position: relative; z-index: 2; }
+.home-tile h2, .home-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.25rem, 1.3rem + 3.8vw, 4.5rem); line-height: 1; letter-spacing: 0.02em; text-wrap: balance; }
+.home-pair .home-tile h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); }
+.home-sub { margin: var(--space-3) 0 0; max-width: 27em; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem); }
+.home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-5); margin: var(--space-5) 0 0; }
+
+/* The thread: every chapter opens with the same gold line, diamond and number. */
+.home-mark { display: grid; justify-items: center; gap: var(--space-3); margin: 0 0 var(--space-5); }
+.home-mark::before { content: ''; width: 1px; height: 44px; background: var(--color-gold); }
+.home-mark i { width: 9px; height: 9px; background: var(--color-tiger); rotate: 45deg; }
+.home-mark span { font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--fp-label); }
+
+/* The dress: the picture fills the tile; an ink scrim under the words; grain; gold keyline; plate caption. */
+.home-fill { position: absolute !important; z-index: 0 !important; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.home-photo { --fp-bg: var(--color-ink-deep); --fp-fg: var(--color-paper-light); --fp-label: var(--color-gold); --fp-control: var(--color-paper-light); --fp-invert-bg: var(--color-paper-light); --fp-invert-fg: var(--color-ink); }
+.home-photo::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(rgb(13 11 9 / 0.86), rgb(13 11 9 / 0.4) 36%, transparent 60%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.home-photo::after { content: ''; position: absolute; z-index: 1; inset: 10px; border: 1px solid rgb(203 160 82 / 0.75); pointer-events: none; }
+.home-plate { position: absolute !important; z-index: 2; left: 10px; bottom: 10px; margin: 0; padding: 6px var(--space-4); background: var(--color-ink-deep); color: var(--color-paper-light); font-size: var(--step-tag); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; border-top: 1px solid var(--color-gold); border-right: 1px solid var(--color-gold); }
+.home-plate b { color: var(--color-gold); margin-right: var(--space-2); }
+
+/* Ink bands between tiles: the rooms under the hero, the years under the voyage. */
+.home-band { display: grid; margin: -12px 0 0; padding: 0; list-style: none; background: var(--color-ink-deep); color: var(--color-paper-light); }
+.home-band > * { display: grid; gap: 2px; justify-items: center; margin: 0; padding: var(--space-4) var(--space-3); text-align: center; }
+.home-band b { font-size: var(--step-label); letter-spacing: 0.16em; text-transform: uppercase; }
+.home-band span { font-size: var(--step-tag); color: var(--fp-fg-muted); }
+@media (min-width: 700px) { .home-band { grid-template-columns: repeat(var(--cols, 3), 1fr); } .home-band > * + * { border-left: 1px solid rgb(203 160 82 / 0.3); } }
+
+/* The homepage header floats over the film: it takes no room of its own (the film slides up under it). Smoked glass:
+   light tint over the film's first screen, deeper once the story has begun (data-bar-solid), so the cream labels keep
+   their contrast. Without backdrop-filter, the tint alone; without JavaScript, the solid bar above the film. */
+html.js .bar--home {
+  margin-bottom: calc(-1 * var(--home-bar, 0px)); border-bottom: 1px solid rgb(250 246 239 / 0.16);
+  background: rgb(26 23 20 / 0.86); box-shadow: inset 0 1px 0 rgb(250 246 239 / 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  transition: background-color var(--dur-fast) var(--curve-out);
+}
+html.js:not([data-bar-solid]) .bar--home { background: rgb(26 23 20 / 0.38); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html.js:not([data-bar-solid]) .bar--home { background: rgb(26 23 20 / 0.62); }
+}
+/* The film carries the big namemark; the header's small one waits until the story has begun (one name at a time).
+   visibility too: hidden from the tab order, not just transparent. */
+html.js .bar--home .brand { transition: opacity var(--dur-fast) var(--curve-out), visibility var(--dur-fast); }
+html.js:not([data-bar-solid]) .bar--home .brand { opacity: 0; visibility: hidden; }
+
+/* Scroll-driven motion (transform and opacity only). Longhands, as in global.css: the build's minifier drops the
+   timeline when it follows the `animation` shorthand. */
+@keyframes home-drift { from { scale: 1.16; translate: 0 -4%; } to { scale: 1.02; translate: 0 4%; } }
+@keyframes home-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes home-settle { from { opacity: 0; translate: 0 -70px; scale: 1.12; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not([data-motion='paused']) :is(.home-tile, .home-door) > img.home-fill { animation-name: home-drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    html:not([data-motion='paused']) :is(.home-tile:not(.home-stage) > :is(.home-mark, h2, .home-sub, .home-links), .home-head > *, .home-door > :not(.home-fill), .home-ticket, .home-tigers) { animation-name: home-rise; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
+    html:not([data-motion='paused']) .home-settle { animation-name: home-settle; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}

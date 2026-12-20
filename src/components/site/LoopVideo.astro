@@ -1,7 +1,7 @@
 ---
 /**
  * A short silent loop made from a real photo (Higgsfield, camera locked, only light or steam moves).
- * Shows the photo first; plays only while on screen and never in calm mode (prefers-reduced-motion).
+ * Shows the photo first; plays only while on screen and never in calm mode (prefers-reduced-motion) or under Save-Data.
  */
 interface Props {
   src: string;
@@ -9,19 +9,21 @@ interface Props {
   /** What the photo shows, for screen readers. Leave out when an <img> beside it already says it: the video is then hidden from them. */
   label?: string;
   class?: string;
+  /** Play through once and hold the last frame, instead of looping. */
+  once?: boolean;
 }
-const { src, poster, label, class: className } = Astro.props;
+const { src, poster, label, class: className, once = false } = Astro.props;
 ---
-<video class={className} data-loop muted loop playsinline preload="none" poster={poster} aria-label={label} aria-hidden={label ? undefined : "true"} disablepictureinpicture>
+<video class={className} data-loop muted loop={!once} playsinline preload="none" poster={poster} aria-label={label} aria-hidden={label ? undefined : "true"} disablepictureinpicture>
   <source src={src} type="video/mp4" />
 </video>
 
 <script>
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting && document.documentElement.dataset.motion !== 'paused') v.play().catch(() => {});
+      if (e.isIntersecting && document.documentElement.dataset.motion !== 'paused' && !(v.ended && !v.loop)) v.play().catch(() => {});
       else v.pause();
     }
   }, { threshold: 0.25 });
