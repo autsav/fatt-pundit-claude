@@ -6,9 +6,11 @@ The styleguide (`/styleguide/#motion`) shows them live.
 
 ## Principles
 
-1. **Physical, not atmospheric.** Things stamp, slide, flip, drop and print. No drifting glows,
-   no blur, no parallax for its own sake. Only `transform` and `opacity` animate (plus a few SVG
-   stroke draws); never layout properties, filters or shadows.
+1. **Physical, with depth.** Things stamp, slide, flip, drop and print, and scenes have depth:
+   layered parallax is allowed inside story scenes and page headers, where it shows place
+   (street, room, kitchen). Still no drifting glows and no blur, with one exception: steam over
+   food (Smoky Text, one use per page). Only transform, opacity and clip-path animate.
+   (Owner's request, 20 Dec 2026.) Never layout properties, filters or shadows.
 2. **Two speeds, nothing in between.** *Fast* is feedback: the thing you touched answers in
    200 ms or less. *Story* is a reveal: 900 ms, once, as a scene comes on screen. *Panel* (260 ms) and *spring* (460 ms, with
    `--curve-spring`) are arrivals, not a third speed: a drawer, a sheet, a page change, a stamp
@@ -113,12 +115,30 @@ loading screen, and a tap, scroll, key or Skip ends it at once. Everything else 
 the rain's still is painted first and the canvas fades over it; the "Open now" pill holds its
 height until its first line is known; the lamp video shows its still until it plays.
 
-**Scroll-linked effects.** Two, both telling the story: the doors (a scroll-pinned swing open
+**Page headers.** `ParallaxHeader.astro` (`src/components/ui/`) is a full-screen header of layered
+art moving at four speeds as it scrolls away: depth 1 (far) travels 70 % of its own height, depth 2
+55 %, depth 3 (the title) 40 %, depth 4 (foreground) 10 %, from the header's top at the window's top
+to its bottom there, linear with the scroll. The shared parallax runtime moves it (`data-depth`,
+`data-travel="100%"`, `data-px-start="top top"`); a bottom gradient fades it into the next surface.
+In calm mode and under Pause motion it is the still, complete picture.
+
+**Text effects.** `data-fx` on any text, played once when 30 % of it is on screen
+(`src/lib/text-fx.ts`, no script in the page). `type`: typed on a character at a time, one
+`--stagger` apart, then the caret blinks three times and goes; the signature effect for American
+Typewriter titles, and the one exception to "at most 6 in a sequence". `stamp`: each word slams in
+with `--dur-spring` / `--curve-spring`, tilted up to 2° as it lands. `rise`: lines rise out of a
+mask over `--dur-story`, one `--stagger` apart (Lora spoken lines). `scramble`: resolves through the
+glyphs · • / — + only, never letters. `paint`: a word painted on left to right with a clip-path wipe
+over `--dur-story-long`, like shop signage. `ticker`: an endless marquee that stops on hover, off
+screen and under Pause motion. The text stays real text for screen readers, and calm mode shows it
+finished at once.
+
+**Scroll-linked effects.** Two scenes, both telling the story: the doors (a scroll-pinned swing open
 onto the room) and the voyage (a scroll-pinned chart the ship sails across). Both read scroll
 progress once per frame through Motion's `scroll()` / `useScroll` and write transforms and
 opacities straight onto elements; nothing measures layout in the frame. The "Lights on" photo
 dims with scroll, then plays its clip once at mid-screen. In calm mode each of these is a still
-picture of its end state at a normal height. Nothing else moves with scroll.
+picture of its end state at a normal height. Page headers (ParallaxHeader, above) also move with scroll; nothing else does.
 
 The rule for anything scroll-linked: **one property on one element is CSS** (`animation-timeline:
 scroll()` / `view()` behind `@supports`, with the script path kept for browsers without it): the

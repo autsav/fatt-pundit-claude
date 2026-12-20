@@ -86,7 +86,9 @@ const touchIcon = await getImage({ src: stamp, width: 180, format: 'png' });
     </script>
     <script>
       import { initSmoothScroll } from '../lib/smooth-scroll';
+      import { initMotionKit } from '../lib/motion-kit';
       initSmoothScroll();
+      initMotionKit();
     </script>
     <script is:inline>
       // Page-to-page morphs: when the browser skips one (fast double click, calm mode), stay quiet.

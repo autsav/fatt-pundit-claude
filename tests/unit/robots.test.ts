@@ -24,7 +24,7 @@ it('the /og/ header rule keeps share images out of search', async () => {
   const v = JSON.parse(readFileSync('vercel.json', 'utf8'));
   const og = v.headers.find((h: { source: string }) => h.source === '/og/(.*)');
   expect(og.headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex' });
-  expect(readFileSync('public/_headers', 'utf8')).toMatch(/\/og\/\*\n(.+\n)*\s+X-Robots-Tag: noindex/);
+  expect(readFileSync('public/_headers', 'utf8').replace(/\r\n/g, '\n')).toMatch(/\/og\/\*\n(.+\n)*\s+X-Robots-Tag: noindex/);
 });
 
 // Host decision (24 Nov): www is primary; the apex redirects with a 308, matched on the host only.

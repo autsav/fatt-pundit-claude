@@ -1,0 +1,115 @@
+---
+/**
+ * Parallax page header: a full-height stack of layered street-scene images with the title between them. It rebuilds
+ * the 21st.dev "parallax-scrolling" recipe on the site's own runtime (parallax-runtime.ts), so it ships no script.
+ * Attributes read by the runtime (reference: home3d/ParallaxScene.astro):
+ *   section  data-scene="{id}"  data-px-start="top top"   progress 0 at the section's top meeting the window top,
+ *                                                         1 at its bottom meeting the window top
+ *   layer    data-depth="0.70|0.55|0.40|0.10"  data-travel="100%"  data-rest="0"
+ * Why these numbers: the recipe scrubs yPercent 70 / 55 / 40 / 10 over the header's own scroll (start top-top, end
+ * bottom-top). Travel "100%" is the layer's own height, so offset = depth * progress * height: at rest every layer
+ * sits where the layout put it, and the lower the depth number the further the layer sinks, which reads as depth.
+ * Depth 1 is the back layer and depth 4 the front; DOM order follows depth so 4 paints on top. The title is the
+ * depth 3 layer (0.40), between images 2 and 4.
+ * Calm mode: under reduced motion or Pause motion html[data-px] is not set, the runtime does not start, and the
+ * layout is the complete static picture (every layer in place, title readable). Without JS the same.
+ * Only transform is animated. Unlike the recipe, there is no second Lenis and no global ScrollTrigger kill.
+ */
+import { Image } from 'astro:assets';
+
+interface Layer {
+  src: ImageMetadata;
+  alt?: string;
+  depth: 1 | 2 | 3 | 4;
+}
+interface Props {
+  layers: Layer[];
+  /** CSS colour the bottom fades into (default: the page ground). */
+  fadeTo?: string;
+  class?: string;
+  id?: string;
+}
+const { layers, fadeTo = 'var(--fp-bg)', class: cls, id = 'parallax-header' } = Astro.props;
+
+const DEPTH = { 1: '0.70', 2: '0.55', 3: '0.40', 4: '0.10' } as const;
+const order = [1, 2, 3, 4] as const;
+const first = layers[0];
+---
+<section
+  data-scene={id}
+  data-px-start="top top"
+  class:list={['parallax-header', cls]}
+  style={`--ph-fade:${fadeTo}`}
+  aria-labelledby={`${id}-title`}
+>
+  {order.map((depth) => (
+    <div
+      class:list={['parallax-header__layer', depth === 3 && 'parallax-header__layer--title']}
+      data-depth={DEPTH[depth]}
+      data-travel="100%"
+      data-rest="0"
+    >
+      {layers.filter((l) => l.depth === depth).map((l) => (
+        <Image
+          src={l.src}
+          alt={l.alt ?? ''}
+          widths={[640, 1024, 1600, 2400]}
+          sizes="100vw"
+          loading={l === first ? 'eager' : 'lazy'}
+          fetchpriority={l === first ? 'high' : undefined}
+          decoding={l === first ? undefined : 'async'}
+          class="parallax-header__img"
+        />
+      ))}
+      {depth === 3 && (
+        <div class="parallax-header__title" id={`${id}-title`}>
+          <slot name="title" />
+        </div>
+      )}
+    </div>
+  ))}
+  <div class="parallax-header__fade" aria-hidden="true"></div>
+</section>
+
+<style>
+  .parallax-header {
+    position: relative;
+    height: 100svh;
+    min-height: 480px;
+    overflow: clip;
+    isolation: isolate;
+  }
+  .parallax-header__layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .parallax-header__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: bottom center;
+  }
+  .parallax-header__layer--title {
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+  }
+  .parallax-header__title {
+    position: relative;
+    max-width: 24ch;
+    text-align: center;
+    color: var(--fp-fg);
+    pointer-events: auto;
+  }
+  .parallax-header__fade {
+    position: absolute;
+    inset: auto 0 0;
+    height: 25%;
+    background: linear-gradient(to bottom, transparent, var(--ph-fade));
+    pointer-events: none;
+  }
+</style>

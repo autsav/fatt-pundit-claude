@@ -22,7 +22,7 @@ const walk = (dir: string): string[] =>
 // story.ts holds DONT_CLAIM itself; its regex source would match, so that block is skipped.
 const copyOf = (file: string) => {
   const text = readFileSync(file, 'utf8');
-  return file.endsWith('/data/story.ts') ? text.replace(/export const DONT_CLAIM[\s\S]*?\n\];/, '') : text;
+  return file.replace(/\\/g, '/').endsWith('/data/story.ts') ? text.replace(/export const DONT_CLAIM[\s\S]*?\n\];/, '') : text;
 };
 
 describe('site copy states the same facts', () => {

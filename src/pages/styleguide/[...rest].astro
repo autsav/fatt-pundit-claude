@@ -20,6 +20,10 @@ import { measure, readPalette, readSurfaces } from '../../lib/contrast';
 import tokensCss from '../../styles/tokens.css?raw';
 import globalCss from '../../styles/global.css?raw';
 import room from '../../assets/images/covent-garden/gallery-01.jpg';
+import ParallaxHeader from '../../components/ui/ParallaxHeader.astro';
+import laneFar from '../../assets/images/story/layers/tangra-lane-far.webp';
+import laneNear from '../../assets/images/story/layers/tangra-lane-near.webp';
+import tangraFg from '../../assets/images/story/layers/tangra-fg.webp';
 
 export function getStaticPaths() {
   return import.meta.env.PUBLIC_LAUNCH === 'true' ? [] : [{ params: { rest: undefined } }];
@@ -430,6 +434,29 @@ const STATES = [['Default', ''], ['Hover', 'hover'], ['Focus', 'focus'], ['Activ
         </div>
       </div>
     </section>
+    <!-- 10b Motion kit (docs/MOTION.md: Page headers, Text effects) -->
+    <section id="motion-kit" class="surface-night" aria-labelledby="motion-kit-title">
+      <div class="fp-container fp-section-head sg-kit-head">
+        <p class="fp-section-label"><span class="fp-section-no">10b</span> Motion kit</p>
+        <h2 class="fp-h2" id="motion-kit-title">Depth, type and paint</h2>
+        <p class="fp-body sg-measure">The shared kit for every page: a layered parallax header (four depths, still in calm mode) and six text effects set with <code>data-fx</code>, each played once when 30% of it is on screen.</p>
+      </div>
+      <ParallaxHeader id="sg-parallax" fadeTo="var(--fp-bg)" layers={[
+        { src: laneFar, depth: 1 },
+        { src: laneNear, depth: 2 },
+        { src: tangraFg, depth: 4 },
+      ]}>
+        <p slot="title" class="fp-h2 sg-kit-title">Tangra, Kolkata</p>
+      </ParallaxHeader>
+      <div class="fp-container fp-stack fp-stack--lg sg-kit-fx">
+        <div class="sg-fx"><p class="fp-caps">type</p><p class="fp-h2" data-fx="type">Hakka cooks from Canton</p></div>
+        <div class="sg-fx"><p class="fp-caps">stamp</p><p class="fp-h2" data-fx="stamp">Fried, tossed, served</p></div>
+        <div class="sg-fx"><p class="fp-caps">rise</p><p class="fp-body sg-measure sg-spoken" data-fx="rise">Hakka families came from Canton and settled in Tangra. In its lanes, the cooking of home met the chillies of Calcutta.</p></div>
+        <div class="sg-fx"><p class="fp-caps">scramble</p><p class="fp-h2" data-fx="scramble">Chilli Chicken</p></div>
+        <div class="sg-fx"><p class="fp-caps">paint</p><p class="fp-h2" data-fx="paint">Fatt Pundit</p></div>
+        <div class="sg-fx"><p class="fp-caps">ticker</p><div class="fp-h3" data-fx="ticker"><span>Soho · Covent Garden · Dubai · Tangra · Canton ·</span></div></div>
+      </div>
+    </section>
     <!-- 11 Gallery kit -->
     <section id="gallery-kit" class="surface-paper fp-grain fp-section">
       <div class="fp-container fp-stack fp-stack--lg">
@@ -513,6 +540,11 @@ const STATES = [['Default', ''], ['Hover', 'hover'], ['Focus', 'focus'], ['Activ
   .sg-stage { position: relative; width: 220px; height: 96px; overflow: hidden; border-bottom: 2px solid var(--fp-rule-strong); }
   .sg-pass { position: absolute; left: 20px; right: 20px; bottom: 0; height: 72px; display: grid; place-items: center; background: var(--color-paper-light); color: var(--color-ink); transform: translateY(100%); }
   .sg-pass.is-in { transform: none; transition: transform var(--dur-story) var(--curve-out); }
+  .sg-kit-head { padding-block: 64px 32px; }
+  .sg-kit-title { text-transform: none; text-align: center; margin: 0; padding-top: 18svh; }
+  .sg-kit-fx { padding-block: 64px 96px; }
+  .sg-fx { display: grid; gap: 8px; }
+  .sg-spoken { font-family: var(--font-lora), serif; font-style: italic; }
 </style>
 
 <script>

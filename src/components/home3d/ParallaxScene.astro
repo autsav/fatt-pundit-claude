@@ -3,7 +3,8 @@
  * One full-screen homepage scene (design REVISION 2, "Page, revised"). Its moving parts are plain elements
  * marked with data attributes, read by parallax-runtime.ts and placed by layerOffset (src/lib/home3d/parallax.ts):
  *   data-depth="0..1"   how far it travels (0 still, 1 the full travel)
- *   data-travel="12"    the full travel in vw (axis x) or vh (axis y); "meet": from touching the stage's centre line (x)
+ *   data-travel="12"    the full travel in vw (axis x) or vh (axis y); "meet": from touching the stage's centre line (x);
+ *                       "70%": a share of the layer's own size (GSAP yPercent)
  *   data-travel-sm="out"  the travel under 600px wide; "out": from just past the nearer window edge (x)
  *   data-until="0.6"    arrives (progress 1 for this layer) at this share of the scene's progress
  *   data-axis="x|y"     default y
@@ -12,6 +13,8 @@
  *   data-zoom="0.1"     scale change per unit of depth x progress
  *   data-cap="40"       opt-in: clamp the shift to +/- this many px ("" = 40; 30 max under 600px)
  *   data-counter        opt-in: drift against the scroll (negated depth); still under 600px
+ * On the [data-scene] itself: data-px-start="top top" starts an unpinned scene's progress when its top meets the
+ * window's top (default "top bottom"); used by ui/ParallaxHeader.astro.
  * `pin` (svh of scroll): the stage holds on screen while the visitor scrolls the track. The pin and every
  * movement only run under html[data-px] (set when motion is allowed: not reduced motion, not Pause motion);
  * without it the scene is its static, complete layout.

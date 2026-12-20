@@ -15,7 +15,7 @@ import { layerOffset, parseFade, capFor, depthFor, type Axis } from '@/lib/home3
 gsap.registerPlugin(ScrollTrigger);
 
 type Layer = { el: HTMLElement | SVGElement; depth: number; axis: Axis; rest: number; fade?: [number, number]; zoom: number; travel: string; travelSm?: string; until: number; px: number; capAttr?: string; counter: boolean };
-type Scene = { stage: Element; layers: Layer[]; route?: SVGPathElement; ship?: SVGGElement; shipAt?: string };
+type Scene = { section: HTMLElement; stage: Element; layers: Layer[]; route?: SVGPathElement; ship?: SVGGElement; shipAt?: string };
 
 const html = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +41,7 @@ function collect(): Scene[] {
     const route = section.querySelector<SVGPathElement>('[data-route]') ?? undefined;
     const ship = section.querySelector<SVGGElement>('[data-ship]') ?? undefined;
     if (!layers.length && !ship) return [];
-    return [{ stage, layers, route, ship, shipAt: ship?.getAttribute('transform') ?? undefined }];
+    return [{ section, stage, layers, route, ship, shipAt: ship?.getAttribute('transform') ?? undefined }];
   });
 }
 
@@ -57,6 +57,8 @@ function measure(s: Scene) {
     const left = r.left + r.width / 2 < mid;
     if (travel === 'meet') l.px = ((left ? r.right : r.left) - mid) / (l.depth || 1);
     else if (travel === 'out') l.px = (left ? r.right : r.left - document.documentElement.clientWidth) / (l.depth || 1);
+    // "N%": N% of the layer's own size on its axis (GSAP's yPercent / xPercent), measured untransformed.
+    else if (travel.endsWith('%')) l.px = (num(travel.slice(0, -1), 0) / 100) * (l.axis === 'x' ? r.width : r.height);
     else l.px = (num(travel, 0) / 100) * (l.axis === 'x' ? innerWidth : innerHeight);
   }
 }
@@ -91,8 +93,9 @@ function start() {
   triggers = scenes.map((s) => {
     const track = getComputedStyle(s.stage).position === 'sticky' ? s.stage.closest('.scene-track') : null;
     return ScrollTrigger.create({
-      trigger: track ?? s.stage.closest('[data-scene]')!,
-      start: track ? 'top top' : 'top bottom',
+      trigger: track ?? s.section,
+      // data-px-start: a scene at the top of a page (ParallaxHeader) starts at "top top", already on screen.
+      start: track ? 'top top' : (s.section.dataset.pxStart ?? 'top bottom'),
       end: track ? 'bottom bottom' : 'bottom top',
       onUpdate: (st) => apply(s, st.progress),
       onRefresh: (st) => { measure(s); apply(s, st.progress); },
